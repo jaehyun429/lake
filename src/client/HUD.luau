@@ -50,6 +50,8 @@ local mashFill: Frame
 local mashBg: Frame
 local mashLabel: TextLabel
 local livesLabel: TextLabel
+local hintLabel: TextLabel
+local hintShown = false
 local notesLabel: TextLabel
 local noteFrame: Frame
 local noteTitle: TextLabel
@@ -136,6 +138,17 @@ function HUD.init()
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(150, 195, 225),
 	})
+	-- 발각 자막: 게이지 대신, 많이 찼을 때만 화면 아래에 조용히 뜸
+	hintLabel = label(gui, {
+		Size = UDim2.new(1, 0, 0, 30),
+		Position = UDim2.new(0, 0, 0.8, 0),
+		Text = Config.Hud.AwarenessHintText,
+		TextSize = 22,
+		TextColor3 = Color3.fromRGB(215, 205, 200),
+		TextTransparency = 1,
+		TextStrokeTransparency = 1,
+	})
+
 	-- 발각 게이지를 숨기면 그 자리를 당겨서 채움
 	if not Config.Hud.ShowAwareness then
 		awareText.Visible = false
@@ -449,6 +462,15 @@ function HUD.setAwareness(value: number)
 	awareFill.Size = UDim2.fromScale(math.clamp(value, 0, 1), 1)
 	awareText.Text = if value >= 0.99 then "발각됐다!" elseif value > 0.6 then "발각 - 눈치채고 있다" else "발각"
 	awareText.TextColor3 = if value > 0.6 then Color3.fromRGB(240, 110, 100) else Color3.fromRGB(190, 170, 170)
+	-- 게이지가 일정 이상 차면 자막으로만 알림 (조금 내려가도 깜빡이지 않게 여유를 둠)
+	local show = if hintShown then value >= Config.Hud.AwarenessHint - 0.08 else value >= Config.Hud.AwarenessHint
+	if show ~= hintShown then
+		hintShown = show
+		TweenService:Create(hintLabel, TweenInfo.new(if show then 0.8 else 1.5), {
+			TextTransparency = if show then 0.05 else 1,
+			TextStrokeTransparency = if show then 0.5 else 1,
+		}):Play()
+	end
 end
 
 function HUD.setGhost(state: string, targetIsMe: boolean)

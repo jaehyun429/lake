@@ -223,7 +223,9 @@ Config.Foliage = {
 
 -- 화면 표시
 Config.Hud = {
-	ShowAwareness = false, -- 발각 게이지를 보일지. 숨기면 심장박동·저음·화면 어두워짐으로만 위험을 느낌
+	ShowAwareness = false, -- 발각 게이지를 보일지. 숨겨도 수치는 그대로 차고 있음
+	AwarenessHint = 0.7, -- 발각 수치가 이 이상이면 화면 아래에 자막이 뜸 (1 보다 크면 안 뜸)
+	AwarenessHintText = "귀신이 쫓고 있는 것 같다..",
 }
 
 -- 날씨·공기 연출 (내 화면에서만)
