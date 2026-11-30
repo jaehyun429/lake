@@ -1,6 +1,9 @@
 -- 화면 UI: 타이머/양동이, 알림 배너, 물뜨기 게이지, 발목 탈출 연타, 결과, 관전 표시
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("DeadLake"):WaitForChild("Shared"):WaitForChild("Config"))
 
 local HUD = {}
 local player = Players.LocalPlayer
