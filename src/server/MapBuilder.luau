@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
 local Assets = require(script.Parent.Assets)
+local Foliage = require(script.Parent.Foliage)
 local ShrineBuilder = require(script.Parent.ShrineBuilder)
 
 local M = Config.Map
@@ -112,6 +113,43 @@ local function buildTerrain()
 		local h = -6 + (10 - ir) / 8 * 6.8
 		terrain:FillCylinder(CFrame.new(c + Vector3.new(0, (h - 16) / 2, 0)), h + 16, ir, Enum.Material.Mud)
 	end
+	-- 땅 질감: 한 가지 풀밭이면 밋밋하므로 낙엽 풀·진흙·맨땅 얼룩을 섞음 (높이는 그대로, 재질만 바꿈)
+	local trng = Random.new(Config.Foliage.Seed + 1)
+	for _ = 1, Config.Foliage.GroundPatches do
+		local a = trng:NextNumber(0, math.pi * 2)
+		local pr = trng:NextNumber(M.LakeRadius + M.BeachWidth + 10, 340)
+		local pc = c + Vector3.new(math.cos(a) * pr, -2, math.sin(a) * pr)
+		local mat = ({ Enum.Material.LeafyGrass, Enum.Material.LeafyGrass, Enum.Material.Mud, Enum.Material.Ground })[trng:NextInteger(1, 4)]
+		-- 작은 상자 여러 개를 겹쳐 얼룩 모양이 네모나지 않게
+		for _ = 1, trng:NextInteger(2, 5) do
+			local size = Vector3.new(trng:NextNumber(8, 26), 8, trng:NextNumber(8, 26))
+			local off = Vector3.new(trng:NextNumber(-12, 12), 0, trng:NextNumber(-12, 12))
+			local patch = Region3.new(pc + off - size / 2, pc + off + size / 2):ExpandToGrid(4)
+			terrain:ReplaceMaterial(patch, 4, Enum.Material.Grass, mat)
+		end
+	end
+	-- 물가 둘레는 젖은 진흙 띠
+	for i = 1, 40 do
+		local a = i / 40 * math.pi * 2
+		local pr = M.LakeRadius + M.BeachWidth + trng:NextNumber(4, 14)
+		local pc = c + Vector3.new(math.cos(a) * pr, -2, math.sin(a) * pr)
+		local size = Vector3.new(trng:NextNumber(10, 20), 8, trng:NextNumber(10, 20))
+		terrain:ReplaceMaterial(Region3.new(pc - size / 2, pc + size / 2):ExpandToGrid(4), 4, Enum.Material.Grass, Enum.Material.Mud)
+	end
+	-- 맵 바깥을 두르는 어두운 언덕: 멀리 지평선이 허공으로 끊기지 않게 (걸어갈 수 없는 경계 밖)
+	for i = 1, 26 do
+		local a = i / 26 * math.pi * 2 + trng:NextNumber(-0.08, 0.08)
+		local hr = trng:NextNumber(55, 95)
+		local dist = trng:NextNumber(430, 470)
+		terrain:FillBall(c + Vector3.new(math.cos(a) * dist, hr * trng:NextNumber(-0.55, -0.25), math.sin(a) * dist + 60), hr, Enum.Material.LeafyGrass)
+	end
+	-- 풀·흙 색을 밤 분위기에 맞게 어둡고 차갑게
+	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(46, 62, 44))
+	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(52, 58, 36))
+	terrain:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(38, 32, 27))
+	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(52, 44, 35))
+	terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(96, 90, 76))
+
 	-- 물 외형: 어두운 밤에도 수면이 보이게 밝은 회청색 + 반사
 	terrain.WaterColor = Color3.fromRGB(62, 92, 108)
 	terrain.WaterReflectance = 1
@@ -779,7 +817,9 @@ local function buildForest(folder: Folder)
 	local placed = 0
 	local tries = 0
 	local useMesh = Assets.has("DeadTree")
-	while placed < 120 and tries < 1000 do
+	-- Assets/Trees 에 나무 모델이 있으면 파트 나무는 세우지 않음 (Foliage 가 그 모델로 숲을 채움)
+	local treeCount = if Foliage.has("Trees") then 0 else 120
+	while placed < treeCount and tries < 1000 do
 		tries += 1
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = rng:NextNumber(M.LakeRadius + 28, 330)
@@ -930,6 +970,7 @@ function MapBuilder.build(): MapInfo
 	buildPath(pathFolder, M.CampCenter, M.GatePosition, false)
 	info.PathSegments = pathSegments
 	buildForest(folder)
+	Foliage.scatter(folder, pathSegments)
 
 	-- 귀신 본체 대기 위치: 버드나무 옆 물속, 캠프 쪽을 바라봄 (머리·곧은 목·어깨만 수면 위)
 	local idlePos = M.LakeCenter + Vector3.new(2, -4.2, 11)

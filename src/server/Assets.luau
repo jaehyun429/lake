@@ -54,7 +54,9 @@ function Assets.find(key: string): Instance?
 	end
 	for _, container in { ReplicatedStorage, ServerStorage } do
 		for _, d in container:GetDescendants() do
-			if isAsset(d) and matches(d.Name, key) then
+			-- Assets/Trees 같은 식생 폴더 안의 모델은 이름이 겹쳐도("Pine Tree" 등) 여기서 집지 않음
+			local inFoliage = folder ~= nil and d:IsDescendantOf(folder)
+			if not inFoliage and isAsset(d) and matches(d.Name, key) then
 				return d
 			end
 		end
@@ -72,6 +74,11 @@ function Assets.spawn(key: string, parent: Instance, opts: SpawnOpts?): Model?
 	if not src then
 		return nil
 	end
+	return Assets.spawnFrom(src, key, parent, opts)
+end
+
+-- 주어진 원본을 복제해서 크기를 맞추고 parent 에 넣음
+function Assets.spawnFrom(src: Instance, key: string, parent: Instance, opts: SpawnOpts?): Model?
 	local o: SpawnOpts = opts or {}
 	local clone = src:Clone()
 	local model: Model

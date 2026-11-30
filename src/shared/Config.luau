@@ -173,6 +173,62 @@ Config.Audio = {
 	DistantRange = { 55, 110 }, -- 플레이어로부터 거리
 }
 
+-- 식생: ReplicatedStorage.DeadLake.Assets 아래 Trees / Bushes / Grass / Rocks / Reeds 폴더에 모델을 넣으면 자동으로 흩뿌림.
+-- 폴더에 여러 모델을 넣으면 섞어서 씀. 비어 있으면 그 종류는 건너뜀. 렉이 걸리면 Count 를 줄이기.
+-- Count = 개수, Height = 높이 범위(스터드), Radius = 호수 중심에서의 거리 범위, Cluster = 한 무리에 몇 개, PathClear = 길에서 띄우는 거리
+Config.Foliage = {
+	Seed = 20261130, -- 바꾸면 배치가 달라짐
+	GroundPatches = 170, -- 낙엽 풀·진흙·맨땅 얼룩 개수
+	Trees = {
+		Count = 300,
+		Height = { 26, 46 },
+		Radius = { 122, 345 },
+		Cluster = { 1, 3 },
+		ClusterSpread = 16,
+		PathClear = 9,
+		ShrineClear = 26,
+		CampClear = 46,
+		TrunkRadius = 1.3,
+		Sink = 0.03,
+	},
+	Rocks = { Count = 120, Height = { 1.2, 5 }, Radius = { 106, 340 }, Cluster = { 1, 4 }, ClusterSpread = 7, PathClear = 6, Tilt = 10, Sink = 0.2 },
+	Bushes = { Count = 450, Height = { 2.5, 6 }, Radius = { 108, 340 }, Cluster = { 2, 6 }, ClusterSpread = 9, PathClear = 5, Tilt = 6, Sink = 0.05 },
+	Reeds = {
+		Count = 260,
+		Height = { 4, 8 },
+		Radius = { 88, 106 },
+		Cluster = { 4, 9 },
+		ClusterSpread = 6,
+		PathClear = 5,
+		AllowWater = true,
+		NoShadow = true,
+		Tilt = 5,
+		Sink = 0.12,
+		ShrineClear = 0,
+	},
+	Grass = {
+		Count = 1500,
+		Height = { 1.2, 3.2 },
+		Radius = { 106, 300 },
+		Cluster = { 4, 10 },
+		ClusterSpread = 7,
+		PathClear = 2.5,
+		NoShadow = true,
+		Tilt = 4,
+		Sink = 0.08,
+		CampClear = 30,
+		ShrineClear = 9,
+	},
+}
+
+-- 날씨·공기 연출 (내 화면에서만)
+Config.Weather = {
+	Rain = 550, -- 초당 빗방울 수 (0 이면 비 안 옴)
+	RainSpeed = 75,
+	Dust = 10, -- 랜턴 불빛 속에 떠다니는 물안개 입자 (0 이면 끔)
+	LakeMist = 18, -- 호숫가에 깔리는 안개 덩어리 수 (0 이면 끔)
+}
+
 -- 쪽지: 맵에 놓인 기록. 랜턴을 켜야 읽힘. 순서대로 읽으면 귀신의 사연이 이어짐.
 -- 글만 고치면 됨: Title = 종이 위 제목, Body = 본문(줄바꿈은 \n), Place = 놓이는 곳
 -- Place: "Camp"(캠프) / "Altar"(건너편 제단) / "Ruin"(동쪽 무너진 사당) / "Cairn"(서쪽 돌탑) / "Pier"(낡은 선착장)

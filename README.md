@@ -68,6 +68,7 @@ Rojo 연결이 안 되면 `rojo build -o Deadlake.rbxl` 로 만든 파일을 Stu
 | 맵 | 호수 반경 92, 캠프 z=+150(안전지대 28), 사당 (0,−168)/(−160,−40)/(160,10), 출구 z=+195 | `Map` |
 
 | 소리 | 어둡고 눅눅한 배경 음악 + 빗소리 + 늪 벌레, 물가에 가까우면 물결 소리, 위협이 오르면 저음·심장박동, 쫓기면 추격 음악, 귀신 75스터드 안에서 속삭임, 18~45초마다 멀리서 부엉이·나뭇가지·바람·천둥. 소리 ID 는 Roblox 공개 라이브러리 | `Sounds`, `Audio` |
+| 화면 | Future 조명(실시간 그림자), 블룸·피사계 심도, 지형 풀(바람에 흔들림), 낙엽 풀·진흙·맨땅 얼룩, 맵 바깥 언덕. 비·랜턴 불빛 속 물안개·호숫가 안개 | `default.project.json`, `Foliage`, `Weather` |
 | 쪽지 | 5장(캠프·제단·무너진 사당·돌탑·선착장). 랜턴을 켜야 읽혀서 읽는 동안 발각 게이지가 참. 읽은 수는 팀 공유(왼쪽 아래 "쪽지 n/5"), 판이 끝나면 초기화. 문구는 Config 에서 글만 고치면 됨 | `Notes` |
 | 귀신 몸짓 | 물귀신이라 네 발로 기어 옴: 손과 발을 땅에 짚어 두고 몸이 지나가면 옮겨 짚음(왼손+오른발, 오른손+왼발이 짝), 팔꿈치·무릎은 거미처럼 위로 꺾임, 고개를 들고 목은 옆으로 꺾인 채 가끔 경련. 호수에 잠겨 있을 때만 서 있음. 뿌리쳐지면 뒤로 튕겨나가 옆으로 쓰러져 있다가, 몸을 뚝뚝 뒤틀며 다시 일어나 기어 옴 | `Gait` |
 | 귀신 연출 | 붙잡히면 발목을 잡혀 넘어지고, 누운 채 내 다리 너머로 발목을 쥔 귀신 얼굴을 봄(뿌리치거나 끌려갈 때까지), 쫓기는 중 귀신이 40스터드 안이면 랜턴 깜빡임, 끌려가면 암전 + "호수가 당신을 삼켰다..." | `Scare` |
@@ -99,6 +100,24 @@ Rojo 연결이 안 되면 `rojo build -o Deadlake.rbxl` 로 만든 파일을 Stu
 3. Play 하면 코드가 자동으로 찾아 씁니다. 없는 것은 기존 파트 외형으로 나옵니다.
    크기·방향은 `Config.Assets` 에서 조정 (`WraithFacing`: 귀신이 뒤로 달리면 180, `ShrineYaw`: 사당이 호수를 등지면 180).
 
+### 나무·수풀·바위 (식생)
+
+맵의 숲은 `ReplicatedStorage → DeadLake → Assets` 아래 폴더에 넣은 모델을 코드가 흩뿌려서 만듭니다. 폴더 이름만 맞으면 됩니다.
+
+| 폴더 | 넣을 것 | 기본 개수 |
+|---|---|---|
+| `Trees` | 나무 (여러 종류를 넣으면 섞어 씀) | 300 |
+| `Bushes` | 덤불·고사리·관목 | 450 |
+| `Grass` | 풀 무더기·잡초 | 1500 |
+| `Rocks` | 바위·돌 | 120 |
+| `Reeds` | 갈대·부들 (물가 둘레에만 심김) | 260 |
+
+1. Studio 에서 `Assets` 안에 위 이름의 **Folder** 를 만듭니다.
+2. Toolbox(Creator Store)에서 고른 모델이나 Meshy 메시를 해당 폴더에 넣습니다. 한 폴더에 3~6종이면 충분합니다.
+3. Play 하면 크기·방향·기울기를 제각각으로 해서 배치합니다. 길·캠프·사당 주변은 비워 둡니다.
+
+`Trees` 폴더가 비어 있으면 예전의 파트 나무가 나옵니다. 개수·크기는 `Config.Foliage`, 렉이 걸리면 `Count` 를 줄이세요.
+
 ### 귀신 리그 + 달리기 애니메이션 (`WraithRig.fbx`)
 
 1. **Home → Import 3D** 로 `assets/import/WraithRig.fbx` 를 엽니다. 미리보기 창에서 리그·메시·텍스처가 보이면 **Rig General → Rig Type: Custom** 으로 두고 Import.
@@ -127,6 +146,8 @@ src/server/WaterSystem.luau  물 긷기 게이지, 양동이 운반/버리기, �
 src/server/GhostSystem.luau  발각 게이지, 사냥꾼 AI(추격/수색/복귀/경직/봉인), 붙잡기, 탈출/구조, 끌려감
 src/server/TrapSystem.luau   덫 랜덤 배치, 밟기 감지, 귀신 호출, 재장전
 src/server/LanternSystem.luau 랜턴 Tool 지급, 켜기/끄기
+src/server/Foliage.luau      Assets 의 Trees/Bushes/Grass/Rocks/Reeds 모델을 맵에 흩뿌림
+src/client/Weather.luau      비, 랜턴 불빛 속 물안개, 호숫가 안개
 src/server/NoteSystem.luau   쪽지 배치, 읽기(랜턴 필요), 팀 공유 진행도
 src/server/AdminSystem.luau  관리자(테스트) 모드 허용 판정 (P 키 → Admin 속성)
 src/server/Net.luau          RemoteEvent 래퍼 / PlayerState.luau 상태 헬퍼 / Util.luau 파트 유틸

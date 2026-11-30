@@ -82,10 +82,12 @@
         "FogStart": 6,
         "FogEnd": 220,
         "GlobalShadows": true,
-        "EnvironmentDiffuseScale": 0.35,
-        "EnvironmentSpecularScale": 0.15,
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.6,
         "ExposureCompensation": 0.35,
-        "ShadowSoftness": 0.3
+        "ShadowSoftness": 0.15,
+        "Technology": "Future",
+        "GeographicLatitude": 38
       },
       "Atmosphere": {
         "$className": "Atmosphere",
@@ -117,6 +119,46 @@
             0.88,
             1.0
           ]
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.55,
+          "Size": 28,
+          "Threshold": 1.1
+        }
+      },
+      "DepthOfField": {
+        "$className": "DepthOfFieldEffect",
+        "$properties": {
+          "FarIntensity": 0.22,
+          "FocusDistance": 24,
+          "InFocusRadius": 46,
+          "NearIntensity": 0
+        }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.06,
+          "Spread": 0.8
+        }
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "GlobalWind": [
+          4,
+          0,
+          7
+        ]
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "Decoration": true
         }
       }
     }
