@@ -221,6 +221,11 @@ Config.Foliage = {
 	},
 }
 
+-- 화면 표시
+Config.Hud = {
+	ShowAwareness = false, -- 발각 게이지를 보일지. 숨기면 심장박동·저음·화면 어두워짐으로만 위험을 느낌
+}
+
 -- 날씨·공기 연출 (내 화면에서만)
 Config.Weather = {
 	Rain = 550, -- 초당 빗방울 수 (0 이면 비 안 옴)

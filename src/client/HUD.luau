@@ -133,6 +133,14 @@ function HUD.init()
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(150, 195, 225),
 	})
+	-- 발각 게이지를 숨기면 그 자리를 당겨서 채움
+	if not Config.Hud.ShowAwareness then
+		awareText.Visible = false
+		awareFrame.Visible = false
+		left.Size = UDim2.fromOffset(250, 62)
+		ghostLabel.Position = UDim2.fromOffset(12, 36)
+		carryLabel.Position = UDim2.fromOffset(20, 84)
+	end
 
 	-- 알림 배너
 	banner = label(gui, {
