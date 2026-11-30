@@ -47,6 +47,10 @@ local mashFill: Frame
 local mashBg: Frame
 local mashLabel: TextLabel
 local livesLabel: TextLabel
+local notesLabel: TextLabel
+local noteFrame: Frame
+local noteTitle: TextLabel
+local noteBody: TextLabel
 
 local resultFrame: Frame
 local resultTitle: TextLabel
@@ -201,6 +205,61 @@ function HUD.init()
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
+	notesLabel = label(gui, {
+		Size = UDim2.fromOffset(260, 24),
+		Position = UDim2.new(0, 18, 1, -70),
+		Text = "",
+		TextSize = 18,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(205, 190, 150),
+	})
+
+	-- 쪽지: 화면 가운데 누런 종이
+	noteFrame = frame(gui, {
+		Size = UDim2.fromOffset(520, 430),
+		Position = UDim2.new(0.5, -260, 0.5, -215),
+		BackgroundColor3 = Color3.fromRGB(196, 180, 142),
+		BackgroundTransparency = 0.04,
+		Rotation = -1.5,
+		Visible = false,
+	})
+	Instance.new("UICorner", noteFrame).CornerRadius = UDim.new(0, 4)
+	local noteEdge = Instance.new("UIStroke")
+	noteEdge.Color = Color3.fromRGB(92, 78, 52)
+	noteEdge.Thickness = 2
+	noteEdge.Parent = noteFrame
+	noteTitle = label(noteFrame, {
+		Size = UDim2.new(1, -56, 0, 34),
+		Position = UDim2.fromOffset(28, 22),
+		Text = "",
+		TextStrokeTransparency = 1,
+		TextSize = 22,
+		Font = FONT_BOLD,
+		TextColor3 = Color3.fromRGB(58, 40, 26),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	noteBody = label(noteFrame, {
+		Size = UDim2.new(1, -56, 1, -116),
+		Position = UDim2.fromOffset(28, 68),
+		Text = "",
+		TextStrokeTransparency = 1,
+		TextSize = 19,
+		TextColor3 = Color3.fromRGB(44, 34, 26),
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		LineHeight = 1.25,
+	})
+	label(noteFrame, {
+		Size = UDim2.new(1, -56, 0, 20),
+		Position = UDim2.new(0, 28, 1, -38),
+		Text = "[E] 닫기 · 멀어지면 닫힘",
+		TextStrokeTransparency = 1,
+		TextSize = 14,
+		TextColor3 = Color3.fromRGB(104, 88, 62),
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+
 	-- 결과 화면
 	resultFrame = frame(gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 0.45, Visible = false })
 	resultTitle = label(resultFrame, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.new(0, 0, 0.36, 0), Text = "", TextSize = 56, Font = FONT_BOLD })
@@ -312,6 +371,21 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 			then "발목을 잡혔다!\n[E] 를 연타해서 뿌리치세요!"
 			else "발목을 잡혔다!\n뿌리칠 힘이 없다... 팀원의 구조를 기다리세요"
 	end
+end
+
+function HUD.showNote(title: string, body: string)
+	noteTitle.Text = title
+	noteBody.Text = body
+	noteFrame.Visible = true
+end
+
+function HUD.hideNote()
+	noteFrame.Visible = false
+end
+
+-- 팀이 읽은 쪽지 수 (왼쪽 아래)
+function HUD.setNotes(count: number, total: number)
+	notesLabel.Text = if total > 0 then string.format("쪽지  %d / %d", count, total) else ""
 end
 
 -- 남은 뿌리칠 힘 (왼쪽 아래)

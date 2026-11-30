@@ -1,0 +1,123 @@
+-- 쪽지: 맵 곳곳에 놓인 옛 기록. 랜턴을 켜야 읽을 수 있고(그동안 발각 게이지가 참), 읽은 개수는 팀이 공유.
+-- 문구와 놓이는 곳은 Config.Notes
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
+local Net = require(script.Parent.Net)
+local PlayerState = require(script.Parent.PlayerState)
+local Util = require(script.Parent.Util)
+
+local M = Config.Map
+local gs = ReplicatedStorage.DeadLake.GameState
+
+local NoteSystem = {}
+local ctx: { isLanternOn: (Player) -> boolean }
+local read: { [number]: boolean } = {}
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function countRead(): number
+	local n = 0
+	for _ in read do
+		n += 1
+	end
+	return n
+end
+
+-- 사당·물가 옆, 길에서 살짝 비켜난 자리
+local function beside(pos: Vector3, sideways: number, towardLake: number): Vector3
+	local toLake = flat(M.LakeCenter - pos)
+	toLake = if toLake.Magnitude > 1 then toLake.Unit else Vector3.zAxis
+	return pos + toLake:Cross(Vector3.yAxis) * sideways + toLake * towardLake
+end
+
+local function placeOf(place: string, map: any): Vector3?
+	if place == "Camp" then
+		return M.CampCenter + Vector3.new(7, 0, -5)
+	end
+	for _, def in M.Shrines do
+		if def.Kind == place then
+			return beside(def.Position, 6, 3)
+		end
+	end
+	for _, st in map.Stations do
+		if st.Def.Kind == place then
+			return beside(st.Point, 4, -5)
+		end
+	end
+	return nil
+end
+
+local function groundY(x: number, z: number): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	local hit = Workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -140, 0), params)
+	return if hit then hit.Position.Y else 0
+end
+
+local function onRead(player: Player, index: number)
+	if not PlayerState.isAlive(player) then
+		return
+	end
+	if not ctx.isLanternOn(player) then
+		Net.notify(player, "어두워서 읽을 수 없다. 랜턴을 켜세요. [F]", 3)
+		return
+	end
+	Net.send(player, "Note", { Index = index })
+	if not read[index] then
+		read[index] = true
+		local n = countRead()
+		gs:SetAttribute("Notes", n)
+		Net.notifyAll(string.format("%s님이 쪽지를 찾았습니다. (%d/%d)", player.DisplayName, n, #Config.Notes), 3)
+	end
+end
+
+function NoteSystem.resetAll()
+	table.clear(read)
+	gs:SetAttribute("Notes", 0)
+end
+
+function NoteSystem.init(map: any, context: typeof(ctx))
+	ctx = context
+	gs:SetAttribute("Notes", 0)
+	gs:SetAttribute("NotesTotal", #Config.Notes)
+
+	local folder = Instance.new("Folder")
+	folder.Name = "Notes"
+	folder.Parent = map.Folder
+	local rng = Random.new(4107)
+	for index, def in Config.Notes do
+		local pos = placeOf(def.Place, map)
+		if not pos then
+			warn("[DeadLake] 쪽지 위치를 찾을 수 없음:", def.Place)
+			continue
+		end
+		-- 땅에 놓인 누런 종이. 얇고 충돌 없음(걸려 넘어지지 않게)
+		local paper = Util.part({
+			Name = "Note" .. index,
+			Size = Vector3.new(1.5, 0.08, 2),
+			CFrame = CFrame.new(pos.X, groundY(pos.X, pos.Z) + 0.08, pos.Z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0),
+			Color = Color3.fromRGB(150, 138, 108),
+			Material = Enum.Material.Fabric,
+			CanCollide = false,
+			CastShadow = false,
+			Parent = folder,
+		})
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "읽기"
+		prompt.ObjectText = "낡은 종이"
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 8
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = paper
+		prompt.Triggered:Connect(function(player: Player)
+			onRead(player, index)
+		end)
+	end
+end
+
+return NoteSystem

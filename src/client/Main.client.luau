@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local RunService = game:GetService("RunService")
 
 local root = ReplicatedStorage:WaitForChild("DeadLake")
 local Config = require(root:WaitForChild("Shared"):WaitForChild("Config"))
@@ -45,6 +46,7 @@ local function refreshState()
 	HUD.setPhase(phase)
 	HUD.setTimer((gs:GetAttribute("TimeLeft") :: number?) or 0)
 	HUD.setBuckets((gs:GetAttribute("Buckets") :: number?) or 0, (gs:GetAttribute("Target") :: number?) or 0)
+	HUD.setNotes((gs:GetAttribute("Notes") :: number?) or 0, (gs:GetAttribute("NotesTotal") :: number?) or #Config.Notes)
 	if phase == "Ended" then
 		local result = gs:GetAttribute("Result")
 		if result == "Win" or result == "Lose" then
@@ -55,7 +57,7 @@ local function refreshState()
 	local spectating = (phase == "Playing" or phase == "Sealing" or phase == "Escape") and (status == "Dead" or status == "Escaped")
 	Spectate.setActive(spectating)
 end
-for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result" } do
+for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal" } do
 	gs:GetAttributeChangedSignal(name):Connect(refreshState)
 end
 player:GetAttributeChangedSignal("Status"):Connect(refreshState)
@@ -112,12 +114,51 @@ end)
 ---------------------------------------------------------------- 서버 메시지
 local playUi = Ambience.play
 
+---------------------------------------------------------------- 쪽지
+-- 같은 쪽지를 다시 [E] 하면 닫힘. 멀어지거나 붙잡히거나 죽어도 닫힘
+local openNote: number? = nil
+local openNoteAt: Vector3? = nil
+local function closeNote()
+	if openNote then
+		openNote = nil
+		openNoteAt = nil
+		HUD.hideNote()
+	end
+end
+local function toggleNote(index: number)
+	local def = Config.Notes[index]
+	if not def or openNote == index then
+		closeNote()
+		return
+	end
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	openNote = index
+	openNoteAt = if hrp and hrp:IsA("BasePart") then hrp.Position else nil
+	HUD.showNote(def.Title, def.Body)
+	playUi(Config.Sounds.Paper, 0.6, 1, 3)
+end
+RunService.Heartbeat:Connect(function()
+	if not openNote then
+		return
+	end
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local away = hrp and hrp:IsA("BasePart") and openNoteAt and (hrp.Position - openNoteAt).Magnitude > 12
+	if away or not hrp or player:GetAttribute("Status") ~= "Alive" then
+		closeNote()
+	end
+end)
+
 toClient.OnClientEvent:Connect(function(kind: string, data: any)
 	if kind == "Notify" then
 		HUD.banner(data.Text, data.Time or 3)
 	elseif kind == "Danger" then
 		Effects.setWarning(data.Level == 1)
+	elseif kind == "Note" then
+		toggleNote(data.Index)
 	elseif kind == "Grabbed" then
+		closeNote()
 		grabbed = data.CanMash ~= false
 		HUD.showMash(true, data.CanMash ~= false)
 		Effects.setWarning(true)

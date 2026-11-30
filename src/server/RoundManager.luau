@@ -19,6 +19,7 @@ local RoundManager = {}
 local map: any
 local Water: any
 local Ghost: any
+local Notes: any
 
 -- Waiting(아무도 없음) → Playing → Sealing → Escape → Ended → Playing ...
 local phase = "Waiting"
@@ -151,6 +152,7 @@ local function endRun(win: boolean, reason: string)
 	gs:SetAttribute("Reason", reason)
 	Ghost.resetAll()
 	Water.resetAll()
+	Notes.resetAll()
 	Net.notifyAll(if win then "탈출 성공! " .. reason else "실패... " .. reason, R.EndingTime)
 end
 
@@ -256,6 +258,7 @@ local function startRun()
 	setGate(false)
 	Ghost.resetAll()
 	Water.resetAll()
+	Notes.resetAll()
 	TrapSystem.clear()
 	local players = Players:GetPlayers()
 	TrapSystem.spawn(Config.Traps.Base + Config.Traps.PerPlayer * #players)
@@ -306,10 +309,11 @@ function RoundManager.start()
 	end)
 end
 
-function RoundManager.init(mapInfo: any, water: any, ghost: any)
+function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any)
 	map = mapInfo
 	Water = water
 	Ghost = ghost
+	Notes = notes
 	Players.CharacterAutoLoads = false
 	setPhase("Waiting")
 	gs:SetAttribute("TimeLeft", 0)

@@ -9,6 +9,7 @@ local LanternSystem = require(script.Parent.LanternSystem)
 local TrapSystem = require(script.Parent.TrapSystem)
 local StaminaSystem = require(script.Parent.StaminaSystem)
 local AdminSystem = require(script.Parent.AdminSystem)
+local NoteSystem = require(script.Parent.NoteSystem)
 
 local map = MapBuilder.build()
 
@@ -34,7 +35,11 @@ TrapSystem.init(map, {
 	onTriggered = GhostSystem.alert,
 })
 
-RoundManager.init(map, WaterSystem, GhostSystem)
+NoteSystem.init(map, {
+	isLanternOn = LanternSystem.isOn,
+})
+
+RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem)
 StaminaSystem.init()
 AdminSystem.init()
 
