@@ -53,6 +53,7 @@ local livesLabel: TextLabel
 local hintLabel: TextLabel
 local hintShown = false
 local notesLabel: TextLabel
+local objectiveLabel: TextLabel
 local noteFrame: Frame
 local noteTitle: TextLabel
 local noteBody: TextLabel
@@ -95,6 +96,16 @@ function HUD.init()
 	})
 	phaseLabel =
 		label(top, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 66), Text = "", TextSize = 13, TextColor3 = Color3.fromRGB(170, 170, 160) })
+
+	-- 지금 할 일 한 줄 (상단 패널 바로 아래)
+	objectiveLabel = label(gui, {
+		Size = UDim2.new(1, 0, 0, 22),
+		Position = UDim2.new(0, 0, 0, 110),
+		Text = "",
+		TextSize = 17,
+		TextColor3 = Color3.fromRGB(215, 205, 180),
+		TextStrokeTransparency = 0.5,
+	})
 
 	-- 좌측 상단: 랜턴 상태 + 발각 게이지 + 귀신 상태
 	local left = frame(gui, { Size = UDim2.fromOffset(250, 96), Position = UDim2.fromOffset(20, 18), BackgroundTransparency = 0.45 })
@@ -161,7 +172,7 @@ function HUD.init()
 	-- 알림 배너
 	banner = label(gui, {
 		Size = UDim2.new(0.7, 0, 0, 60),
-		Position = UDim2.new(0.15, 0, 0.16, 0),
+		Position = UDim2.new(0.15, 0, 0.16, 30),
 		Text = "",
 		TextSize = 22,
 		TextWrapped = true,
@@ -208,7 +219,7 @@ function HUD.init()
 	mashLabel = label(mashFrame, {
 		Size = UDim2.new(1, 0, 0, 60),
 		Position = UDim2.fromOffset(0, 8),
-		Text = "발목을 잡혔다!\n[E] 를 연타해서 뿌리치세요!",
+		Text = "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!",
 		TextSize = 22,
 		Font = FONT_BOLD,
 		TextColor3 = Color3.fromRGB(255, 120, 110),
@@ -392,7 +403,7 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 		mashFill.Size = UDim2.fromScale(0, 1)
 		mashBg.Visible = canMash ~= false
 		mashLabel.Text = if canMash ~= false
-			then "발목을 잡혔다!\n[E] 를 연타해서 뿌리치세요!"
+			then "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!"
 			else "발목을 잡혔다!\n뿌리칠 힘이 없다... 팀원의 구조를 기다리세요"
 	end
 end
@@ -408,6 +419,10 @@ function HUD.hideNote()
 end
 
 -- 팀이 읽은 쪽지 수 (왼쪽 아래)
+function HUD.setObjective(text: string)
+	objectiveLabel.Text = text
+end
+
 function HUD.setNotes(count: number, total: number)
 	notesLabel.Text = if total > 0 then string.format("쪽지  %d / %d", count, total) else ""
 end

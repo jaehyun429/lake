@@ -1,5 +1,6 @@
 -- 진행 관리: 라운드·대기·제한시간 없음.
--- 플레이어가 들어오면 바로 캠프에서 시작 → 호수 주변 항아리 3개를 채우면 귀신 봉인 → 문 열림 → 탈출.
+-- 플레이어가 들어오면 바로 캠프에서 시작 → 항아리 3개를 채우면 귀신이 느려짐 → 돌탑을 파서 배냇저고리를 찾으면 폭주 →
+-- 호수 가운데 버드나무 뿌리에 묶으면 봉인 → 문 열림 → 탈출.
 -- 탈출 성공 또는 전원 사망이면 결과 화면 뒤 맵을 되돌리고 전원 캠프에서 다시 시작.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +21,8 @@ local map: any
 local Water: any
 local Ghost: any
 local Notes: any
+local Relic: any
+local runId = 0 -- 판이 바뀌면 예약해 둔 안내를 버리기 위한 번호
 
 -- Waiting(아무도 없음) → Playing → Sealing → Escape → Ended → Playing ...
 local phase = "Waiting"
@@ -72,6 +75,10 @@ local function refreshShrine(shrine: any, animate: boolean)
 			light.Range = 6
 		end
 	end
+end
+
+local function setObjective(text: string)
+	gs:SetAttribute("Objective", text)
 end
 
 local function publishProgress()
@@ -153,6 +160,8 @@ local function endRun(win: boolean, reason: string)
 	Ghost.resetAll()
 	Water.resetAll()
 	Notes.resetAll()
+	Relic.resetAll()
+	setObjective("")
 	Net.notifyAll(if win then "탈출 성공! " .. reason else "실패... " .. reason, R.EndingTime)
 end
 
@@ -183,6 +192,7 @@ local function beginEscape()
 	setPhase("Escape")
 	setTime(R.EscapeTime)
 	setGate(true)
+	setObjective("캠프의 문으로 탈출하자")
 	Net.notifyAll("귀신이 봉인됐습니다! 출구 문이 열립니다. 캠프의 문으로 탈출하세요!", 6)
 	Net.broadcast("Sfx", "Gate")
 end
@@ -190,7 +200,8 @@ end
 local function sealGhost()
 	setPhase("Sealing")
 	Ghost.seal()
-	Net.notifyAll("항아리가 모두 찼다... 호수가 울부짖는다!", 4)
+	setObjective("")
+	Net.notifyAll("배냇저고리가 뿌리에 묶였다... 호수가 울부짖는다!", 4)
 	Net.broadcast("Sfx", "Seal")
 	for _, shrine in map.Shrines do
 		for _, light in shrine.Candles do
@@ -205,6 +216,47 @@ local function sealGhost()
 	end)
 end
 
+-- 항아리가 모두 찼을 때: 귀신이 느려지고, 조금 뒤 돌탑을 파 보라는 안내가 뜸
+local function beginSearch()
+	Ghost.setMood("Calm")
+	Relic.startSearch()
+	setObjective("호수가 잠잠해졌다...")
+	Net.notifyAll("항아리가 모두 찼다... 호수가 잠잠해졌다. 귀신의 움직임이 느려진 것 같다.", 5)
+	for _, shrine in map.Shrines do
+		for _, light in shrine.Candles do
+			Util.tween(light, 0.8, { Brightness = 3, Range = 10 }, Enum.EasingStyle.Quad)
+		end
+	end
+	local id = runId
+	task.delay(Config.Relic.HintDelay, function()
+		if id == runId and phase == "Playing" and gs:GetAttribute("Objective") == "호수가 잠잠해졌다..." then
+			setObjective("서쪽 돌탑 둘레의 흙무더기를 파 보자")
+			Net.notifyAll("끝난 걸까? ...아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.", 6)
+		end
+	end)
+end
+
+function RoundManager.onRelicFound(player: Player)
+	if phase ~= "Playing" then
+		return
+	end
+	Ghost.setMood("Frenzy")
+	setObjective("배냇저고리를 호수 가운데 버드나무 뿌리에 묶자")
+	Net.notifyAll(
+		string.format(
+			"%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다. 호수 가운데 버드나무 뿌리에 묶어라!",
+			player.DisplayName
+		),
+		8
+	)
+end
+
+function RoundManager.onRelicTied(_player: Player)
+	if phase == "Playing" then
+		sealGhost()
+	end
+end
+
 -- 물을 부었을 때. 이미 가득 찬 항아리면 false (양동이는 그대로)
 function RoundManager.onDelivered(player: Player, shrine: any): boolean
 	if phase ~= "Playing" or isFull(shrine) then
@@ -217,7 +269,7 @@ function RoundManager.onDelivered(player: Player, shrine: any): boolean
 		publishProgress()
 		Net.notifyAll(string.format("%s님이 %s을(를) 채웠습니다. (%d / %d)", player.DisplayName, shrine.Name, filledCount, target()), 3)
 		if filledCount >= target() then
-			sealGhost()
+			beginSearch()
 		end
 	else
 		Net.notify(player, string.format("%s  %d / %d", shrine.Name, jarFill[shrine.Index], R.BucketsPerJar), 2)
@@ -259,6 +311,7 @@ local function startRun()
 	Ghost.resetAll()
 	Water.resetAll()
 	Notes.resetAll()
+	Relic.resetAll()
 	TrapSystem.clear()
 	local players = Players:GetPlayers()
 	TrapSystem.spawn(Config.Traps.Base + Config.Traps.PerPlayer * #players)
@@ -269,6 +322,7 @@ local function startRun()
 	end
 	setTime(0)
 	setPhase("Playing")
+	setObjective(string.format("호수에서 물을 길어 항아리 %d개를 채우자", target()))
 	Net.notifyAll(
 		string.format(
 			"호수에서 물을 길어 주변 항아리 %d개를 채우세요. 랜턴(F)을 켜면 덫이 보이지만 귀신에게 발각됩니다.",
@@ -276,6 +330,16 @@ local function startRun()
 		),
 		8
 	)
+	-- 처음 안내: 차례로 한 줄씩
+	runId += 1
+	local id = runId
+	for _, tip in Config.Tutorial do
+		task.delay(tip.Time, function()
+			if id == runId and phase == "Playing" and filledCount == 0 then
+				Net.notifyAll(tip.Text, 7)
+			end
+		end)
+	end
 end
 
 -- 진행 중 들어온 플레이어: 기다리지 않고 바로 캠프에서 합류
@@ -309,11 +373,12 @@ function RoundManager.start()
 	end)
 end
 
-function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any)
+function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, relic: any)
 	map = mapInfo
 	Water = water
 	Ghost = ghost
 	Notes = notes
+	Relic = relic
 	Players.CharacterAutoLoads = false
 	setPhase("Waiting")
 	gs:SetAttribute("TimeLeft", 0)

@@ -33,6 +33,7 @@ local ctx: {
 	isFilling: (Player) -> boolean,
 	isSprinting: (Player) -> boolean,
 	isLanternOn: (Player) -> boolean,
+	relicCarrier: () -> Player?,
 	dropBucket: (Player, boolean?) -> (),
 	onPlayerDragged: (Player) -> (),
 }
@@ -54,6 +55,16 @@ local sinkAmount = 0 -- 0 수면, 1 완전 잠수
 local bodyTime = 0
 local nextSubmerge = 0
 local sealed = false
+local mood = "Normal" -- Normal | Calm(항아리를 다 채운 뒤 느려짐) | Frenzy(배냇저고리를 파낸 뒤 폭주: 랜턴을 꺼도 쫓아옴)
+
+local function huntSpeed(): number
+	if mood == "Calm" then
+		return G.HuntSpeed * Config.Relic.CalmSpeedMult
+	elseif mood == "Frenzy" then
+		return G.HuntSpeed * Config.Relic.FrenzySpeedMult
+	end
+	return G.HuntSpeed
+end
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -106,7 +117,7 @@ local function groundY(x: number, z: number): number
 	local hit = Workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -140, 0), rayParams)
 	local y = if hit then hit.Position.Y else 0
 	if hdist(Vector3.new(x, 0, z), M.LakeCenter) < M.LakeRadius + 2 then
-		y = math.max(y, M.WaterLevel - 6)
+		y = math.max(y, M.WaterLevel + G.LurkHeight) -- 물귀신: 호수에서는 가라앉지 않고 수면 위를 김
 	end
 	return y
 end
@@ -390,7 +401,18 @@ function GhostSystem.seal()
 	Net.broadcast("Hunt", { State = "Sealed" })
 end
 
+function GhostSystem.setMood(m: string)
+	if mood == m then
+		return
+	end
+	mood = m
+	if m == "Frenzy" and not sealed then
+		Util.playAt(gPos + Vector3.new(0, 5, 0), Config.Sounds.Scream, 1, 0.75)
+	end
+end
+
 function GhostSystem.resetAll()
+	mood = "Normal"
 	for player, s in states do
 		if s.Phase == "Grabbed" then
 			release(player, s, "Reset")
@@ -513,10 +535,18 @@ function GhostSystem.update(dt: number)
 		else
 			s.Awareness = math.max(0, s.Awareness - A.DecayPerSecond * dt)
 		end
-		perceived[player] = perceives(player, root, hum) and not inSafe(root.Position)
+		-- 폭주 중에는 숨을 수 없음 (안전지대만 예외)
+		local frenzy = mood == "Frenzy"
+		if frenzy and not inSafe(root.Position) then
+			s.Awareness = 1
+		end
+		perceived[player] = (frenzy or perceives(player, root, hum)) and not inSafe(root.Position)
 
-		-- 사냥 시작
-		if s.Awareness >= 1 and s.Immune <= 0 and (gState == "Lurking" or gState == "Returning" or gState == "Searching") then
+		-- 사냥 시작. 폭주 중이면 배냇저고리를 든 사람부터 (없거나 안전지대에 있으면 아무나)
+		local carrier = if frenzy then ctx.relicCarrier() else nil
+		local carrierRoot = if carrier and PlayerState.isAlive(carrier) then PlayerState.getRoot(carrier) else nil
+		local yields = carrier ~= nil and carrier ~= player and carrierRoot ~= nil and not inSafe(carrierRoot.Position)
+		if s.Awareness >= 1 and not yields and s.Immune <= 0 and (gState == "Lurking" or gState == "Returning" or gState == "Searching") then
 			startHunt(player, root.Position)
 		end
 
@@ -585,14 +615,14 @@ function GhostSystem.update(dt: number)
 			if inSafe(dest) then
 				-- 안전지대 경계에서 서성이다 포기
 				local edge = M.CampCenter + flat(dest - M.CampCenter).Unit * (M.SafeRadius + 3)
-				moveToward(edge, G.HuntSpeed, dt)
+				moveToward(edge, huntSpeed(), dt)
 				gGiveUp += dt
 				if gGiveUp >= G.GiveUpTime then
 					startReturn()
 				end
 			else
 				gGiveUp = 0
-				local d = moveToward(dest, G.HuntSpeed, dt)
+				local d = moveToward(dest, huntSpeed(), dt)
 				local _, thum = PlayerState.getRoot(target)
 				if thum and hdist(gPos, troot.Position) <= G.CatchRange and s.Immune <= 0 and s.Phase == "Idle" and not inSafe(troot.Position) then
 					grab(target, s, troot, thum)
@@ -609,7 +639,7 @@ function GhostSystem.update(dt: number)
 			local base = gLastKnown or gPos
 			gLastKnown = base + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(-7, 7))
 		end
-		moveToward(gLastKnown or gPos, G.HuntSpeed * 0.5, dt)
+		moveToward(gLastKnown or gPos, huntSpeed() * 0.5, dt)
 		local bestP: Player? = nil
 		local bestD = math.huge
 		for player, seen in perceived do

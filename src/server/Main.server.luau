@@ -10,6 +10,7 @@ local TrapSystem = require(script.Parent.TrapSystem)
 local StaminaSystem = require(script.Parent.StaminaSystem)
 local AdminSystem = require(script.Parent.AdminSystem)
 local NoteSystem = require(script.Parent.NoteSystem)
+local RelicSystem = require(script.Parent.RelicSystem)
 
 local map = MapBuilder.build()
 
@@ -27,6 +28,7 @@ GhostSystem.init(map, {
 		return player:GetAttribute("Sprinting") == true
 	end,
 	isLanternOn = LanternSystem.isOn,
+	relicCarrier = RelicSystem.getCarrier,
 	dropBucket = WaterSystem.dropBucket,
 	onPlayerDragged = RoundManager.onPlayerDied,
 })
@@ -39,7 +41,12 @@ NoteSystem.init(map, {
 	isLanternOn = LanternSystem.isOn,
 })
 
-RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem)
+RelicSystem.init(map, {
+	onFound = RoundManager.onRelicFound,
+	onTied = RoundManager.onRelicTied,
+})
+
+RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem, RelicSystem)
 StaminaSystem.init()
 AdminSystem.init()
 

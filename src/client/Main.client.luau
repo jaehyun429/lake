@@ -49,6 +49,7 @@ local function refreshState()
 	HUD.setTimer((gs:GetAttribute("TimeLeft") :: number?) or 0)
 	HUD.setBuckets((gs:GetAttribute("Buckets") :: number?) or 0, (gs:GetAttribute("Target") :: number?) or 0)
 	HUD.setNotes((gs:GetAttribute("Notes") :: number?) or 0, (gs:GetAttribute("NotesTotal") :: number?) or #Config.Notes)
+	HUD.setObjective(if phase == "Ended" or phase == "Waiting" then "" else (gs:GetAttribute("Objective") :: string?) or "")
 	if phase == "Ended" then
 		local result = gs:GetAttribute("Result")
 		if result == "Win" or result == "Lose" then
@@ -59,7 +60,7 @@ local function refreshState()
 	local spectating = (phase == "Playing" or phase == "Sealing" or phase == "Escape") and (status == "Dead" or status == "Escaped")
 	Spectate.setActive(spectating)
 end
-for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal" } do
+for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal", "Objective" } do
 	gs:GetAttributeChangedSignal(name):Connect(refreshState)
 end
 player:GetAttributeChangedSignal("Status"):Connect(refreshState)
