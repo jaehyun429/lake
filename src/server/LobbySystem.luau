@@ -31,6 +31,9 @@ type Room = {
 local LobbySystem = {}
 local ctx: { launch: ({ Player }) -> () }
 local rooms: { Room } = {}
+local folder: Folder
+local home: Instance
+local visible = true
 
 -- 방 자리 (캠프 중심 기준) 와 방마다의 색
 local SPOTS = {
@@ -320,11 +323,33 @@ local function update(room: Room, dt: number)
 	end
 end
 
+-- 게임이 이 서버에서 진행되는 동안에는 방·울타리를 통째로 치움 (끝나면 다시 놓음)
+function LobbySystem.setVisible(on: boolean)
+	if visible == on then
+		return
+	end
+	visible = on
+	folder.Parent = if on then home else nil
+	if not on then
+		for _, room in rooms do
+			for _, p in room.Members do
+				if p.Parent then
+					publish(p, nil, false)
+				end
+			end
+			table.clear(room.Members)
+			room.Size = 0
+			room.Counting = false
+		end
+	end
+end
+
 function LobbySystem.init(map: any, context: typeof(ctx))
 	ctx = context
-	local folder = Instance.new("Folder")
+	folder = Instance.new("Folder")
 	folder.Name = "LobbyRooms"
-	folder.Parent = map.Folder
+	home = map.Folder
+	folder.Parent = home
 	for i = 1, math.min(L.Rooms, #SPOTS) do
 		table.insert(rooms, buildRoom(folder, i, SPOTS[i]))
 	end
@@ -420,8 +445,10 @@ function LobbySystem.init(map: any, context: typeof(ctx))
 		while true do
 			task.wait(0.25)
 			local now = os.clock()
-			for _, room in rooms do
-				update(room, now - last)
+			if visible then
+				for _, room in rooms do
+					update(room, now - last)
+				end
 			end
 			last = now
 		end

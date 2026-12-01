@@ -51,6 +51,7 @@ RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem, RelicSystem)
 -- 방(멍석)은 로비 서버에만 깖. 팀 전용 서버에서는 들어오는 대로 시작
 if not RoundManager.isMatchServer() then
 	LobbySystem.init(map, { launch = RoundManager.launchParty })
+	RoundManager.setLobbyVisible = LobbySystem.setVisible
 end
 StaminaSystem.init()
 AdminSystem.init()

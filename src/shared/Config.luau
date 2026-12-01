@@ -9,6 +9,8 @@ Config.Round = {
 	EscapeTime = 90, -- 봉인 후 문이 열려 있는 시간. 0 이면 제한 없음
 	EndingTime = 8, -- 결과 화면 시간. 지나면 맵을 되돌리고 전원 캠프에서 다시 시작
 	MinPlayers = 1,
+	StartAtLake = true, -- 게임을 호숫가(낡은 선착장 앞)에서 시작. false 면 캠프 모닥불 옆
+	StartDistance = 9, -- 호숫가에서 시작할 때 물가 모래밭 끝에서 얼마나 떨어져 서는지
 	BucketsPerJar = 3, -- 항아리 하나를 채우는 데 필요한 양동이 수
 }
 

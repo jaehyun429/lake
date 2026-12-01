@@ -20,6 +20,8 @@ local R = Config.Round
 local gs = ReplicatedStorage.DeadLake.GameState
 
 local RoundManager = {}
+-- 로비의 방·울타리를 보이거나 치우는 함수 (로비 서버에서만 Main 이 넣어 줌)
+RoundManager.setLobbyVisible = nil :: ((boolean) -> ())?
 local map: any
 local Water: any
 local Ghost: any
@@ -106,8 +108,19 @@ local function spawnPlayer(player: Player)
 	local root = char:WaitForChild("HumanoidRootPart", 5)
 	spawnIndex += 1
 	local pos = map.Spawns[(spawnIndex - 1) % #map.Spawns + 1]
+	local face = Config.Map.CampCenter
+	if R.StartAtLake then
+		-- 호숫가(첫 번째 물가 = 낡은 선착장 앞)에 옆으로 나란히 서서 호수를 바라봄
+		local M = Config.Map
+		local dir = (M.Stations[1].Direction :: Vector3).Unit
+		local side = dir:Cross(Vector3.yAxis)
+		local slot = (spawnIndex - 1) % 8
+		local offset = (if slot % 2 == 0 then 1 else -1) * (math.floor(slot / 2) * 4 + 2)
+		pos = M.LakeCenter + dir * (M.LakeRadius + M.BeachWidth + R.StartDistance) + side * offset + Vector3.new(0, 3, 0)
+		face = M.LakeCenter
+	end
 	if root then
-		char:PivotTo(CFrame.lookAt(pos, Vector3.new(Config.Map.CampCenter.X, pos.Y, Config.Map.CampCenter.Z)))
+		char:PivotTo(CFrame.lookAt(pos, Vector3.new(face.X, pos.Y, face.Z)))
 	end
 	LanternSystem.give(player, char)
 	player:SetAttribute("Carrying", false)
@@ -362,6 +375,10 @@ end
 
 -- 맵을 처음 상태로 되돌리고 문 앞에 있던 사람들을 캠프에 세움
 local function startRun(players: { Player })
+	-- 게임이 시작되면 로비(방·울타리)는 치움
+	if RoundManager.setLobbyVisible then
+		RoundManager.setLobbyVisible(false)
+	end
 	filledCount = 0
 	table.clear(jarFill)
 	gs:SetAttribute("Result", "")
@@ -486,6 +503,9 @@ function RoundManager.start()
 			setPhase("Waiting")
 			setObjective("")
 			pendingStart = nil
+			if RoundManager.setLobbyVisible then
+				RoundManager.setLobbyVisible(true)
+			end
 			local starters: { Player }
 			if isMatch then
 				starters = waitForParty()
@@ -577,8 +597,11 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 			end
 			return
 		end
-		-- 로비 서버: 캠프에 섬. 방(멍석)에 올라서면 출발
+		-- 로비 서버: 캠프에 섬. 방에 들어가면 출발
 		spawnLobby(player)
+		if RoundManager.isPlaying() then
+			Net.notify(player, "이 서버에서 판이 진행 중입니다. 끝나면 방이 다시 열립니다.", 6)
+		end
 	end
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, p in Players:GetPlayers() do
