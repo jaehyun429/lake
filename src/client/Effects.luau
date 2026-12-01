@@ -46,6 +46,8 @@ local ghostGlow: PointLight
 local fovTouched = false
 local killFaceStart = 0
 local killFaceUntil = 0
+local introStart = 0
+local introUntil = 0
 
 local function edge(parent: Instance, pos: UDim2, size: UDim2, rotation: number, color: Color3?): Frame
 	local f = Instance.new("Frame")
@@ -264,6 +266,23 @@ function Effects.init()
 						d.LocalTransparencyModifier = 0
 					end
 				end
+			end
+		end
+		-- 첫 화면: 물가 위에서 호수 가운데 버드나무 쪽을 보며 옆으로 천천히 흐름
+		if introUntil > 0 then
+			if os.clock() < introUntil then
+				local M = Config.Map
+				local t = os.clock() - introStart
+				local dir = (M.Stations[1].Direction :: Vector3).Unit
+				local side = dir:Cross(Vector3.yAxis)
+				local from = M.LakeCenter + dir * (M.LakeRadius + 6) + side * (-14 + t * 2.2) + Vector3.new(0, 5.5 + t * 0.15, 0)
+				cam.CameraType = Enum.CameraType.Scriptable
+				cam.CFrame = CFrame.lookAt(from, M.LakeCenter + Vector3.new(0, 9, 0))
+				cam.FieldOfView = 55
+			else
+				introUntil = 0
+				cam.CameraType = Enum.CameraType.Custom
+				cam.FieldOfView = baseFov
 			end
 		end
 		-- 마지막 순간: 일어선 귀신이 나를 들어 올려 마주 보고 지긋이 쳐다봄
@@ -514,19 +533,32 @@ function Effects.killFace(seconds: number)
 	killFaceUntil = killFaceStart + seconds
 end
 
--- 처음 들어왔을 때: 검은 화면에 제목을 띄워 두었다가 걷음.
--- 접속 직후 몇 초 동안은 엔진이 조명을 계산하는 중이라 불빛이 꺼져 보이므로, 그동안을 가려 화면이 열리면 바로 불이 켜져 있게 함
+-- 처음 들어왔을 때: 밤 호수를 천천히 훑는 화면 위에 제목을 띄웠다가, 암전을 거쳐 내 시점으로 넘어감.
+-- (접속 직후 몇 초는 엔진이 조명을 계산하는 중이라 로비 불빛이 꺼져 보이는데, 그동안을 이 장면이 채움)
 function Effects.intro(seconds: number, text: string)
 	if seconds <= 0 then
 		return
 	end
+	local fade = TweenService
 	blackout.BackgroundTransparency = 0
 	blackoutText.Text = text
+	blackoutText.TextSize = 72
 	blackoutText.TextTransparency = 1
-	TweenService:Create(blackoutText, TweenInfo.new(1), { TextTransparency = 0 }):Play()
-	task.delay(seconds, function()
-		TweenService:Create(blackoutText, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
-		TweenService:Create(blackout, TweenInfo.new(1.5), { BackgroundTransparency = 1 }):Play()
+	introStart = os.clock()
+	introUntil = introStart + seconds
+	-- 검은 화면이 걷히며 호수가 드러나고 제목이 떠오름
+	task.delay(0.4, function()
+		fade:Create(blackout, TweenInfo.new(1.6), { BackgroundTransparency = 1 }):Play()
+		fade:Create(blackoutText, TweenInfo.new(1.6), { TextTransparency = 0 }):Play()
+	end)
+	-- 끝나기 직전 다시 암전 → 내 시점으로 바뀐 뒤 걷힘
+	task.delay(math.max(0.5, seconds - 1), function()
+		fade:Create(blackoutText, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
+		fade:Create(blackout, TweenInfo.new(0.9), { BackgroundTransparency = 0 }):Play()
+	end)
+	task.delay(seconds + 0.2, function()
+		blackoutText.TextSize = 30
+		fade:Create(blackout, TweenInfo.new(1.4), { BackgroundTransparency = 1 }):Play()
 	end)
 end
 
