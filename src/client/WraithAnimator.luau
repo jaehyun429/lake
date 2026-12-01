@@ -471,21 +471,35 @@ local function wander(r: Rig, w: number, now: number, pivotCf: CFrame)
 	end
 end
 
--- 마지막 순간: 똑바로 선 채 한 손은 들어 올린 사람의 목덜미로 뻗고, 다른 손은 늘어뜨리고, 고개를 살짝 기울여 쳐다봄
+-- 마지막 순간: 똑바로 선 채 한 손으로 들어 올린 사람의 목을 쥐고, 다른 손은 늘어뜨리고, 고개를 살짝 기울여 쳐다봄.
+-- 목을 쥔 팔은 팔꿈치를 꺾어 손이 정확히 목에 닿게 함. 들린 사람 본인 화면에서는 손이 화면 아래 가운데에 보이도록 카메라 바로 앞·아래를 쥠
 local function killPose(r: Rig, w: number, pivotCf: CFrame)
 	local right, look = pivotCf.RightVector, pivotCf.LookVector
-	local neck = liftedNeck(pivotCf.Position)
-	for index, arm in r.Arms do
+	local S = Config.Scare
+	local target = liftedNeck(pivotCf.Position)
+	local cam = workspace.CurrentCamera
+	if target and cam and Players.LocalPlayer:GetAttribute("Status") == "Grabbed" then
+		target = cam.CFrame:PointToWorldSpace(Vector3.new(S.KillHandSide, -S.KillHandDown, -S.KillHandAhead))
+	end
+	local function rest(bone: Bone): CFrame
+		return pivotCf * r.RestLocal[bone]
+	end
+	local gripSide = 1 -- 오른손으로 쥠
+	for _, limb in r.Limbs do
+		if limb.IsArm and limb.Side == gripSide and target then
+			-- 팔꿈치는 아래·바깥으로
+			reachLimb(limb, rest, CFrame.identity, target, -Vector3.yAxis + right * gripSide * 0.8, w)
+		end
+	end
+	for _, arm in r.Arms do
 		local restReach = arm.Hand.WorldPosition - arm.Arm.WorldPosition
 		local sideSign = if restReach:Dot(right) >= 0 then 1 else -1
-		if index == 1 and neck then
-			aimArm(arm, neck - arm.Arm.WorldPosition, w)
-		else
+		if sideSign ~= gripSide or not target then
 			aimArm(arm, -Vector3.yAxis + look * 0.05 + right * sideSign * 0.1, w)
 		end
 	end
 	if r.Head then
-		r.Head.Transform = localTurn(r.Head, CFrame.fromAxisAngle(look, math.rad(Config.Scare.KillHeadTilt) * w))
+		r.Head.Transform = localTurn(r.Head, CFrame.fromAxisAngle(look, math.rad(S.KillHeadTilt) * w))
 	end
 end
 

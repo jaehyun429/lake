@@ -360,9 +360,13 @@ Config.Scare = {
 	KillFaceTime = 2.4, -- 쳐다보는 시간 (초). 0 이면 이 장면 없이 바로 끌려감
 	KillFaceHeight = 10.8, -- 귀신 발에서 얼굴까지 높이 (들어 올려진 내 눈높이가 여기에 맞춰짐)
 	KillHoldForward = 3.4, -- 들어 올려진 내 몸이 귀신에게서 떨어진 거리 (귀신 팔이 닿는 거리)
-	KillFaceDistance = 2.7, -- 얼굴에서 카메라까지 처음 거리
-	KillFaceClose = 1.7, -- 끝날 때 거리 (아주 천천히 다가옴)
-	KillFaceFov = 50, -- 시야각 (작을수록 얼굴이 크게)
+	KillFaceDistance = 3.0, -- 얼굴에서 카메라까지 처음 거리
+	KillFaceClose = 2.3, -- 끝날 때 거리 (아주 천천히 다가옴)
+	KillFaceFov = 58, -- 시야각 (작을수록 얼굴이 크게, 크면 아래쪽의 손이 더 잘 보임)
+	-- 내 목을 쥔 귀신 손: 내 화면에서는 손목이 카메라 앞·아래 이 지점에 오도록 팔꿈치를 꺾어 뻗음 (화면 아래 가운데에 손이 보임)
+	KillHandAhead = 1.35, -- 카메라에서 앞으로
+	KillHandDown = 0.62, -- 카메라에서 아래로 (크게 하면 화면 밖으로 내려감)
+	KillHandSide = 0.05, -- 카메라에서 옆으로
 	KillFaceLight = 1.8, -- 얼굴을 비추는 빛 세기
 	KillHeadTilt = 12, -- 쳐다볼 때 고개를 옆으로 기울이는 각도
 	DeathText = "호수가 당신을 삼켰다...",
