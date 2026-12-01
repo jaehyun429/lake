@@ -23,6 +23,7 @@ local grabbed = false
 
 HUD.init()
 Effects.init()
+Effects.intro(Config.Lobby.IntroTime, Config.Lobby.IntroText)
 Spectate.init(HUD.setSpectate)
 Ambience.init()
 WraithAnimator.init()

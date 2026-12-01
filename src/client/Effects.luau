@@ -514,6 +514,22 @@ function Effects.killFace(seconds: number)
 	killFaceUntil = killFaceStart + seconds
 end
 
+-- 처음 들어왔을 때: 검은 화면에 제목을 띄워 두었다가 걷음.
+-- 접속 직후 몇 초 동안은 엔진이 조명을 계산하는 중이라 불빛이 꺼져 보이므로, 그동안을 가려 화면이 열리면 바로 불이 켜져 있게 함
+function Effects.intro(seconds: number, text: string)
+	if seconds <= 0 then
+		return
+	end
+	blackout.BackgroundTransparency = 0
+	blackoutText.Text = text
+	blackoutText.TextTransparency = 1
+	TweenService:Create(blackoutText, TweenInfo.new(1), { TextTransparency = 0 }):Play()
+	task.delay(seconds, function()
+		TweenService:Create(blackoutText, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
+		TweenService:Create(blackout, TweenInfo.new(1.5), { BackgroundTransparency = 1 }):Play()
+	end)
+end
+
 -- 호수로 끌려감: fadeIn 초 동안 어두워지고, 글씨가 떴다가 걷힘
 function Effects.dragBlackout(fadeIn: number)
 	blackout.BackgroundTransparency = 1
