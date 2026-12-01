@@ -156,6 +156,10 @@ end
 
 function LanternSystem.init()
 	Net.on("Lantern", function(player, data)
+		-- 로비에서는 랜턴이 없음
+		if player:GetAttribute("Status") == "Lobby" then
+			return
+		end
 		if type(data) == "table" and type(data.On) == "boolean" then
 			LanternSystem.set(player, data.On)
 		else

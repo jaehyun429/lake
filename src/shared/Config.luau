@@ -21,6 +21,8 @@ Config.Lobby = {
 	MaxPlayers = 4, -- 방장이 고를 수 있는 최대 인원
 	Countdown = 5, -- 정한 인원이 다 모인 뒤 출발까지 (초)
 	RoomSize = 12, -- 방 한 변 길이 (스터드)
+	LampBrightness = 3, -- 방마다 위에 매단 등의 밝기 (로비에서는 랜턴을 주지 않음)
+	LampRange = 26, -- 등 빛이 닿는 거리
 	ArriveTimeout = 12, -- 전용 서버에서 팀원이 다 도착하기를 기다리는 최대 시간 (초)
 	HintText = "캠프 양옆의 방(1~4번)에 들어가세요. 먼저 들어간 사람이 인원을 정합니다",
 }

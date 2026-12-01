@@ -185,6 +185,45 @@ local function buildRoom(parent: Instance, index: number, spot: any): Room
 	})
 	lamp.CastShadow = false
 	local light = Util.pointLight(lamp, color, 20, 1)
+	-- 방 한가운데 위에 매단 큰 등: 입구 가로대에서 뒤쪽 기둥까지 걸친 들보에 달려 방 안을 환하게 비춤
+	part({ Name = "BackPost", Size = Vector3.new(0.7, 8.7, 0.7), CFrame = frame * CFrame.new(0, 4.35, half), Color = WOOD, Material = Enum.Material.Wood })
+	part({
+		Name = "Ridge",
+		Size = Vector3.new(0.5, 0.5, L.RoomSize + 0.8),
+		CFrame = frame * CFrame.new(0, 8.4, 0),
+		Color = WOOD,
+		Material = Enum.Material.Wood,
+		CanCollide = false,
+	})
+	part({
+		Name = "Cord",
+		Size = Vector3.new(0.1, 0.9, 0.1),
+		CFrame = frame * CFrame.new(0, 7.7, 0),
+		Color = Color3.fromRGB(30, 26, 22),
+		CanCollide = false,
+		CastShadow = false,
+	})
+	local ceilingLamp = part({
+		Name = "CeilingLamp",
+		Size = Vector3.new(1.5, 1.2, 1.5),
+		CFrame = frame * CFrame.new(0, 6.7, 0),
+		Color = Color3.fromRGB(255, 214, 150),
+		Material = Enum.Material.Neon,
+		Transparency = 0.15,
+		CanCollide = false,
+		CanQuery = false,
+	})
+	ceilingLamp.CastShadow = false
+	local down = Instance.new("SpotLight")
+	down.Face = Enum.NormalId.Bottom
+	down.Angle = 120
+	down.Range = L.LampRange
+	down.Brightness = L.LampBrightness
+	down.Color = Color3.fromRGB(255, 205, 140)
+	down.Shadows = true
+	down.Parent = ceilingLamp
+	Util.pointLight(ceilingLamp, Color3.fromRGB(255, 205, 140), L.LampRange, L.LampBrightness * 0.35)
+
 	-- 방 안쪽 위에 뜨는 상태 글씨
 	local anchor =
 		part({ Name = "LabelAnchor", Size = Vector3.one, CFrame = frame * CFrame.new(0, 5.5, 0), Transparency = 1, CanCollide = false, CanQuery = false })

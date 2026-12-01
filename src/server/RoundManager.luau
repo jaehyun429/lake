@@ -148,7 +148,7 @@ local function spawnLobby(player: Player)
 	if root then
 		char:PivotTo(CFrame.lookAt(pos, Vector3.new(Config.Map.CampCenter.X, pos.Y, Config.Map.CampCenter.Z)))
 	end
-	LanternSystem.give(player, char)
+	-- 로비에서는 랜턴을 주지 않음 (방마다 등이 달려 있음). 게임이 시작될 때 지급
 	PlayerState.applySpeed(player)
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	if hum then
