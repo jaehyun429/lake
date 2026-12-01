@@ -1,8 +1,10 @@
 -- 진행 관리: 제한시간 없음.
--- 플레이어가 들어오면 로비(백룸)에 섬 → 문 앞에 서면 초읽기 뒤 캠프에서 시작 → 항아리 3개를 채우면 귀신이 느려짐 → 돌탑을 파서 배냇저고리를 찾으면 폭주 →
+-- 공개 서버는 로비: 캠프의 방(멍석)에 모인 팀을 전용 서버로 보냄. 전용 서버에서는 팀이 도착하면 캠프에서 시작 → 항아리 3개를 채우면 귀신이 느려짐 → 돌탑을 파서 배냇저고리를 찾으면 폭주 →
 -- 호수 가운데 버드나무 뿌리에 묶으면 봉인 → 문 열림 → 탈출.
 -- 탈출 성공 또는 전원 사망이면 결과 화면 뒤 맵을 되돌리고 전원 캠프에서 다시 시작.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
@@ -22,6 +24,9 @@ local Water: any
 local Ghost: any
 local Notes: any
 local Relic: any
+-- 팀 전용 서버(ReserveServer 로 만든 서버)인가. 공개 서버·VIP 서버는 로비 역할
+local isMatch = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
 local runId = 0 -- 판이 바뀌면 예약해 둔 안내를 버리기 위한 번호
 
 -- Waiting(아무도 없음) → Playing → Sealing → Escape → Ended → Playing ...
@@ -119,7 +124,7 @@ local function spawnPlayer(player: Player)
 	end
 end
 
--- 로비에 세움 (처음 들어왔을 때, 판이 끝났을 때, 로비에서 죽었을 때)
+-- 로비(캠프)에 세움: 처음 들어왔을 때, 판이 끝났을 때, 로비에서 죽었을 때
 local lobbyIndex = 0
 local lobbySpawning: { [Player]: boolean } = {} -- 캐릭터를 불러오는 중 (겹쳐 부르지 않게)
 local function spawnLobby(player: Player)
@@ -139,11 +144,11 @@ local function spawnLobby(player: Player)
 	local char = player.Character or player.CharacterAdded:Wait()
 	local root = char:WaitForChild("HumanoidRootPart", 5)
 	lobbyIndex += 1
-	local spawns = map.Lobby.Spawns
-	local pos = spawns[(lobbyIndex - 1) % #spawns + 1]
+	local pos = map.Spawns[(lobbyIndex - 1) % #map.Spawns + 1]
 	if root then
-		char:PivotTo(CFrame.lookAt(pos, Vector3.new(map.Lobby.ZoneCenter.X, pos.Y, map.Lobby.ZoneCenter.Z)))
+		char:PivotTo(CFrame.lookAt(pos, Vector3.new(Config.Map.CampCenter.X, pos.Y, Config.Map.CampCenter.Z)))
 	end
+	LanternSystem.give(player, char)
 	PlayerState.applySpeed(player)
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	if hum then
@@ -156,26 +161,14 @@ local function spawnLobby(player: Player)
 	end
 end
 
--- 로비의 문 앞(출발 지점)에 서 있는 사람들. 로비를 꺼 두면 로비에 있는 모두
-local function playersAtDoor(): { Player }
+local function lobbyPlayers(): { Player }
 	local list = {}
-	local c, size = map.Lobby.ZoneCenter, map.Lobby.ZoneSize
 	for _, p in Players:GetPlayers() do
 		if PlayerState.getStatus(p) == "Lobby" then
-			local root = PlayerState.getRoot(p)
-			if root then
-				local d = root.Position - c
-				if not Config.Lobby.Enabled or (math.abs(d.X) <= size.X / 2 and math.abs(d.Y) <= size.Y / 2 and math.abs(d.Z) <= size.Z / 2) then
-					table.insert(list, p)
-				end
-			end
+			table.insert(list, p)
 		end
 	end
 	return list
-end
-
-local function setDoorText(text: string)
-	map.Lobby.Label.Text = text
 end
 
 local function countStatus(...: string): number
@@ -400,45 +393,113 @@ local function startRun(players: { Player })
 	end
 end
 
--- 진행 중에 로비 문 앞에 선 플레이어: 캠프에서 합류
+-- 진행 중인 판에 합류 (늦게 도착한 팀원 등)
 local function joinRun(player: Player)
 	PlayerState.setStatus(player, "Alive")
 	task.spawn(spawnPlayer, player)
 	Net.notify(player, "밤이 이미 시작됐습니다. 캠프에서 합류합니다.", 4)
 end
 
+function RoundManager.isMatchServer(): boolean
+	return isMatch
+end
+
+-- 방에서 초읽기가 끝난 팀을 출발시킴.
+-- 공개 서버에서는 그 팀만의 전용 서버를 만들어 보내고, Studio 이거나 이동에 실패하면 이 서버에서 바로 시작.
+function RoundManager.launchParty(party: { Player })
+	local list = {}
+	for _, p in party do
+		if p.Parent and PlayerState.getStatus(p) == "Lobby" then
+			table.insert(list, p)
+		end
+	end
+	if #list == 0 then
+		return
+	end
+	if not RunService:IsStudio() and not isMatch then
+		for _, p in list do
+			Net.notify(p, "살목지로 이동합니다...", 6)
+		end
+		local ok, err = pcall(function()
+			local code = TeleportService:ReserveServer(game.PlaceId)
+			local opts = Instance.new("TeleportOptions")
+			opts.ReservedServerAccessCode = code
+			opts:SetTeleportData({ Party = #list })
+			TeleportService:TeleportAsync(game.PlaceId, list, opts)
+		end)
+		if ok then
+			return
+		end
+		warn("[DeadLake] 전용 서버 이동 실패:", err)
+		for _, p in list do
+			Net.notify(p, "서버 이동에 실패해 이 서버에서 시작합니다.", 4)
+		end
+	end
+	if phase == "Waiting" then
+		pendingStart = list
+	elseif RoundManager.isPlaying() then
+		for _, p in list do
+			joinRun(p)
+		end
+	else
+		for _, p in list do
+			Net.notify(p, "밤이 끝나는 중입니다. 잠시 뒤 다시 올라서세요.", 4)
+		end
+	end
+end
+
+-- 전용 서버: 함께 온 팀원이 다 도착하면(또는 조금 기다린 뒤) 시작
+local function waitForParty(): { Player }
+	while #Players:GetPlayers() < 1 do
+		task.wait(0.5)
+	end
+	local expected = 1
+	local first = Players:GetPlayers()[1]
+	local ok, data = pcall(function()
+		return first:GetJoinData().TeleportData
+	end)
+	if ok and type(data) == "table" and type(data.Party) == "number" then
+		expected = data.Party
+	end
+	local waited = 0
+	while #Players:GetPlayers() < expected and waited < Config.Lobby.ArriveTimeout do
+		task.wait(0.5)
+		waited += 0.5
+	end
+	return Players:GetPlayers()
+end
+
 function RoundManager.start()
 	task.spawn(function()
 		while true do
-			-- 로비: 전원을 로비로 돌려보내고, 문 앞에 사람이 서면 초읽기 뒤 출발
 			setPhase("Waiting")
 			setObjective("")
-			for _, p in Players:GetPlayers() do
-				if PlayerState.getStatus(p) ~= "Lobby" or (not p.Character and not lobbySpawning[p]) then
-					task.spawn(spawnLobby, p)
+			pendingStart = nil
+			local starters: { Player }
+			if isMatch then
+				starters = waitForParty()
+			else
+				-- 로비: 전원을 캠프에 세우고, 방에서 팀이 출발하기를 기다림
+				for _, p in Players:GetPlayers() do
+					if PlayerState.getStatus(p) ~= "Lobby" or (not p.Character and not lobbySpawning[p]) then
+						task.spawn(spawnLobby, p)
+					end
 				end
-			end
-			local waited = 0
-			local starters: { Player } = {}
-			while true do
-				task.wait(0.25)
-				starters = playersAtDoor()
-				if #starters >= R.MinPlayers then
-					waited += 0.25
-					local left = if Config.Lobby.Enabled then Config.Lobby.Countdown - waited else 0
-					gs:SetAttribute("Countdown", math.max(0, math.ceil(left)))
-					setDoorText(string.format("%d초 뒤 출발  (%d명)", math.max(0, math.ceil(left)), #starters))
-					if left <= 0 then
+				while true do
+					task.wait(0.25)
+					if not Config.Lobby.Enabled then
+						local all = lobbyPlayers()
+						if #all >= R.MinPlayers then
+							pendingStart = all
+						end
+					end
+					local list = pendingStart
+					if list and #list > 0 then
+						starters = list
 						break
 					end
-				else
-					waited = 0
-					gs:SetAttribute("Countdown", 0)
-					setDoorText("살목지 — 문 앞에 서면 출발")
 				end
 			end
-			gs:SetAttribute("Countdown", 0)
-			setDoorText("진행 중 — 문 앞에 서면 합류")
 			startRun(starters)
 			local last = os.clock()
 			while RoundManager.isPlaying() do
@@ -449,14 +510,27 @@ function RoundManager.start()
 				if phase == "Escape" and R.EscapeTime > 0 then
 					setTime(timeLeft - dt)
 				end
-				-- 뒤늦게 문 앞에 선 사람은 합류
-				for _, p in playersAtDoor() do
-					joinRun(p)
+				if not isMatch and not Config.Lobby.Enabled then
+					for _, p in lobbyPlayers() do
+						joinRun(p)
+					end
 				end
 				checkEnd()
 			end
-			setDoorText("밤이 끝나는 중...")
 			task.wait(R.EndingTime)
+			if isMatch then
+				-- 판이 끝나면 전원 로비 서버로 돌려보냄
+				local all = Players:GetPlayers()
+				if #all > 0 then
+					local ok, err = pcall(function()
+						TeleportService:TeleportAsync(game.PlaceId, all)
+					end)
+					if not ok then
+						warn("[DeadLake] 로비 이동 실패:", err)
+					end
+					task.wait(8)
+				end
+			end
 		end
 	end)
 end
@@ -474,17 +548,20 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	gs:SetAttribute("Target", target())
 	gs:SetAttribute("Result", "")
 	gs:SetAttribute("Reason", "")
-	gs:SetAttribute("Countdown", 0)
 
 	local function onPlayer(player: Player)
 		PlayerState.setStatus(player, "Lobby")
 		player:SetAttribute("Threat", 0)
 		player:SetAttribute("Fill", 0)
-		-- 누구든 먼저 로비에 섬. 진행 중이면 문 앞에 서서 합류
-		spawnLobby(player)
-		if RoundManager.isPlaying() then
-			Net.notify(player, "밤이 이미 시작됐습니다. 검은 문 앞에 서면 합류합니다.", 5)
+		if isMatch then
+			-- 전용 서버: 시작 전이면 루프가 곧 캠프에 세움. 팀원이 늦게 도착했으면 바로 합류
+			if RoundManager.isPlaying() then
+				joinRun(player)
+			end
+			return
 		end
+		-- 로비 서버: 캠프에 섬. 방(멍석)에 올라서면 출발
+		spawnLobby(player)
 	end
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, p in Players:GetPlayers() do

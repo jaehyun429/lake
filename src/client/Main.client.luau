@@ -50,14 +50,10 @@ local function refreshState()
 	HUD.setTimer((gs:GetAttribute("TimeLeft") :: number?) or 0)
 	HUD.setBuckets((gs:GetAttribute("Buckets") :: number?) or 0, (gs:GetAttribute("Target") :: number?) or 0)
 	HUD.setNotes((gs:GetAttribute("Notes") :: number?) or 0, (gs:GetAttribute("NotesTotal") :: number?) or #Config.Notes)
-	-- 로비에 있는 동안: 실내 분위기(비·바깥 소리 끔, 누런 조명)와 출발 안내
+	-- 로비에 있는 동안은 방에 올라서라는 안내
 	local inLobby = ((player:GetAttribute("Status") :: string?) or "Lobby") == "Lobby"
-	Effects.setLobby(inLobby)
-	Weather.setEnabled(not inLobby)
-	Ambience.setLobby(inLobby)
 	if inLobby then
-		local count = (gs:GetAttribute("Countdown") :: number?) or 0
-		HUD.setObjective(if count > 0 then string.format("%d초 뒤 출발합니다", count) else Config.Lobby.HintText)
+		HUD.setObjective(if Config.Lobby.Enabled then Config.Lobby.HintText else "")
 	else
 		HUD.setObjective(if phase == "Ended" or phase == "Waiting" then "" else (gs:GetAttribute("Objective") :: string?) or "")
 	end
@@ -71,7 +67,7 @@ local function refreshState()
 	local spectating = (phase == "Playing" or phase == "Sealing" or phase == "Escape") and (status == "Dead" or status == "Escaped")
 	Spectate.setActive(spectating)
 end
-for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal", "Objective", "Countdown" } do
+for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal", "Objective" } do
 	gs:GetAttributeChangedSignal(name):Connect(refreshState)
 end
 player:GetAttributeChangedSignal("Status"):Connect(refreshState)

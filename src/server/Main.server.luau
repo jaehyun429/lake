@@ -11,10 +11,9 @@ local StaminaSystem = require(script.Parent.StaminaSystem)
 local AdminSystem = require(script.Parent.AdminSystem)
 local NoteSystem = require(script.Parent.NoteSystem)
 local RelicSystem = require(script.Parent.RelicSystem)
-local LobbyBuilder = require(script.Parent.LobbyBuilder)
+local LobbySystem = require(script.Parent.LobbySystem)
 
 local map = MapBuilder.build()
-map.Lobby = LobbyBuilder.build(map.Folder)
 
 WaterSystem.init(map, {
 	isPlaying = RoundManager.isPlaying,
@@ -49,6 +48,10 @@ RelicSystem.init(map, {
 })
 
 RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem, RelicSystem)
+-- 방(멍석)은 로비 서버에만 깖. 팀 전용 서버에서는 들어오는 대로 시작
+if not RoundManager.isMatchServer() then
+	LobbySystem.init(map, { launch = RoundManager.launchParty })
+end
 StaminaSystem.init()
 AdminSystem.init()
 

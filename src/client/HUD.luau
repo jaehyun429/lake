@@ -348,7 +348,7 @@ end
 local helpToken = 0
 function HUD.setPhase(phase: string)
 	local names = {
-		Waiting = "플레이어 대기 중",
+		Waiting = "로비",
 		Playing = "호수의 물로 항아리 세 개를 채우세요",
 		Sealing = "봉인 중...",
 		Escape = "봉인 완료! 캠프 출구로 탈출하세요",
