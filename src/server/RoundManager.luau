@@ -126,6 +126,7 @@ local function spawnPlayer(player: Player)
 		char:PivotTo(CFrame.lookAt(pos, Vector3.new(face.X, pos.Y, face.Z)))
 	end
 	LanternSystem.give(player, char)
+	Ghost.grantGrace(player, R.StartGrace)
 	player:SetAttribute("Carrying", false)
 	player:SetAttribute("Sprinting", false)
 	PlayerState.applySpeed(player)

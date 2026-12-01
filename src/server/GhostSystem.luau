@@ -24,6 +24,7 @@ type PState = {
 	Mash: number,
 	LastMash: number,
 	RescuePrompt: ProximityPrompt?,
+	Grace: number?, -- 막 시작한 직후: 남은 시간 동안 귀신이 알아채지 못함
 	Lifted: boolean?, -- 마지막 순간 귀신 손에 들어 올려져 있는 중
 }
 
@@ -215,7 +216,7 @@ end
 
 -- 덫 등 외부 경보
 function GhostSystem.alert(player: Player, pos: Vector3)
-	if sealed or not ctx.isPlaying() or PlayerState.isAdmin(player) then
+	if sealed or not ctx.isPlaying() or PlayerState.isAdmin(player) or (getState(player).Grace or 0) > 0 then
 		return
 	end
 	getState(player).Awareness = 1
@@ -429,6 +430,11 @@ function GhostSystem.seal()
 	Net.broadcast("Hunt", { State = "Sealed" })
 end
 
+-- 막 시작(합류)한 사람에게 유예 시간을 줌
+function GhostSystem.grantGrace(player: Player, seconds: number)
+	getState(player).Grace = seconds
+end
+
 function GhostSystem.setMood(m: string)
 	if mood == m then
 		return
@@ -539,6 +545,15 @@ function GhostSystem.update(dt: number)
 		end
 		if s.Immune > 0 then
 			s.Immune -= dt
+		end
+		-- 막 시작한 직후에는 발각 게이지가 차지 않고 귀신 눈에도 띄지 않음
+		local grace = s.Grace or 0
+		if grace > 0 then
+			s.Grace = grace - dt
+			s.Awareness = 0
+			player:SetAttribute("Awareness", 0)
+			player:SetAttribute("Threat", 0)
+			continue
 		end
 
 		local d = hdist(gPos, root.Position)
