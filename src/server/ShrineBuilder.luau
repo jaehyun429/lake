@@ -332,8 +332,25 @@ local function buildCairn(ctx: Ctx)
 	local rng = ctx.Rng
 	local top = ctx.Top
 
-	-- 큰 돌탑 (항아리 뒤)
-	cairn(ctx, L(ctx, 0, top, 4.6), 18, 4.2, true)
+	-- 큰 돌탑 (항아리 뒤): Meshy 석탑 메시(Assets 의 "Pagoda")가 있으면 그것을 세움
+	local A = Config.Assets
+	local pagoda = Assets.spawn("Pagoda", ctx.Model, { Height = A.PagodaHeight, CanCollide = false, CanQuery = true })
+	if pagoda then
+		local back = ctx.Frame.LookVector
+		Assets.placeOnGround(pagoda, L(ctx, 0, top - 0.2, A.PagodaOffset).Position, math.atan2(back.X, back.Z))
+		local _, size = pagoda:GetBoundingBox()
+		-- 몸통만 막는 보이지 않는 기둥 (메시 자체는 충돌 없음)
+		part(ctx, {
+			Name = "PagodaBlock",
+			Size = Vector3.new(size.X * 0.6, 7, size.Z * 0.6),
+			CFrame = L(ctx, 0, top + 3.5, A.PagodaOffset),
+			Transparency = 1,
+			CanQuery = false,
+		}).CastShadow =
+			false
+	else
+		cairn(ctx, L(ctx, 0, top, 4.6), 18, 4.2, true)
+	end
 	-- 양옆 중간 돌탑
 	cairn(ctx, L(ctx, -4.6, top, 2.8), 13, 2.7, true)
 	cairn(ctx, L(ctx, 4.8, top, 3.2), 14, 2.4, true)

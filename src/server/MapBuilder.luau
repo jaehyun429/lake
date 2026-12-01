@@ -463,8 +463,18 @@ local function buildShrine(folder: Folder, index: number, def: any): Shrine
 	local waterMinY: number
 	local waterMaxY: number
 	local waterDiameter: number
-	local jar = Assets.spawn("Jar", altar, { Height = Config.Assets.JarHeight, CanCollide = false })
-	if jar then
+	-- 제단(Altar)은 돌 수반 메시가 있으면 항아리 대신 그것을 씀
+	local basin = if kind == "Altar" then Assets.spawn("Basin", altar, { Height = Config.Assets.BasinHeight, CanCollide = false }) else nil
+	local jar = if basin then nil else Assets.spawn("Jar", altar, { Height = Config.Assets.JarHeight, CanCollide = false })
+	if basin then
+		Assets.placeOnGround(basin, c + Vector3.new(0, top, 0))
+		local _, size = basin:GetBoundingBox()
+		vessel = basin.PrimaryPart :: BasePart
+		-- 수반 안쪽 바닥이 높이의 86% 쯤이라 물은 그 위에서 테두리 바로 아래까지만 오름
+		waterMinY = c.Y + top + size.Y * 0.88
+		waterMaxY = c.Y + top + size.Y * 0.97
+		waterDiameter = math.max(1, math.min(size.X, size.Z) * 0.42)
+	elseif jar then
 		Assets.placeOnGround(jar, c + Vector3.new(0, top, 0))
 		local _, size = jar:GetBoundingBox()
 		vessel = jar.PrimaryPart :: BasePart

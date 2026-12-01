@@ -94,6 +94,8 @@ Rojo 연결이 안 되면 `rojo build -o Deadlake.rbxl` 로 만든 파일을 Stu
 | `Bucket.obj` | 들고 다니는 양동이 + 물가 소품 | 8,000 |
 | `Jar.obj` | 사당 항아리 3개 (물 붓는 곳) | 9,500 |
 | `Shrine.obj` | 동쪽 무너진 사당 건물 (있으면 파트로 지은 사당 대신 사용) | 18,000 |
+| `Pagoda.obj` | 서쪽 돌탑의 큰 석탑 (있으면 파트 돌탑 대신 사용, 둘레 작은 돌탑은 그대로) | 17,640 |
+| `Basin.obj` | 건너편 제단의 돌 수반 (있으면 그 제단은 항아리 대신 수반에 물을 부음) | 13,720 |
 
 1. Studio 상단 **Home → Import 3D** 로 `.obj` 를 하나씩 가져옵니다 (텍스처는 같은 폴더의 `.png` 를 자동으로 읽음).
 2. Workspace 에 들어온 모델을 **ReplicatedStorage → DeadLake → Assets** 로 드래그합니다. 이름은 파일명 그대로면 됩니다.

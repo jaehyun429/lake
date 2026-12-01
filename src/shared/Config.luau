@@ -343,6 +343,9 @@ Config.Assets = {
 	ShrineHeight = 14, -- 동쪽 사당 건물(Meshy 메시) 높이. 메시가 없으면 파트로 지음
 	ShrineYaw = 0, -- 사당 메시가 호수를 등지면 180 으로
 	ShrineOffset = 5.5, -- 항아리에서 뒤로 몇 스터드 떨어뜨려 세울지
+	PagodaHeight = 11, -- 서쪽 돌탑의 큰 석탑(Meshy 메시) 높이. 메시가 없으면 파트 돌탑
+	PagodaOffset = 5, -- 항아리에서 뒤로 몇 스터드
+	BasinHeight = 2.2, -- 건너편 제단의 돌 수반(Meshy 메시) 높이. 있으면 그 제단은 항아리 대신 수반에 물을 부음
 }
 
 return Config
