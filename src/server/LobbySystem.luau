@@ -1,5 +1,5 @@
 -- 로비의 방: 캠프 양옆에 금줄로 둘러친 네모난 자리 넷. 문기둥의 큰 숫자와 색등으로 몇 번 방인지 바로 보임.
--- 가장 먼저 들어온 사람(방장)이 몇 명이서 할지(1~MaxPlayers) 정하고, 그 인원이 다 모이면 초읽기 뒤 출발.
+-- 가장 먼저 들어온 사람(방장)이 몇 명이서(1~MaxPlayers) 어떤 난이도로 할지 정하고, 그 인원이 다 모이면 초읽기 뒤 출발.
 -- 출발은 ctx.launch(그 방의 사람들) (RoundManager 가 전용 서버로 보내거나 이 서버에서 시작).
 -- 클라이언트에는 플레이어 속성으로 알림: Room(방 번호, 없으면 0), RoomLeader(방장인가), RoomSize(정한 인원, 아직이면 0)
 local Players = game:GetService("Players")
@@ -22,6 +22,7 @@ type Room = {
 	Label: TextLabel,
 	Members: { Player }, -- 들어온 순서. 첫 사람이 방장
 	Size: number, -- 방장이 정한 인원. 0 = 아직 안 정함
+	Difficulty: string, -- 방장이 정한 난이도 (Config.Difficulty.Levels 의 키)
 	Timer: number,
 	Counting: boolean,
 	LockedUntil: number,
@@ -29,7 +30,7 @@ type Room = {
 }
 
 local LobbySystem = {}
-local ctx: { launch: ({ Player }) -> () }
+local ctx: { launch: ({ Player }, string) -> () }
 local rooms: { Room } = {}
 local folder: Folder
 local home: Instance
@@ -232,7 +233,18 @@ local function buildRoom(parent: Instance, index: number, spot: any): Room
 		part({ Name = "LabelAnchor", Size = Vector3.one, CFrame = frame * CFrame.new(0, 5.5, 0), Transparency = 1, CanCollide = false, CanQuery = false })
 	local label = Util.billboard(anchor, "", 0, UDim2.fromOffset(380, 84))
 
-	return { Index = index, Frame = frame, Label = label, Members = {}, Size = 0, Timer = 0, Counting = false, LockedUntil = 0, Lamp = light }
+	return {
+		Index = index,
+		Frame = frame,
+		Label = label,
+		Members = {},
+		Size = 0,
+		Difficulty = Config.Difficulty.Default,
+		Timer = 0,
+		Counting = false,
+		LockedUntil = 0,
+		Lamp = light,
+	}
 end
 
 local function inside(room: Room, player: Player): boolean
@@ -252,6 +264,7 @@ local function publish(player: Player, room: Room?, leader: boolean)
 	player:SetAttribute("Room", if room then room.Index else 0)
 	player:SetAttribute("RoomLeader", leader)
 	player:SetAttribute("RoomSize", if room then room.Size else 0)
+	player:SetAttribute("RoomDifficulty", if room then room.Difficulty else "")
 end
 
 local function update(room: Room, dt: number)
@@ -286,21 +299,23 @@ local function update(room: Room, dt: number)
 	if n == 0 then
 		room.Size = 0
 		room.Counting = false
-		room.Label.Text = string.format("%d번 방\n비어 있음 · 먼저 들어온 사람이 인원을 정합니다", room.Index)
+		room.Difficulty = Config.Difficulty.Default
+		room.Label.Text = string.format("%d번 방\n비어 있음 · 먼저 들어온 사람이 인원과 난이도를 정합니다", room.Index)
 		return
 	end
 	for i, p in room.Members do
 		publish(p, room, i == 1)
 	end
 	local leader = room.Members[1]
+	local levelName = Config.Difficulty.Levels[room.Difficulty].Name
 	if room.Size == 0 then
 		room.Counting = false
-		room.Label.Text = string.format("%d번 방\n%s님이 인원을 정하는 중...", room.Index, leader.DisplayName)
+		room.Label.Text = string.format("%d번 방\n%s님이 인원과 난이도를 정하는 중...", room.Index, leader.DisplayName)
 		return
 	end
 	if n < room.Size then
 		room.Counting = false
-		room.Label.Text = string.format("%d번 방 · %d인\n%d / %d명 — 모이는 중", room.Index, room.Size, n, room.Size)
+		room.Label.Text = string.format("%d번 방 · %d인 · %s\n%d / %d명 — 모이는 중", room.Index, room.Size, levelName, n, room.Size)
 		return
 	end
 	-- 인원이 다 모임: 초읽기
@@ -309,9 +324,10 @@ local function update(room: Room, dt: number)
 		room.Timer = L.Countdown
 	end
 	room.Timer -= dt
-	room.Label.Text = string.format("%d번 방 · %d인\n%d초 뒤 출발", room.Index, room.Size, math.max(0, math.ceil(room.Timer)))
+	room.Label.Text = string.format("%d번 방 · %d인 · %s\n%d초 뒤 출발", room.Index, room.Size, levelName, math.max(0, math.ceil(room.Timer)))
 	if room.Timer <= 0 then
 		local party = table.clone(room.Members)
+		local difficulty = room.Difficulty
 		for _, p in party do
 			publish(p, nil, false)
 		end
@@ -319,7 +335,7 @@ local function update(room: Room, dt: number)
 		room.Size = 0
 		room.Counting = false
 		room.LockedUntil = now + 6
-		task.spawn(ctx.launch, party)
+		task.spawn(ctx.launch, party, difficulty)
 	end
 end
 
@@ -420,9 +436,14 @@ function LobbySystem.init(map: any, context: typeof(ctx))
 		if type(size) ~= "number" or size ~= math.floor(size) or size < 1 or size > L.MaxPlayers then
 			return
 		end
+		local difficulty = data.Difficulty
+		if type(difficulty) ~= "string" or not Config.Difficulty.Levels[difficulty] then
+			difficulty = Config.Difficulty.Default
+		end
 		for _, room in rooms do
 			if room.Members[1] == player and os.clock() >= room.LockedUntil then
 				room.Size = size
+				room.Difficulty = difficulty
 				room.Counting = false
 				while #room.Members > size do
 					local out = table.remove(room.Members) :: Player

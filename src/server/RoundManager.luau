@@ -29,6 +29,9 @@ local Notes: any
 local Relic: any
 -- 팀 전용 서버(ReserveServer 로 만든 서버)인가. 공개 서버·VIP 서버는 로비 역할
 local isMatch = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+local pendingDifficulty = Config.Difficulty.Default
+local trapMult = 1
+local baseValues: { [string]: number }? = nil -- 난이도를 적용하기 전의 기본 수치
 local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
 local runId = 0 -- 판이 바뀌면 예약해 둔 안내를 버리기 위한 번호
 
@@ -373,8 +376,30 @@ local function onEscaped(player: Player)
 	end)
 end
 
--- 맵을 처음 상태로 되돌리고 문 앞에 있던 사람들을 캠프에 세움
-local function startRun(players: { Player })
+-- 난이도 적용: 기본 수치를 기억해 두고 그 위에 배율을 곱함 (서버의 Config 만 바뀜)
+local function applyDifficulty(key: string)
+	local level = Config.Difficulty.Levels[key] or Config.Difficulty.Levels[Config.Difficulty.Default]
+	local G, A = Config.Ghost, Config.Awareness
+	if not baseValues then
+		baseValues = { HuntSpeed = G.HuntSpeed, LanternRate = A.LanternRate, SprintRate = A.SprintRate, FillRate = A.FillRate, SwimRate = A.SwimRate }
+	end
+	local base = baseValues :: { [string]: number }
+	G.HuntSpeed = base.HuntSpeed * level.GhostSpeed
+	G.Lives = level.Lives
+	G.MashRequired = level.Mash
+	G.GrabEscapeTime = level.GrabTime
+	A.LanternRate = base.LanternRate * level.Awareness
+	A.SprintRate = base.SprintRate * level.Awareness
+	A.FillRate = base.FillRate * level.Awareness
+	A.SwimRate = base.SwimRate * level.Awareness
+	R.BucketsPerJar = level.BucketsPerJar
+	trapMult = level.Traps
+	gs:SetAttribute("Difficulty", if Config.Difficulty.Levels[key] then key else Config.Difficulty.Default)
+end
+
+-- 맵을 처음 상태로 되돌리고 출발한 팀을 호숫가(또는 캠프)에 세움
+local function startRun(players: { Player }, difficulty: string)
+	applyDifficulty(difficulty)
 	-- 게임이 시작되면 로비(방·울타리)는 치움
 	if RoundManager.setLobbyVisible then
 		RoundManager.setLobbyVisible(false)
@@ -393,7 +418,7 @@ local function startRun(players: { Player })
 	Notes.resetAll()
 	Relic.resetAll()
 	TrapSystem.clear()
-	TrapSystem.spawn(Config.Traps.Base + Config.Traps.PerPlayer * #players)
+	TrapSystem.spawn(math.floor((Config.Traps.Base + Config.Traps.PerPlayer * #players) * trapMult + 0.5))
 	spawnIndex = 0
 	for _, p in players do
 		PlayerState.setStatus(p, "Alive")
@@ -404,7 +429,8 @@ local function startRun(players: { Player })
 	setObjective(string.format("호수에서 물을 길어 항아리 %d개를 채우자", target()))
 	Net.notifyAll(
 		string.format(
-			"호수에서 물을 길어 주변 항아리 %d개를 채우세요. 랜턴(F)을 켜면 덫이 보이지만 귀신에게 발각됩니다.",
+			"[%s] 호수에서 물을 길어 주변 항아리 %d개를 채우세요. 랜턴(F)을 켜면 덫이 보이지만 귀신에게 발각됩니다.",
+			Config.Difficulty.Levels[gs:GetAttribute("Difficulty") :: string].Name,
 			target()
 		),
 		8
@@ -434,7 +460,7 @@ end
 
 -- 방에서 초읽기가 끝난 팀을 출발시킴.
 -- 공개 서버에서는 그 팀만의 전용 서버를 만들어 보내고, Studio 이거나 이동에 실패하면 이 서버에서 바로 시작.
-function RoundManager.launchParty(party: { Player })
+function RoundManager.launchParty(party: { Player }, difficulty: string)
 	local list = {}
 	for _, p in party do
 		if p.Parent and PlayerState.getStatus(p) == "Lobby" then
@@ -452,7 +478,7 @@ function RoundManager.launchParty(party: { Player })
 			local code = TeleportService:ReserveServer(game.PlaceId)
 			local opts = Instance.new("TeleportOptions")
 			opts.ReservedServerAccessCode = code
-			opts:SetTeleportData({ Party = #list })
+			opts:SetTeleportData({ Party = #list, Difficulty = difficulty })
 			TeleportService:TeleportAsync(game.PlaceId, list, opts)
 		end)
 		if ok then
@@ -464,6 +490,7 @@ function RoundManager.launchParty(party: { Player })
 		end
 	end
 	if phase == "Waiting" then
+		pendingDifficulty = difficulty
 		pendingStart = list
 	elseif RoundManager.isPlaying() then
 		for _, p in list do
@@ -477,7 +504,7 @@ function RoundManager.launchParty(party: { Player })
 end
 
 -- 전용 서버: 함께 온 팀원이 다 도착하면(또는 조금 기다린 뒤) 시작
-local function waitForParty(): { Player }
+local function waitForParty(): ({ Player }, string)
 	while #Players:GetPlayers() < 1 do
 		task.wait(0.5)
 	end
@@ -486,15 +513,21 @@ local function waitForParty(): { Player }
 	local ok, data = pcall(function()
 		return first:GetJoinData().TeleportData
 	end)
-	if ok and type(data) == "table" and type(data.Party) == "number" then
-		expected = data.Party
+	local difficulty = Config.Difficulty.Default
+	if ok and type(data) == "table" then
+		if type(data.Party) == "number" then
+			expected = data.Party
+		end
+		if type(data.Difficulty) == "string" and Config.Difficulty.Levels[data.Difficulty] then
+			difficulty = data.Difficulty
+		end
 	end
 	local waited = 0
 	while #Players:GetPlayers() < expected and waited < Config.Lobby.ArriveTimeout do
 		task.wait(0.5)
 		waited += 0.5
 	end
-	return Players:GetPlayers()
+	return Players:GetPlayers(), difficulty
 end
 
 function RoundManager.start()
@@ -503,12 +536,13 @@ function RoundManager.start()
 			setPhase("Waiting")
 			setObjective("")
 			pendingStart = nil
+			pendingDifficulty = Config.Difficulty.Default
 			if RoundManager.setLobbyVisible then
 				RoundManager.setLobbyVisible(true)
 			end
 			local starters: { Player }
 			if isMatch then
-				starters = waitForParty()
+				starters, pendingDifficulty = waitForParty()
 			else
 				-- 로비: 전원을 캠프에 세우고, 방에서 팀이 출발하기를 기다림
 				for _, p in Players:GetPlayers() do
@@ -531,7 +565,7 @@ function RoundManager.start()
 					end
 				end
 			end
-			startRun(starters)
+			startRun(starters, pendingDifficulty)
 			local last = os.clock()
 			while RoundManager.isPlaying() do
 				task.wait(0.2)
@@ -585,6 +619,7 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	gs:SetAttribute("Target", target())
 	gs:SetAttribute("Result", "")
 	gs:SetAttribute("Reason", "")
+	gs:SetAttribute("Difficulty", Config.Difficulty.Default)
 
 	local function onPlayer(player: Player)
 		PlayerState.setStatus(player, "Lobby")

@@ -57,7 +57,9 @@ local objectiveLabel: TextLabel
 local roomFrame: Frame
 local roomButtons: { TextButton } = {}
 local roomHint: TextLabel
-local roomPick: ((number) -> ())? = nil
+local diffButtons: { [string]: TextButton } = {}
+local roomConfirm: TextButton
+local roomHandlers: { Size: (number) -> (), Difficulty: (string) -> (), Confirm: () -> () }? = nil
 local noteFrame: Frame
 local noteTitle: TextLabel
 local noteBody: TextLabel
@@ -111,35 +113,60 @@ function HUD.init()
 		TextStrokeTransparency = 0.5,
 	})
 
-	-- 방 인원 선택 (방장에게만). 버튼이 Modal 이라 1인칭에서도 마우스가 풀려 누를 수 있음
+	-- 방 인원·난이도 선택 (방장에게만). 버튼이 Modal 이라 1인칭에서도 마우스가 풀려 누를 수 있음
 	roomFrame = frame(gui, {
-		Size = UDim2.fromOffset(460, 150),
-		Position = UDim2.new(0.5, -230, 0.62, 0),
-		BackgroundTransparency = 0.25,
+		Size = UDim2.fromOffset(460, 268),
+		Position = UDim2.new(0.5, -230, 0.5, -60),
+		BackgroundTransparency = 0.2,
 		Visible = false,
 	})
 	Instance.new("UICorner", roomFrame).CornerRadius = UDim.new(0, 12)
-	label(roomFrame, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 10), Text = "몇 명이서 할까요?", TextSize = 22, Font = FONT_BOLD })
-	for i = 1, 4 do
+	label(
+		roomFrame,
+		{
+			Size = UDim2.new(1, 0, 0, 34),
+			Position = UDim2.fromOffset(0, 8),
+			Text = "몇 명이서, 어떤 난이도로 할까요?",
+			TextSize = 21,
+			Font = FONT_BOLD,
+		}
+	)
+	local function button(text: string, pos: UDim2, size: UDim2, onClick: () -> ()): TextButton
 		local b = Instance.new("TextButton")
-		b.Size = UDim2.fromOffset(92, 64)
-		b.Position = UDim2.fromOffset(22 + (i - 1) * 108, 66)
+		b.Size = size
+		b.Position = pos
 		b.BackgroundColor3 = Color3.fromRGB(60, 52, 40)
 		b.AutoButtonColor = true
-		b.Text = string.format("%d명", i)
-		b.TextSize = 24
+		b.Text = text
+		b.TextSize = 22
 		b.Font = FONT_BOLD
 		b.TextColor3 = Color3.fromRGB(235, 225, 200)
-		b.Modal = i == 1
 		b.Parent = roomFrame
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
-		b.Activated:Connect(function()
-			if roomPick then
-				roomPick(i)
+		b.Activated:Connect(onClick)
+		return b
+	end
+	for i = 1, 4 do
+		roomButtons[i] = button(string.format("%d명", i), UDim2.fromOffset(22 + (i - 1) * 108, 48), UDim2.fromOffset(92, 56), function()
+			if roomHandlers then
+				roomHandlers.Size(i)
 			end
 		end)
-		roomButtons[i] = b
 	end
+	roomButtons[1].Modal = true
+	for i, key in Config.Difficulty.Order do
+		diffButtons[key] = button(Config.Difficulty.Levels[key].Name, UDim2.fromOffset(22 + (i - 1) * 144, 116), UDim2.fromOffset(128, 56), function()
+			if roomHandlers then
+				roomHandlers.Difficulty(key)
+			end
+		end)
+	end
+	roomConfirm = button("이대로 정하기", UDim2.fromOffset(22, 190), UDim2.fromOffset(416, 60), function()
+		if roomHandlers then
+			roomHandlers.Confirm()
+		end
+	end)
+	roomConfirm.BackgroundColor3 = Color3.fromRGB(96, 46, 40)
 	roomHint = label(gui, {
 		Size = UDim2.new(1, 0, 0, 24),
 		Position = UDim2.new(0, 0, 0.74, 0),
@@ -461,13 +488,17 @@ function HUD.hideNote()
 end
 
 -- 팀이 읽은 쪽지 수 (왼쪽 아래)
--- 방 인원 선택 창. max = 고를 수 있는 최대 인원, current = 지금 정해진 인원(없으면 0)
-function HUD.showRoomPicker(visible: boolean, max: number, current: number, onPick: ((number) -> ())?)
+-- 방 인원·난이도 선택 창. max = 고를 수 있는 최대 인원, size·difficulty = 지금 골라 둔 값
+function HUD.showRoomPicker(visible: boolean, max: number, size: number, difficulty: string, handlers: typeof(roomHandlers))
 	roomFrame.Visible = visible
-	roomPick = onPick
+	roomHandlers = handlers
+	local on, off = Color3.fromRGB(150, 110, 50), Color3.fromRGB(60, 52, 40)
 	for i, b in roomButtons do
 		b.Visible = i <= max
-		b.BackgroundColor3 = if i == current then Color3.fromRGB(150, 110, 50) else Color3.fromRGB(60, 52, 40)
+		b.BackgroundColor3 = if i == size then on else off
+	end
+	for key, b in diffButtons do
+		b.BackgroundColor3 = if key == difficulty then on else off
 	end
 end
 

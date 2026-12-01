@@ -32,6 +32,26 @@ Config.Lobby = {
 	HintText = "캠프 양옆의 방(1~4번)에 들어가세요. 먼저 들어간 사람이 인원을 정합니다",
 }
 
+-- 난이도: 방장이 인원과 함께 고름. 기본 수치(아래 Ghost·Awareness·Round·Traps)에 곱하거나 바꿔 끼움
+Config.Difficulty = {
+	Default = "Normal",
+	Order = { "Easy", "Normal", "Hard" },
+	Levels = {
+		Easy = {
+			Name = "쉬움",
+			GhostSpeed = 0.9, -- 귀신 추격 속도 배율
+			Awareness = 0.75, -- 발각 게이지가 차는 속도 배율
+			Lives = 3, -- 스스로 뿌리칠 수 있는 횟수
+			Mash = 8, -- 뿌리치는 데 필요한 연타 수
+			GrabTime = 5, -- 붙잡힌 뒤 끌려가기까지 (초)
+			BucketsPerJar = 2, -- 항아리 하나에 필요한 양동이 수
+			Traps = 0.7, -- 덫 개수 배율
+		},
+		Normal = { Name = "중간", GhostSpeed = 1, Awareness = 1, Lives = 2, Mash = 10, GrabTime = 4, BucketsPerJar = 3, Traps = 1 },
+		Hard = { Name = "어려움", GhostSpeed = 1.1, Awareness = 1.35, Lives = 1, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4 },
+	},
+}
+
 Config.Player = {
 	WalkSpeed = 14,
 	SprintSpeed = 21,
@@ -119,7 +139,10 @@ Config.Relic = {
 
 -- 처음 시작할 때 차례로 뜨는 안내. Time = 시작 후 몇 초에 뜨는지
 Config.Tutorial = {
-	{ Time = 10, Text = "양동이를 들고 물가에서 물을 길어, 항아리에 부으세요. 항아리 하나에 세 번." },
+	{
+		Time = 10,
+		Text = "양동이를 들고 물가에서 물을 길어, 항아리에 부으세요. 항아리 하나를 채우려면 여러 번 날라야 합니다.",
+	},
 	{ Time = 20, Text = "곳곳에 낡은 쪽지가 떨어져 있습니다. 랜턴을 켜고 읽으면 이 호수의 사연을 알 수 있습니다." },
 	{ Time = 30, Text = "발목을 잡히면 스페이스바를 연타해 뿌리치세요. 스스로 뿌리칠 수 있는 횟수는 정해져 있습니다." },
 }

@@ -107,9 +107,13 @@ player:GetAttributeChangedSignal("LanternOn"):Connect(function()
 	Effects.setLantern(on)
 end)
 local function refreshLives()
-	HUD.setLives((player:GetAttribute("Lives") :: number?) or Config.Ghost.Lives, Config.Ghost.Lives)
+	-- 뿌리칠 수 있는 횟수는 난이도마다 다름
+	local level = Config.Difficulty.Levels[(gs:GetAttribute("Difficulty") :: string?) or ""]
+	local max = if level then level.Lives else Config.Ghost.Lives
+	HUD.setLives((player:GetAttribute("Lives") :: number?) or max, max)
 end
 player:GetAttributeChangedSignal("Lives"):Connect(refreshLives)
+gs:GetAttributeChangedSignal("Difficulty"):Connect(refreshLives)
 refreshLives()
 player:GetAttributeChangedSignal("Carrying"):Connect(function()
 	HUD.setCarrying(player:GetAttribute("Carrying") == true)
@@ -123,42 +127,71 @@ player:GetAttributeChangedSignal("Admin"):Connect(function()
 end)
 
 ---------------------------------------------------------------- 로비의 방
--- 방장(먼저 들어온 사람)이면 인원 선택 창이 뜸. 고른 뒤에는 닫히고, [R] 로 다시 열어 바꿀 수 있음
+-- 방장(먼저 들어온 사람)이면 인원·난이도 선택 창이 뜸. "이대로 정하기"를 누르면 닫히고, [R] 로 다시 열어 바꿀 수 있음
 local pickerOpen = false
-local function refreshRoom()
+local pickSize = 1
+local pickDifficulty: string = Config.Difficulty.Default
+local refreshRoom: () -> ()
+local function showPicker()
+	HUD.showRoomPicker(pickerOpen, Config.Lobby.MaxPlayers, pickSize, pickDifficulty, {
+		Size = function(n: number)
+			pickSize = n
+			showPicker()
+		end,
+		Difficulty = function(key: string)
+			pickDifficulty = key
+			showPicker()
+		end,
+		Confirm = function()
+			pickerOpen = false
+			send("RoomSize", { Size = pickSize, Difficulty = pickDifficulty })
+			showPicker()
+		end,
+	})
+end
+function refreshRoom()
 	local room = (player:GetAttribute("Room") :: number?) or 0
 	local leader = player:GetAttribute("RoomLeader") == true
 	local size = (player:GetAttribute("RoomSize") :: number?) or 0
+	local diffKey = (player:GetAttribute("RoomDifficulty") :: string?) or ""
+	local level = Config.Difficulty.Levels[diffKey]
 	if room == 0 or not leader then
 		pickerOpen = false
-	elseif size == 0 then
+	elseif size == 0 and not pickerOpen then
+		-- 막 방장이 됨: 기본값으로 창을 엶
 		pickerOpen = true
+		pickSize = 1
+		pickDifficulty = Config.Difficulty.Default
 	end
-	HUD.showRoomPicker(pickerOpen, Config.Lobby.MaxPlayers, size, function(n: number)
-		pickerOpen = false
-		send("RoomSize", { Size = n })
-		HUD.showRoomPicker(false, Config.Lobby.MaxPlayers, n, nil)
-	end)
+	showPicker()
+	local levelName = if level then level.Name else ""
 	if room == 0 then
 		HUD.setRoomHint("")
 	elseif leader then
-		HUD.setRoomHint(if size > 0 then string.format("%d번 방 · %d인으로 정했습니다   [R] 인원 다시 정하기", room, size) else "")
+		HUD.setRoomHint(if size > 0 then string.format("%d번 방 · %d인 · %s 으로 정했습니다   [R] 다시 정하기", room, size, levelName) else "")
 	else
 		HUD.setRoomHint(
 			if size > 0
-				then string.format("%d번 방 · %d인 방입니다. 인원이 모이면 출발합니다", room, size)
-				else string.format("%d번 방 · 방장이 인원을 정하는 중입니다", room)
+				then string.format("%d번 방 · %d인 · %s 방입니다. 인원이 모이면 출발합니다", room, size, levelName)
+				else string.format("%d번 방 · 방장이 인원과 난이도를 정하는 중입니다", room)
 		)
 	end
 end
-for _, name in { "Room", "RoomLeader", "RoomSize" } do
+for _, name in { "Room", "RoomLeader", "RoomSize", "RoomDifficulty" } do
 	player:GetAttributeChangedSignal(name):Connect(refreshRoom)
 end
 refreshRoom()
 ContextActionService:BindAction("DeadLakeRoomSize", function(_, state)
 	if state == Enum.UserInputState.Begin and player:GetAttribute("RoomLeader") == true then
 		pickerOpen = not pickerOpen
-		refreshRoom()
+		if pickerOpen then
+			-- 지금 정해진 값에서 시작
+			local size = (player:GetAttribute("RoomSize") :: number?) or 0
+			local key = (player:GetAttribute("RoomDifficulty") :: string?) or ""
+			pickSize = if size > 0 then size else 1
+			pickDifficulty = if Config.Difficulty.Levels[key] then key else Config.Difficulty.Default
+		end
+		showPicker()
 	end
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.R)
