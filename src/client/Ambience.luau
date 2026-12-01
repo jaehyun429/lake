@@ -22,6 +22,8 @@ local drone: Sound
 local chase: Sound
 local threat = 0
 local hunted = false
+local lobby = false -- 로비(실내)에 있는 중: 바깥 소리를 끄고 형광등 소리만
+local hum: Sound
 
 local function loop(name: string, id: string): Sound
 	local s = Instance.new("Sound")
@@ -52,6 +54,10 @@ end
 
 function Ambience.setThreat(value: number)
 	threat = value
+end
+
+function Ambience.setLobby(on: boolean)
+	lobby = on
 end
 
 function Ambience.setHunted(on: boolean)
@@ -96,6 +102,7 @@ function Ambience.init()
 	lake = loop("Lake", Config.Sounds.Lake)
 	drone = loop("Drone", Config.Sounds.Drone)
 	chase = loop("Chase", Config.Sounds.Chase)
+	hum = loop("LobbyHum", Config.Sounds.LobbyHum)
 
 	RunService.Heartbeat:Connect(function(dt: number)
 		local k = math.min(1, dt * 2)
@@ -111,10 +118,12 @@ function Ambience.init()
 		local chaseTarget = if hunted and alive then A.ChaseVolume else 0
 		-- 쫓길 때는 풀벌레가 잦아들고 음악이 올라옴
 		local calm = if chaseTarget > 0 then 0.3 else 1
-		night.Volume += (calm * A.NightVolume - night.Volume) * k
-		bgm.Volume += (calm * A.BgmVolume - bgm.Volume) * k
-		rain.Volume += (A.RainVolume - rain.Volume) * k
-		lake.Volume += (lakeTarget - lake.Volume) * k
+		local out = if lobby then 0 else 1
+		night.Volume += (calm * A.NightVolume * out - night.Volume) * k
+		bgm.Volume += (calm * A.BgmVolume * out - bgm.Volume) * k
+		rain.Volume += (A.RainVolume * out - rain.Volume) * k
+		lake.Volume += (lakeTarget * out - lake.Volume) * k
+		hum.Volume += ((1 - out) * Config.Lobby.HumVolume - hum.Volume) * k
 		drone.Volume += (math.clamp(threat, 0, 1) * A.DroneVolume - drone.Volume) * k
 		chase.Volume += (chaseTarget - chase.Volume) * math.min(1, dt * (if chaseTarget > 0 then 3 else 0.6))
 	end)
@@ -122,7 +131,9 @@ function Ambience.init()
 	task.spawn(function()
 		while true do
 			task.wait(rng:NextNumber(A.DistantInterval[1], A.DistantInterval[2]))
-			playDistant()
+			if not lobby then
+				playDistant()
+			end
 		end
 	end)
 end

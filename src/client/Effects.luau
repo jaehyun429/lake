@@ -486,6 +486,43 @@ function Effects.setAdminBright(on: boolean)
 	end
 end
 
+-- 로비(실내): 내 화면의 안개·푸른 색조를 걷고 누런 형광등 색으로. 나가면 원래 밤 분위기로 복원
+local savedLobby: { [string]: any }? = nil
+function Effects.setLobby(on: boolean)
+	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+	local cc = Lighting:FindFirstChild("ColorCorrection")
+	if on and not savedLobby then
+		savedLobby = {
+			Ambient = Lighting.Ambient,
+			AtmoDensity = if atmo then atmo.Density else nil,
+			AtmoHaze = if atmo then atmo.Haze else nil,
+			Tint = if cc and cc:IsA("ColorCorrectionEffect") then cc.TintColor else nil,
+			Saturation = if cc and cc:IsA("ColorCorrectionEffect") then cc.Saturation else nil,
+		}
+		Lighting.Ambient = Color3.fromRGB(74, 68, 44)
+		if atmo then
+			atmo.Density = 0
+			atmo.Haze = 0
+		end
+		if cc and cc:IsA("ColorCorrectionEffect") then
+			cc.TintColor = Color3.fromRGB(255, 246, 205)
+			cc.Saturation = -0.1
+		end
+	elseif not on and savedLobby then
+		local s = savedLobby
+		savedLobby = nil
+		Lighting.Ambient = s.Ambient
+		if atmo then
+			atmo.Density = s.AtmoDensity
+			atmo.Haze = s.AtmoHaze
+		end
+		if cc and cc:IsA("ColorCorrectionEffect") then
+			cc.TintColor = s.Tint
+			cc.Saturation = s.Saturation
+		end
+	end
+end
+
 function Effects.setWarning(on: boolean)
 	warning = on
 	if on then

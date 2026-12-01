@@ -12,6 +12,23 @@ Config.Round = {
 	BucketsPerJar = 3, -- 항아리 하나를 채우는 데 필요한 양동이 수
 }
 
+-- 로비: 들어오면 먼저 서는 대기 공간 (백룸처럼 생긴 누런 사무실). 문 앞 얼룩에 서 있으면 출발
+Config.Lobby = {
+	Enabled = true, -- false 면 로비에서 기다리지 않고 바로 시작 (빠른 테스트용)
+	Countdown = 8, -- 문 앞에 선 뒤 출발까지 (초). 그사이 문 앞에 온 사람은 모두 같이 감
+	Origin = Vector3.new(1500, 100, 0), -- 로비 바닥 중심 (맵에서 멀리 떨어진 곳)
+	Size = 140, -- 한 변 길이
+	Height = 11, -- 천장 높이
+	Cell = 20, -- 형광등·칸막이 격자 간격
+	WallChance = 0.38, -- 칸막이벽이 서는 비율
+	DeadLights = 0.12, -- 꺼진 형광등 비율
+	FlickerLights = 0.1, -- 깜빡이는 형광등 비율
+	LightBrightness = 1.1,
+	Seed = 77, -- 칸막이 배치 (바꾸면 다른 모양)
+	HumVolume = 0.3, -- 형광등 웅웅거리는 소리 크기
+	HintText = "검은 문 앞에 서면 살목지로 출발합니다",
+}
+
 Config.Player = {
 	WalkSpeed = 14,
 	SprintSpeed = 21,
@@ -158,6 +175,7 @@ Config.Sounds = {
 	Win = id(9042971851), -- 탈출 성공
 	Paper = id(9113721446), -- 쪽지 펼치는 소리
 	-- 계속 도는 소리
+	LobbyHum = id(9112825317), -- 로비의 웅웅거리는 기계음
 	Night = id(9112881910), -- 늪 벌레 소리
 	Rain = id(9112854440), -- 나뭇잎에 떨어지는 비
 	Bgm = id(1842083590), -- 배경 음악: 어둡고 눅눅한 질감

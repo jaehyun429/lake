@@ -11,8 +11,10 @@ local StaminaSystem = require(script.Parent.StaminaSystem)
 local AdminSystem = require(script.Parent.AdminSystem)
 local NoteSystem = require(script.Parent.NoteSystem)
 local RelicSystem = require(script.Parent.RelicSystem)
+local LobbyBuilder = require(script.Parent.LobbyBuilder)
 
 local map = MapBuilder.build()
+map.Lobby = LobbyBuilder.build(map.Folder)
 
 WaterSystem.init(map, {
 	isPlaying = RoundManager.isPlaying,

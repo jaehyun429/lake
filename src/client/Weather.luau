@@ -24,6 +24,11 @@ local function carrier(name: string, size: Vector3): Part
 	return p
 end
 
+local enabled = true
+function Weather.setEnabled(on: boolean)
+	enabled = on
+end
+
 function Weather.init()
 	local wind = workspace.GlobalWind
 
@@ -102,6 +107,16 @@ function Weather.init()
 			return
 		end
 		local pos = cam.CFrame.Position
+		-- 실내(로비)에서는 비·물안개를 끔
+		for _, part in { rainPart, dustPart } do
+			local e = part and part:FindFirstChildOfClass("ParticleEmitter")
+			if e and e.Enabled ~= enabled then
+				e.Enabled = enabled
+				if not enabled then
+					e:Clear()
+				end
+			end
+		end
 		if rainPart then
 			rainPart.Position = pos + Vector3.new(0, 34, 0)
 		end

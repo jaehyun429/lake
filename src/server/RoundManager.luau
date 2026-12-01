@@ -1,5 +1,5 @@
--- 진행 관리: 라운드·대기·제한시간 없음.
--- 플레이어가 들어오면 바로 캠프에서 시작 → 항아리 3개를 채우면 귀신이 느려짐 → 돌탑을 파서 배냇저고리를 찾으면 폭주 →
+-- 진행 관리: 제한시간 없음.
+-- 플레이어가 들어오면 로비(백룸)에 섬 → 문 앞에 서면 초읽기 뒤 캠프에서 시작 → 항아리 3개를 채우면 귀신이 느려짐 → 돌탑을 파서 배냇저고리를 찾으면 폭주 →
 -- 호수 가운데 버드나무 뿌리에 묶으면 봉인 → 문 열림 → 탈출.
 -- 탈출 성공 또는 전원 사망이면 결과 화면 뒤 맵을 되돌리고 전원 캠프에서 다시 시작.
 local Players = game:GetService("Players")
@@ -117,6 +117,65 @@ local function spawnPlayer(player: Player)
 			end
 		end)
 	end
+end
+
+-- 로비에 세움 (처음 들어왔을 때, 판이 끝났을 때, 로비에서 죽었을 때)
+local lobbyIndex = 0
+local lobbySpawning: { [Player]: boolean } = {} -- 캐릭터를 불러오는 중 (겹쳐 부르지 않게)
+local function spawnLobby(player: Player)
+	if not player.Parent or lobbySpawning[player] then
+		return
+	end
+	lobbySpawning[player] = true
+	task.delay(3, function()
+		lobbySpawning[player] = nil
+	end)
+	PlayerState.setStatus(player, "Lobby")
+	LanternSystem.set(player, false)
+	player:SetAttribute("Carrying", false)
+	player:SetAttribute("Sprinting", false)
+	player:LoadCharacter()
+	StaminaSystem.reset(player)
+	local char = player.Character or player.CharacterAdded:Wait()
+	local root = char:WaitForChild("HumanoidRootPart", 5)
+	lobbyIndex += 1
+	local spawns = map.Lobby.Spawns
+	local pos = spawns[(lobbyIndex - 1) % #spawns + 1]
+	if root then
+		char:PivotTo(CFrame.lookAt(pos, Vector3.new(map.Lobby.ZoneCenter.X, pos.Y, map.Lobby.ZoneCenter.Z)))
+	end
+	PlayerState.applySpeed(player)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.Died:Connect(function()
+			task.wait(2)
+			if player.Parent and PlayerState.getStatus(player) == "Lobby" and player.Character == char then
+				spawnLobby(player)
+			end
+		end)
+	end
+end
+
+-- 로비의 문 앞(출발 지점)에 서 있는 사람들. 로비를 꺼 두면 로비에 있는 모두
+local function playersAtDoor(): { Player }
+	local list = {}
+	local c, size = map.Lobby.ZoneCenter, map.Lobby.ZoneSize
+	for _, p in Players:GetPlayers() do
+		if PlayerState.getStatus(p) == "Lobby" then
+			local root = PlayerState.getRoot(p)
+			if root then
+				local d = root.Position - c
+				if not Config.Lobby.Enabled or (math.abs(d.X) <= size.X / 2 and math.abs(d.Y) <= size.Y / 2 and math.abs(d.Z) <= size.Z / 2) then
+					table.insert(list, p)
+				end
+			end
+		end
+	end
+	return list
+end
+
+local function setDoorText(text: string)
+	map.Lobby.Label.Text = text
 end
 
 local function countStatus(...: string): number
@@ -297,8 +356,8 @@ local function onEscaped(player: Player)
 	end)
 end
 
--- 맵을 처음 상태로 되돌리고 모든 플레이어를 캠프에 세움
-local function startRun()
+-- 맵을 처음 상태로 되돌리고 문 앞에 있던 사람들을 캠프에 세움
+local function startRun(players: { Player })
 	filledCount = 0
 	table.clear(jarFill)
 	gs:SetAttribute("Result", "")
@@ -313,7 +372,6 @@ local function startRun()
 	Notes.resetAll()
 	Relic.resetAll()
 	TrapSystem.clear()
-	local players = Players:GetPlayers()
 	TrapSystem.spawn(Config.Traps.Base + Config.Traps.PerPlayer * #players)
 	spawnIndex = 0
 	for _, p in players do
@@ -342,7 +400,7 @@ local function startRun()
 	end
 end
 
--- 진행 중 들어온 플레이어: 기다리지 않고 바로 캠프에서 합류
+-- 진행 중에 로비 문 앞에 선 플레이어: 캠프에서 합류
 local function joinRun(player: Player)
 	PlayerState.setStatus(player, "Alive")
 	task.spawn(spawnPlayer, player)
@@ -352,11 +410,36 @@ end
 function RoundManager.start()
 	task.spawn(function()
 		while true do
-			while #Players:GetPlayers() < R.MinPlayers do
-				setPhase("Waiting")
-				task.wait(1)
+			-- 로비: 전원을 로비로 돌려보내고, 문 앞에 사람이 서면 초읽기 뒤 출발
+			setPhase("Waiting")
+			setObjective("")
+			for _, p in Players:GetPlayers() do
+				if PlayerState.getStatus(p) ~= "Lobby" or (not p.Character and not lobbySpawning[p]) then
+					task.spawn(spawnLobby, p)
+				end
 			end
-			startRun()
+			local waited = 0
+			local starters: { Player } = {}
+			while true do
+				task.wait(0.25)
+				starters = playersAtDoor()
+				if #starters >= R.MinPlayers then
+					waited += 0.25
+					local left = if Config.Lobby.Enabled then Config.Lobby.Countdown - waited else 0
+					gs:SetAttribute("Countdown", math.max(0, math.ceil(left)))
+					setDoorText(string.format("%d초 뒤 출발  (%d명)", math.max(0, math.ceil(left)), #starters))
+					if left <= 0 then
+						break
+					end
+				else
+					waited = 0
+					gs:SetAttribute("Countdown", 0)
+					setDoorText("살목지 — 문 앞에 서면 출발")
+				end
+			end
+			gs:SetAttribute("Countdown", 0)
+			setDoorText("진행 중 — 문 앞에 서면 합류")
+			startRun(starters)
 			local last = os.clock()
 			while RoundManager.isPlaying() do
 				task.wait(0.2)
@@ -366,8 +449,13 @@ function RoundManager.start()
 				if phase == "Escape" and R.EscapeTime > 0 then
 					setTime(timeLeft - dt)
 				end
+				-- 뒤늦게 문 앞에 선 사람은 합류
+				for _, p in playersAtDoor() do
+					joinRun(p)
+				end
 				checkEnd()
 			end
+			setDoorText("밤이 끝나는 중...")
 			task.wait(R.EndingTime)
 		end
 	end)
@@ -386,17 +474,17 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	gs:SetAttribute("Target", target())
 	gs:SetAttribute("Result", "")
 	gs:SetAttribute("Reason", "")
+	gs:SetAttribute("Countdown", 0)
 
 	local function onPlayer(player: Player)
 		PlayerState.setStatus(player, "Lobby")
 		player:SetAttribute("Threat", 0)
 		player:SetAttribute("Fill", 0)
+		-- 누구든 먼저 로비에 섬. 진행 중이면 문 앞에 서서 합류
+		spawnLobby(player)
 		if RoundManager.isPlaying() then
-			joinRun(player)
-		elseif phase == "Ended" then
-			Net.notify(player, "밤이 끝나는 중입니다. 잠시 뒤 캠프에서 시작합니다.", 4)
+			Net.notify(player, "밤이 이미 시작됐습니다. 검은 문 앞에 서면 합류합니다.", 5)
 		end
-		-- Waiting 이면 루프가 곧 startRun 으로 스폰시킴
 	end
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, p in Players:GetPlayers() do
