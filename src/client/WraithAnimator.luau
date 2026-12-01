@@ -53,6 +53,8 @@ local lastState = ""
 local stunStart = 0 -- 쓰러진 시각
 local clock = 0
 local nextSearch = 0
+local wanderWeight = 0 -- 들키기 전 물 위를 걷는 자세
+local wanderClock = 0
 
 local function key(name: string): string
 	return string.lower(string.match(name, "[^:]+$") or name)
@@ -428,6 +430,32 @@ local function run(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Vect
 	end
 end
 
+-- 들키기 전: 서서 물 위를 어슬렁거림. 달리기 동작을 작게 줄여 느린 걸음으로 쓰고, 팔은 늘어뜨리고 상체·고개를 떨굼
+local function wander(r: Rig, w: number, now: number, pivotCf: CFrame)
+	local right, look = pivotCf.RightVector, pivotCf.LookVector
+	local n = #r.Frames
+	local t = wanderClock % n
+	local a = math.floor(t)
+	local fa = r.Frames[a + 1]
+	local fb = r.Frames[(a + 1) % n + 1]
+	for k, bone in r.Bones do
+		bone.Transform = CFrame.identity:Lerp(fa[k]:Lerp(fb[k], t - a), w * Gait.WanderStride)
+	end
+	local slump = math.rad(Gait.WanderSlump) * w
+	if r.Spine then
+		r.Spine.Transform = localTurn(r.Spine, CFrame.fromAxisAngle(right, -slump)) * r.Spine.Transform
+	end
+	if r.Head then
+		r.Head.Transform = localTurn(r.Head, CFrame.fromAxisAngle(look, headTilt(now) * w) * CFrame.fromAxisAngle(right, -slump * 1.5))
+	end
+	for index, arm in r.Arms do
+		local restReach = arm.Hand.WorldPosition - arm.Arm.WorldPosition
+		local sideSign = if restReach:Dot(right) >= 0 then 1 else -1
+		local sway = math.sin(t / n * math.pi * 2 + index * math.pi) * 0.12
+		aimArm(arm, -Vector3.yAxis + look * (0.1 + sway) + right * sideSign * 0.12, w)
+	end
+end
+
 local function step(dt: number)
 	if Config.Assets.WraithAnimation ~= "Baked" then
 		return
@@ -494,6 +522,15 @@ local function step(dt: number)
 	end
 	local before = weight
 	weight += math.clamp(goal - weight, -dt * 3, dt * 3)
+	-- 물 위를 걷는 자세: 대기 중(Lurking)에 움직이고 있을 때. 기는 자세가 시작되면 그쪽이 우선
+	local wanderBefore = wanderWeight
+	local wanderGoal = if state == "Lurking" and velocity.Magnitude > 0.4 then 1 else 0
+	wanderWeight += math.clamp(wanderGoal - wanderWeight, -dt * 3, dt * 3)
+	wanderClock += velocity.Magnitude * dt / Gait.WanderCycle * #r.Frames
+	if weight <= 0 and before <= 0 and holdWeight <= 0 and holdBefore <= 0 and (wanderWeight > 0 or wanderBefore > 0) then
+		wander(r, wanderWeight, now, pivotCf)
+		return
+	end
 	if weight <= 0 and before <= 0 and holdWeight <= 0 and holdBefore <= 0 then
 		return
 	end

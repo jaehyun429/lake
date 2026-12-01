@@ -1,5 +1,5 @@
 -- 귀신(사냥꾼): 발각(Awareness) → 호수에서 나와 추격 → 발목 잡기 → 뿌리치기/구조 또는 끌려감. 제단이 차면 봉인.
--- 상태: Lurking(물속 대기) | Hunting | Searching | Returning | Stunned | Sealed
+-- 상태: Lurking(들키기 전, 물 위를 천천히 돎) | Hunting | Searching | Returning | Stunned | Sealed
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -75,9 +75,15 @@ local function getState(player: Player): PState
 	return s
 end
 
+-- 들키기 전에 도는 원 위의 점 (물 위)
+local gLurkAngle = math.pi / 2 -- 캠프 쪽에서 시작
 local function idleFeet(): Vector3
-	local p = map.GhostIdleCFrame.Position
-	return Vector3.new(p.X, M.WaterLevel - 6, p.Z)
+	local c = M.LakeCenter
+	return Vector3.new(c.X + math.cos(gLurkAngle) * G.LurkRadius, M.WaterLevel + G.LurkHeight, c.Z + math.sin(gLurkAngle) * G.LurkRadius)
+end
+-- 원을 따라 걷는 방향
+local function lurkLook(): Vector3
+	return Vector3.new(-math.sin(gLurkAngle), 0, math.cos(gLurkAngle))
 end
 
 ---------------------------------------------------------------- 지면
@@ -120,7 +126,9 @@ local function moveToward(targetPos: Vector3, speed: number, dt: number): number
 		local dir = to.Unit
 		gLook = gLook:Lerp(dir, math.min(1, dt * 6))
 		local nx, nz = gPos.X + dir.X * step, gPos.Z + dir.Z * step
-		gPos = Vector3.new(nx, groundY(nx, nz), nz)
+		-- 높이는 서서히 따라감 (물 위를 걷다가 쫓기 시작할 때 뚝 떨어지지 않게)
+		local ny = gPos.Y + math.clamp(groundY(nx, nz) - gPos.Y, -dt * 14, dt * 14)
+		gPos = Vector3.new(nx, ny, nz)
 	end
 	return d
 end
@@ -182,6 +190,11 @@ local function startSearch(pos: Vector3)
 end
 
 local function startReturn()
+	-- 돌던 원에서 지금 위치와 가장 가까운 곳으로 돌아감
+	local off = flat(gPos) - flat(M.LakeCenter)
+	if off.Magnitude > 0.5 then
+		gLurkAngle = math.atan2(off.Z, off.X)
+	end
 	gState = "Returning"
 	gTarget = nil
 	gLastKnown = nil
@@ -395,8 +408,9 @@ function GhostSystem.resetAll()
 	gTarget = nil
 	gLastKnown = nil
 	sinkAmount = 0
+	gLurkAngle = math.pi / 2
 	gPos = idleFeet()
-	gLook = flat(map.GhostIdleCFrame.LookVector)
+	gLook = lurkLook()
 	nextSubmerge = bodyTime + rng:NextNumber(G.SubmergeMin, G.SubmergeMax)
 end
 
@@ -425,8 +439,15 @@ local function updateLurking(dt: number)
 			GhostBuilder.ripple(Vector3.new(gPos.X, M.WaterLevel, gPos.Z), map.Folder, 1.4)
 		end
 	end
-	gPos = idleFeet()
-	gLook = gLook:Lerp(flat(map.GhostIdleCFrame.LookVector), dt)
+	-- 물 위를 천천히 걸어 원을 돎. 원에서 벗어나 있으면(막 돌아왔을 때) 조금 빨리 따라붙고, 물속에 있었으면 서서히 떠오름
+	gLurkAngle = (gLurkAngle + G.LurkSpeed / G.LurkRadius * dt) % (math.pi * 2)
+	local target = idleFeet()
+	local to = flat(target) - flat(gPos)
+	local d = to.Magnitude
+	local stepped = if d > 0.01 then to.Unit * math.min(d, G.LurkSpeed * 2 * dt) else Vector3.zero
+	local y = gPos.Y + math.clamp(target.Y - gPos.Y, -dt * 2.5, dt * 2.5)
+	gPos = Vector3.new(gPos.X + stepped.X, y, gPos.Z + stepped.Z)
+	gLook = gLook:Lerp(lurkLook(), math.min(1, dt * 2))
 end
 
 function GhostSystem.update(dt: number)
@@ -636,8 +657,9 @@ function GhostSystem.init(mapInfo: any, context: typeof(ctx))
 	map = mapInfo
 	ctx = context
 	body = GhostBuilder.buildBody(map.Folder)
+	gLurkAngle = math.pi / 2
 	gPos = idleFeet()
-	gLook = flat(map.GhostIdleCFrame.LookVector)
+	gLook = lurkLook()
 	nextSubmerge = rng:NextNumber(G.SubmergeMin, G.SubmergeMax)
 	placeBody()
 	-- 귀신 몸에서 나는 속삭임: 가까이 올수록 크게 들림

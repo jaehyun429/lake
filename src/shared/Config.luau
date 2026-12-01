@@ -76,6 +76,10 @@ Config.Ghost = {
 	RescueHoldTime = 1.5,
 	ImmunityAfterEscape = 6,
 	DragTime = 3,
+	-- 들키기 전: 물 위를 천천히 걸어 호수 가운데 둘레를 계속 돎
+	LurkRadius = 32, -- 호수 중심에서 도는 원의 반지름 (호수 반지름 92, 가운데 섬 10)
+	LurkSpeed = 2.4, -- 걷는 속도 (스터드/초). 한 바퀴 ≈ 2π × 반지름 ÷ 속도 초
+	LurkHeight = -0.4, -- 발 높이 (수면 기준). 0 이면 수면 바로 위, 음수면 그만큼 잠김
 	SubmergeMin = 25,
 	SubmergeMax = 50,
 }
@@ -293,6 +297,10 @@ Config.Gait = {
 	TwistTime = 1.4, -- 쓰러져 있는 시간 중 마지막 몇 초 동안 몸을 뒤트는지
 	TwistAngle = 45, -- 뒤틀 때 몸통이 꺾이는 각도
 	TwistFps = 9, -- 뒤트는 동작을 초당 몇 장으로 끊을지 (뚝뚝 끊겨야 기괴함)
+	-- Wander: 들키기 전 물 위를 서서 어슬렁거릴 때
+	WanderStride = 0.45, -- 달리기 동작을 얼마나 줄여서 걸음으로 쓸지 (작을수록 보폭·무릎이 작음)
+	WanderCycle = 7, -- 몇 스터드에 두 걸음을 떼는지 (작을수록 발이 빨리 움직임)
+	WanderSlump = 14, -- 상체와 고개를 앞으로 떨구는 각도
 	-- Run
 	RunSpeed = 0.8, -- 다리 움직임 속도 배율
 	StepFps = 12, -- 초당 몇 장으로 끊어 보일지 (스톱모션처럼 뚝뚝 끊김. 0 이면 부드럽게)
