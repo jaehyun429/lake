@@ -3,6 +3,7 @@
 -- 호수 가운데 버드나무 뿌리에 묶으면 봉인 → 문 열림 → 탈출.
 -- 탈출 성공 또는 전원 사망이면 결과 화면 뒤 맵을 되돌리고 전원 캠프에서 다시 시작.
 local Players = game:GetService("Players")
+local PhysicsService = game:GetService("PhysicsService")
 local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -148,6 +149,16 @@ local function spawnLobby(player: Player)
 	if root then
 		char:PivotTo(CFrame.lookAt(pos, Vector3.new(Config.Map.CampCenter.X, pos.Y, Config.Map.CampCenter.Z)))
 	end
+	-- 로비 울타리에 막히는 충돌 그룹 (게임이 시작돼 캐릭터를 새로 불러오면 풀림)
+	local function confine(inst: Instance)
+		if inst:IsA("BasePart") then
+			inst.CollisionGroup = "LobbyPlayer"
+		end
+	end
+	for _, d in char:GetDescendants() do
+		confine(d)
+	end
+	char.DescendantAdded:Connect(confine)
 	-- 로비에서는 랜턴을 주지 않음 (방마다 등이 달려 있음). 게임이 시작될 때 지급
 	PlayerState.applySpeed(player)
 	local hum = char:FindFirstChildOfClass("Humanoid")
@@ -542,6 +553,12 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	Notes = notes
 	Relic = relic
 	Players.CharacterAutoLoads = false
+	-- 로비 울타리(LobbyWall)는 로비에 있는 사람(LobbyPlayer)만 막음. 게임 중인 사람·귀신은 그냥 지나감
+	PhysicsService:RegisterCollisionGroup("LobbyPlayer")
+	PhysicsService:RegisterCollisionGroup("LobbyWall")
+	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "Default", false)
+	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyWall", false)
+	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyPlayer", true)
 	setPhase("Waiting")
 	gs:SetAttribute("TimeLeft", 0)
 	gs:SetAttribute("Buckets", 0)

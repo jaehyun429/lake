@@ -329,6 +329,66 @@ function LobbySystem.init(map: any, context: typeof(ctx))
 		table.insert(rooms, buildRoom(folder, i, SPOTS[i]))
 	end
 
+	-- 로비 울타리: 캠프와 방들을 두른 금줄. 로비에서는 이 밖(호수·숲)으로 나갈 수 없음
+	local fence = Instance.new("Model")
+	fence.Name = "LobbyFence"
+	fence.Parent = folder
+	local segments = 28
+	local radius = L.BoundaryRadius
+	local function ringPoint(i: number): Vector3
+		local a = i / segments * math.pi * 2
+		local x, z = M.CampCenter.X + math.cos(a) * radius, M.CampCenter.Z + math.sin(a) * radius
+		return Vector3.new(x, groundY(x, z), z)
+	end
+	for i = 1, segments do
+		local a, b = ringPoint(i), ringPoint(i + 1)
+		local len = (b - a).Magnitude
+		Util.part({
+			Name = "FencePost",
+			Size = Vector3.new(0.5, 4.2, 0.5),
+			Position = a + Vector3.new(0, 2.1, 0),
+			Color = WOOD,
+			Material = Enum.Material.Wood,
+			CanCollide = false,
+			Parent = fence,
+		})
+		Util.segment(
+			a + Vector3.new(0, 3.2, 0),
+			b + Vector3.new(0, 3.2, 0),
+			0.2,
+			{ Name = "FenceRope", Color = STRAW, Material = Enum.Material.Fabric, CanCollide = false, Parent = fence }
+		)
+		Util.segment(
+			a + Vector3.new(0, 1.7, 0),
+			b + Vector3.new(0, 1.7, 0),
+			0.2,
+			{ Name = "FenceRope", Color = STRAW, Material = Enum.Material.Fabric, CanCollide = false, Parent = fence }
+		)
+		-- 줄에 매단 흰 종이
+		local mid = a:Lerp(b, 0.5)
+		Util.part({
+			Name = "FencePaper",
+			Size = Vector3.new(0.5, 1, 0.05),
+			CFrame = CFrame.lookAt(mid + Vector3.new(0, 2.6, 0), Vector3.new(M.CampCenter.X, mid.Y + 2.6, M.CampCenter.Z)),
+			Color = Color3.fromRGB(214, 206, 188),
+			Material = Enum.Material.Fabric,
+			CanCollide = false,
+			CastShadow = false,
+			Parent = fence,
+		})
+		-- 보이지 않는 벽: 로비에 있는 사람만 막음 (충돌 그룹)
+		local wall = Util.part({
+			Name = "FenceWall",
+			Size = Vector3.new(1.5, 60, len + 1),
+			CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 20, 0), Vector3.new(b.X, (a.Y + b.Y) / 2 + 20, b.Z)),
+			Transparency = 1,
+			CanQuery = false,
+			CastShadow = false,
+			Parent = fence,
+		})
+		wall.CollisionGroup = "LobbyWall"
+	end
+
 	-- 방장이 인원을 정함 (다시 정할 수도 있음). 이미 들어와 있는 사람보다 적게 정하면 늦게 온 사람이 빠짐
 	Net.on("RoomSize", function(player: Player, data: any)
 		local size = if type(data) == "table" then data.Size else nil
