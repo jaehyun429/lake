@@ -356,6 +356,12 @@ Config.Scare = {
 	ShotPushIn = 0.7, -- 붙잡혀 있는 동안 서서히 다가가는 거리
 	FaceLight = 1.2, -- 귀신 얼굴을 비추는 차가운 빛 세기 (랜턴이 꺼져 있어도 얼굴이 보이게, 0 이면 끔)
 	FlickerThreat = 0.55, -- 위협값이 이 이상이면 랜턴이 깜빡이기 시작 (1 이면 끔)
+	-- 끝내 못 벗어나 끌려가는 순간: 암전 직전에 귀신 얼굴이 화면 가득 다가옴
+	KillFaceTime = 1.4, -- 얼굴이 보이는 시간 (초). 0 이면 끔
+	KillFaceDistance = 2.0, -- 얼굴에서 카메라까지 처음 거리
+	KillFaceClose = 0.9, -- 끝날 때 거리 (뚝뚝 끊기며 다가옴)
+	KillFaceFov = 48, -- 시야각 (작을수록 얼굴이 크게)
+	KillFaceLight = 2.2, -- 얼굴을 비추는 빛 세기
 	DeathText = "호수가 당신을 삼켰다...",
 	DeathHold = 2, -- 암전된 채 글씨가 떠 있는 시간
 }

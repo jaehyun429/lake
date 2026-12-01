@@ -44,6 +44,8 @@ local redEdges: { Frame } = {}
 local ghostGlowPart: BasePart
 local ghostGlow: PointLight
 local fovTouched = false
+local killFaceStart = 0
+local killFaceUntil = 0
 
 local function edge(parent: Instance, pos: UDim2, size: UDim2, rotation: number, color: Color3?): Frame
 	local f = Instance.new("Frame")
@@ -264,6 +266,42 @@ function Effects.init()
 				end
 			end
 		end
+		-- 끌려가는 순간: 귀신 얼굴이 화면 가득, 뚝뚝 끊기며 다가옴
+		local killing = os.clock() < killFaceUntil
+		if killing then
+			local S = Config.Scare
+			local map = workspace:FindFirstChild("DeadLake")
+			local ghost = map and map:FindFirstChild("Ghost")
+			if ghost and ghost:IsA("Model") then
+				local pivot = ghost:GetPivot()
+				local face = WraithAnimator.facePosition() or (pivot.Position + Vector3.new(0, S.GrabFaceHeight, 0))
+				local look = Vector3.new(pivot.LookVector.X, 0, pivot.LookVector.Z)
+				look = if look.Magnitude > 0.1 then look.Unit else Vector3.zAxis
+				local t = math.clamp((os.clock() - killFaceStart) / S.KillFaceTime, 0, 1)
+				local stepped = math.floor(t * 5) / 4 -- 다섯 번에 걸쳐 뚝뚝
+				local dist = S.KillFaceDistance + (S.KillFaceClose - S.KillFaceDistance) * math.min(1, stepped)
+				local jitter = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 0.06
+				cam.CFrame = CFrame.lookAt(face + look * dist + Vector3.new(0, 0.15, 0) + jitter, face)
+					* CFrame.Angles(0, 0, math.rad(math.noise(os.clock() * 7, 5.5) * 6))
+				cam.FieldOfView = S.KillFaceFov
+				faceLightPart.Position = face + look * 1.5 + Vector3.new(0, 0.8, 0)
+				faceLight.Brightness = S.KillFaceLight * (0.7 + 0.3 * math.noise(os.clock() * 23, 1.1))
+				faceLight.Enabled = true
+				-- 내 몸이 얼굴을 가리지 않게
+				local char = player.Character
+				if char then
+					for _, d in char:GetDescendants() do
+						if d:IsA("BasePart") then
+							d.LocalTransparencyModifier = 1
+						end
+					end
+				end
+			end
+		elseif killFaceUntil > 0 then
+			killFaceUntil = 0
+			faceLight.Enabled = false
+			cam.FieldOfView = baseFov
+		end
 		-- 쫓김 연출: 귀신이 나를 쫓는 동안, 가까울수록 세게
 		do
 			local K = Config.Chase
@@ -303,7 +341,7 @@ function Effects.init()
 				ghostGlowPart.Position = face
 				ghostGlow.Brightness = K.GhostGlow * chase * (0.6 + 0.4 * thump)
 			end
-			if not grabShot then
+			if not grabShot and not killing then
 				if on then
 					cam.FieldOfView = baseFov + K.Fov * chase
 					fovTouched = true
@@ -470,6 +508,12 @@ function Effects.setGrabShot(on: boolean)
 		local cam = workspace.CurrentCamera or camera
 		cam.FieldOfView = baseFov
 	end
+end
+
+-- 끌려가기 직전 귀신 얼굴을 화면 가득 보여줌
+function Effects.killFace(seconds: number)
+	killFaceStart = os.clock()
+	killFaceUntil = killFaceStart + seconds
 end
 
 -- 호수로 끌려감: fadeIn 초 동안 어두워지고, 글씨가 떴다가 걷힘

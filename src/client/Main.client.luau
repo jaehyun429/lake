@@ -181,9 +181,21 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		HUD.showMash(false)
 		Effects.setWarning(false)
 		Effects.setGrabShot(false)
-		Effects.shake(data.Time or 2.5, 10)
-		Effects.flash(0.2, data.Time or 2.5)
-		Effects.dragBlackout(data.Time or 2.5)
+		-- 귀신 얼굴이 화면 가득 다가온 뒤 암전
+		local total = data.Time or 2.5
+		local faceTime = math.min(Config.Scare.KillFaceTime, total - 0.5)
+		if faceTime > 0 then
+			Effects.killFace(faceTime)
+			playUi(Config.Sounds.Scream, 0.9, 0.8, 3)
+		else
+			faceTime = 0
+		end
+		Effects.flash(0.3, 0.4)
+		task.delay(faceTime, function()
+			Effects.shake(total - faceTime, 10)
+			Effects.flash(0.2, total - faceTime)
+			Effects.dragBlackout(total - faceTime)
+		end)
 	elseif kind == "Lantern" then
 		playUi(Config.Sounds.Click, 0.5, if data.On then 1.1 else 0.95)
 	elseif kind == "Trapped" then
