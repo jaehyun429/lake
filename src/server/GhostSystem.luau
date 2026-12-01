@@ -24,6 +24,7 @@ type PState = {
 	Mash: number,
 	LastMash: number,
 	RescuePrompt: ProximityPrompt?,
+	Lifted: boolean?, -- 마지막 순간 귀신 손에 들어 올려져 있는 중
 }
 
 local GhostSystem = {}
@@ -299,7 +300,8 @@ local function drag(player: Player, s: PState)
 		s.RescuePrompt = nil
 	end
 	local root, hum = PlayerState.getRoot(player)
-	Net.send(player, "Dragged", { Time = G.DragTime })
+	local stare = Config.Scare.KillFaceTime
+	Net.send(player, "Dragged", { Time = G.DragTime + stare, Stare = stare })
 	Net.notifyAll(string.format("%s님이 호수로 끌려갔습니다...", player.DisplayName), 4)
 	local finish = function()
 		s.Phase = "Idle"
@@ -321,21 +323,47 @@ local function drag(player: Player, s: PState)
 		Util.playAt(root.Position, Config.Sounds.Grab, 1, 0.85)
 		root.Anchored = true
 		hum.PlatformStand = true
-		local goal = CFrame.new(target) * root.CFrame.Rotation -- 누운 자세 그대로 발목을 잡혀 끌려감
-		local tw = Util.tween(root, G.DragTime, { CFrame = goal }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local goal = CFrame.new(target) * root.CFrame.Rotation -- 누운 자세로 발목을 잡혀 끌려감
 		local char = player.Character
-		task.delay(G.DragTime * 0.8, function()
-			GhostBuilder.splash(Vector3.new(shore.X, M.WaterLevel, shore.Z), map.Folder)
-		end)
-		tw.Completed:Connect(function()
-			hum.Health = 0
-			task.delay(0.6, function()
-				if player.Character == char and char then
-					char:Destroy()
+		local lying = root.CFrame
+		local function pull()
+			root.CFrame = lying -- 들어 올렸던 몸을 다시 바닥에 내동댕이침
+			local tw = Util.tween(root, G.DragTime, { CFrame = goal }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.delay(G.DragTime * 0.8, function()
+				GhostBuilder.splash(Vector3.new(shore.X, M.WaterLevel, shore.Z), map.Folder)
+			end)
+			tw.Completed:Connect(function()
+				hum.Health = 0
+				task.delay(0.6, function()
+					if player.Character == char and char then
+						char:Destroy()
+					end
+				end)
+				finish()
+			end)
+		end
+		if stare > 0 then
+			-- 귀신이 일어서서 한 손으로 들어 올리고 쳐다봄: 내 눈높이를 귀신 얼굴에 맞춰 마주 보게 세움
+			s.Lifted = true
+			body:SetAttribute("Kill", true)
+			local at = gPos + gLook * Config.Scare.KillHoldForward + Vector3.new(0, Config.Scare.KillFaceHeight - 1.6, 0)
+			Util.tween(root, 0.4, { CFrame = CFrame.lookAt(at, at - gLook) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			task.delay(stare, function()
+				s.Lifted = false
+				body:SetAttribute("Kill", false)
+				if s.Phase ~= "Dragging" then
+					return -- 그사이 판이 끝나 되돌려짐
+				end
+				if root.Parent then
+					Util.playAt(root.Position, Config.Sounds.Scream, 0.9, 0.8)
+					pull()
+				else
+					finish()
 				end
 			end)
-			finish()
-		end)
+		else
+			pull()
+		end
 	else
 		finish()
 	end
@@ -413,6 +441,7 @@ end
 
 function GhostSystem.resetAll()
 	mood = "Normal"
+	body:SetAttribute("Kill", false)
 	for player, s in states do
 		if s.Phase == "Grabbed" then
 			release(player, s, "Reset")
@@ -484,7 +513,7 @@ function GhostSystem.update(dt: number)
 		local status = PlayerState.getStatus(player)
 
 		if s.Phase == "Dragging" then
-			if root then
+			if root and not s.Lifted then
 				-- 발목을 잡은 채 함께 호수로 들어감
 				local behind = root.Position - gLook * Config.Scare.HoldForward
 				gPos = Vector3.new(behind.X, behind.Y - Config.Scare.HoldHeight, behind.Z)

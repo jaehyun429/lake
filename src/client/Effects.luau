@@ -266,7 +266,7 @@ function Effects.init()
 				end
 			end
 		end
-		-- 끌려가는 순간: 귀신 얼굴이 화면 가득, 뚝뚝 끊기며 다가옴
+		-- 마지막 순간: 일어선 귀신이 나를 들어 올려 마주 보고 지긋이 쳐다봄
 		local killing = os.clock() < killFaceUntil
 		if killing then
 			local S = Config.Scare
@@ -277,15 +277,13 @@ function Effects.init()
 				local face = WraithAnimator.facePosition() or (pivot.Position + Vector3.new(0, S.GrabFaceHeight, 0))
 				local look = Vector3.new(pivot.LookVector.X, 0, pivot.LookVector.Z)
 				look = if look.Magnitude > 0.1 then look.Unit else Vector3.zAxis
-				local t = math.clamp((os.clock() - killFaceStart) / S.KillFaceTime, 0, 1)
-				local stepped = math.floor(t * 5) / 4 -- 다섯 번에 걸쳐 뚝뚝
-				local dist = S.KillFaceDistance + (S.KillFaceClose - S.KillFaceDistance) * math.min(1, stepped)
-				local jitter = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 0.06
-				cam.CFrame = CFrame.lookAt(face + look * dist + Vector3.new(0, 0.15, 0) + jitter, face)
-					* CFrame.Angles(0, 0, math.rad(math.noise(os.clock() * 7, 5.5) * 6))
+				-- 흔들림 없이 지긋이, 아주 천천히 다가옴
+				local t = math.clamp((os.clock() - killFaceStart) / math.max(0.1, killFaceUntil - killFaceStart), 0, 1)
+				local dist = S.KillFaceDistance + (S.KillFaceClose - S.KillFaceDistance) * t
+				cam.CFrame = CFrame.lookAt(face + look * dist, face)
 				cam.FieldOfView = S.KillFaceFov
 				faceLightPart.Position = face + look * 1.5 + Vector3.new(0, 0.8, 0)
-				faceLight.Brightness = S.KillFaceLight * (0.7 + 0.3 * math.noise(os.clock() * 23, 1.1))
+				faceLight.Brightness = S.KillFaceLight
 				faceLight.Enabled = true
 				-- 내 몸이 얼굴을 가리지 않게
 				local char = player.Character

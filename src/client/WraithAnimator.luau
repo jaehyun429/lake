@@ -55,6 +55,7 @@ local clock = 0
 local nextSearch = 0
 local wanderWeight = 0 -- 들키기 전 물 위를 걷는 자세
 local wanderClock = 0
+local killWeight = 0 -- 마지막 순간: 일어서서 한 손으로 들어 올리고 쳐다보는 자세
 
 local function key(name: string): string
 	return string.lower(string.match(name, "[^:]+$") or name)
@@ -227,6 +228,20 @@ local function heldAnkles(ghostPos: Vector3): Vector3?
 			local hrp = char and char:FindFirstChild("HumanoidRootPart")
 			if hrp and hrp:IsA("BasePart") and (hrp.Position - ghostPos).Magnitude < 30 then
 				return hrp.Position - hrp.CFrame.UpVector * 2.7
+			end
+		end
+	end
+	return nil
+end
+
+-- 귀신 손에 들어 올려진 사람의 목덜미 위치 (없으면 nil)
+local function liftedNeck(ghostPos: Vector3): Vector3?
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("Status") == "Grabbed" then
+			local char = p.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if hrp and hrp:IsA("BasePart") and (hrp.Position - ghostPos).Magnitude < 30 then
+				return hrp.Position + Vector3.new(0, 0.9, 0)
 			end
 		end
 	end
@@ -456,6 +471,24 @@ local function wander(r: Rig, w: number, now: number, pivotCf: CFrame)
 	end
 end
 
+-- 마지막 순간: 똑바로 선 채 한 손은 들어 올린 사람의 목덜미로 뻗고, 다른 손은 늘어뜨리고, 고개를 살짝 기울여 쳐다봄
+local function killPose(r: Rig, w: number, pivotCf: CFrame)
+	local right, look = pivotCf.RightVector, pivotCf.LookVector
+	local neck = liftedNeck(pivotCf.Position)
+	for index, arm in r.Arms do
+		local restReach = arm.Hand.WorldPosition - arm.Arm.WorldPosition
+		local sideSign = if restReach:Dot(right) >= 0 then 1 else -1
+		if index == 1 and neck then
+			aimArm(arm, neck - arm.Arm.WorldPosition, w)
+		else
+			aimArm(arm, -Vector3.yAxis + look * 0.05 + right * sideSign * 0.1, w)
+		end
+	end
+	if r.Head then
+		r.Head.Transform = localTurn(r.Head, CFrame.fromAxisAngle(look, math.rad(Config.Scare.KillHeadTilt) * w))
+	end
+end
+
 local function step(dt: number)
 	if Config.Assets.WraithAnimation ~= "Baked" then
 		return
@@ -514,8 +547,16 @@ local function step(dt: number)
 	end
 	local stun = if crawling and state == "Stunned" then now - stunStart else nil
 	-- 기는 자세: 호수에 잠겨 있을 때(Lurking)와 봉인될 때만 서 있고, 물 밖에서는 멈춰 있어도 엎드려 있음
+	local kill = r.Ghost:GetAttribute("Kill") == true
+	local killBefore = killWeight
+	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)
+	if kill then
+		ankles = nil
+	end
 	local goal: number
-	if crawling and state ~= "" then
+	if kill then
+		goal = 0
+	elseif crawling and state ~= "" then
 		goal = if state == "Lurking" or state == "Sealed" then 0 else 1
 	else
 		goal = if moving or (crawling and ankles ~= nil) then 1 else 0
@@ -531,15 +572,25 @@ local function step(dt: number)
 		wander(r, wanderWeight, now, pivotCf)
 		return
 	end
-	if weight <= 0 and before <= 0 and holdWeight <= 0 and holdBefore <= 0 then
+	local idle = weight <= 0 and before <= 0 and holdWeight <= 0 and holdBefore <= 0
+	local killing = killWeight > 0 or killBefore > 0
+	if idle and not killing then
 		return
 	end
 
-	if crawling then
+	if idle then
+		-- 기는 자세가 다 풀린 뒤: 뼈를 기본 자세로 되돌려 놓고 그 위에 서 있는 자세를 얹음
+		for _, bone in r.Bones do
+			bone.Transform = CFrame.identity
+		end
+	elseif crawling then
 		crawl(r, weight, now, pivotCf, ankles, stun)
 	else
 		clock += dt * Data.Fps * Gait.RunSpeed
 		run(r, weight, now, pivotCf, ankles, holdWeight)
+	end
+	if killing then
+		killPose(r, killWeight, pivotCf)
 	end
 end
 
