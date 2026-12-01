@@ -41,14 +41,47 @@ local function isAsset(inst: Instance): boolean
 	return inst:IsA("Model") or inst:IsA("BasePart")
 end
 
--- Assets 폴더 → ReplicatedStorage/ServerStorage 전체 순으로 찾음
+-- 쓸 만한 외형인지: 메시가 들어 있거나(MeshPart·SpecialMesh·Union) 파트 여러 개로 짠 모델이어야 함.
+-- 이름만 맞는 빈 파트(네모 상자)나 임포트가 덜 된 MeshPart 를 집으면 상자만 서 있게 되므로 거름.
+local function usable(inst: Instance): boolean
+	local parts = 0
+	local list = inst:GetDescendants()
+	table.insert(list, inst)
+	for _, d in list do
+		if d:IsA("MeshPart") then
+			if d.MeshId ~= "" then
+				return true
+			end
+		elseif d:IsA("SpecialMesh") or d:IsA("UnionOperation") then
+			return true
+		elseif d:IsA("BasePart") then
+			parts += 1
+		end
+	end
+	return parts >= 3
+end
+
+local cache: { [string]: Instance | boolean } = {}
+
+-- Assets 폴더(이름이 정확히 같은 것 우선) → ReplicatedStorage/ServerStorage 전체 순으로 찾음.
+-- 에셋은 Play 전에 넣어 두는 것이므로 결과를 기억해 둠.
 function Assets.find(key: string): Instance?
+	local hit = cache[key]
+	if hit ~= nil then
+		return if typeof(hit) == "Instance" then hit else nil
+	end
 	local dl = ReplicatedStorage:FindFirstChild("DeadLake")
 	local folder = dl and dl:FindFirstChild("Assets")
+	local candidates: { Instance } = {}
 	if folder then
 		for _, child in folder:GetChildren() do
-			if isAsset(child) and matches(child.Name, key) then
-				return child
+			if isAsset(child) and string.lower(child.Name) == string.lower(key) then
+				table.insert(candidates, child)
+			end
+		end
+		for _, child in folder:GetChildren() do
+			if isAsset(child) and matches(child.Name, key) and not table.find(candidates, child) then
+				table.insert(candidates, child)
 			end
 		end
 	end
@@ -57,10 +90,21 @@ function Assets.find(key: string): Instance?
 			-- Assets/Trees 같은 식생 폴더 안의 모델은 이름이 겹쳐도("Pine Tree" 등) 여기서 집지 않음
 			local inFoliage = folder ~= nil and d:IsDescendantOf(folder)
 			if not inFoliage and isAsset(d) and matches(d.Name, key) then
-				return d
+				table.insert(candidates, d)
 			end
 		end
 	end
+	for _, cand in candidates do
+		if usable(cand) then
+			cache[key] = cand
+			print(`[DeadLake] {key} 에셋 사용: {cand:GetFullName()}`)
+			return cand
+		end
+		warn(
+			`[DeadLake] {key} 로 보이는 "{cand:GetFullName()}" ({cand.ClassName}) 에 메시가 없어 건너뜀. Import 3D 로 가져온 모델인지 확인하세요.`
+		)
+	end
+	cache[key] = false
 	return nil
 end
 
