@@ -144,6 +144,13 @@ function TrapSystem.spawn(count: number)
 	for _, seg in segs do
 		totalLen += (seg[2] - seg[1]).Magnitude
 	end
+	-- 시작 지점(호숫가 또는 캠프) 둘레에는 놓지 않음
+	local R = Config.Round
+	local start = M.CampCenter
+	if R.StartAtLake then
+		local dir = (M.Stations[1].Direction :: Vector3).Unit
+		start = M.LakeCenter + dir * (M.LakeRadius + M.BeachWidth + R.StartDistance)
+	end
 	local placed: { Vector3 } = {}
 	local tries = 0
 	while #placed < count and tries < count * 40 do
@@ -166,6 +173,9 @@ function TrapSystem.spawn(count: number)
 		local pos = a:Lerp(b, t) + side * rng:NextNumber(-T.PathSpread, T.PathSpread)
 		local ok = (pos - M.CampCenter * Vector3.new(1, 0, 1)).Magnitude > M.SafeRadius + 6
 			and ((pos - M.LakeCenter) * Vector3.new(1, 0, 1)).Magnitude > M.LakeRadius + 6
+		if ok and ((pos - start) * Vector3.new(1, 0, 1)).Magnitude < R.StartClearRadius then
+			ok = false
+		end
 		if ok then
 			for _, sh in M.Shrines do
 				if (pos - sh.Position * Vector3.new(1, 0, 1)).Magnitude < 14 then

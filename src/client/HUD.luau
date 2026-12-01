@@ -121,16 +121,13 @@ function HUD.init()
 		Visible = false,
 	})
 	Instance.new("UICorner", roomFrame).CornerRadius = UDim.new(0, 12)
-	label(
-		roomFrame,
-		{
-			Size = UDim2.new(1, 0, 0, 34),
-			Position = UDim2.fromOffset(0, 8),
-			Text = "몇 명이서, 어떤 난이도로 할까요?",
-			TextSize = 21,
-			Font = FONT_BOLD,
-		}
-	)
+	label(roomFrame, {
+		Size = UDim2.new(1, 0, 0, 34),
+		Position = UDim2.fromOffset(0, 8),
+		Text = "몇 명이서, 어떤 난이도로 할까요?",
+		TextSize = 21,
+		Font = FONT_BOLD,
+	})
 	local function button(text: string, pos: UDim2, size: UDim2, onClick: () -> ()): TextButton
 		local b = Instance.new("TextButton")
 		b.Size = size
