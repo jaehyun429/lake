@@ -54,6 +54,10 @@ local hintLabel: TextLabel
 local hintShown = false
 local notesLabel: TextLabel
 local objectiveLabel: TextLabel
+local roomFrame: Frame
+local roomButtons: { TextButton } = {}
+local roomHint: TextLabel
+local roomPick: ((number) -> ())? = nil
 local noteFrame: Frame
 local noteTitle: TextLabel
 local noteBody: TextLabel
@@ -104,6 +108,47 @@ function HUD.init()
 		Text = "",
 		TextSize = 17,
 		TextColor3 = Color3.fromRGB(215, 205, 180),
+		TextStrokeTransparency = 0.5,
+	})
+
+	-- 방 인원 선택 (방장에게만). 버튼이 Modal 이라 1인칭에서도 마우스가 풀려 누를 수 있음
+	roomFrame = frame(gui, {
+		Size = UDim2.fromOffset(460, 150),
+		Position = UDim2.new(0.5, -230, 0.62, 0),
+		BackgroundTransparency = 0.25,
+		Visible = false,
+	})
+	Instance.new("UICorner", roomFrame).CornerRadius = UDim.new(0, 12)
+	roomTitle = label(
+		roomFrame,
+		{ Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 10), Text = "몇 명이서 할까요?", TextSize = 22, Font = FONT_BOLD }
+	)
+	for i = 1, 4 do
+		local b = Instance.new("TextButton")
+		b.Size = UDim2.fromOffset(92, 64)
+		b.Position = UDim2.fromOffset(22 + (i - 1) * 108, 66)
+		b.BackgroundColor3 = Color3.fromRGB(60, 52, 40)
+		b.AutoButtonColor = true
+		b.Text = string.format("%d명", i)
+		b.TextSize = 24
+		b.Font = FONT_BOLD
+		b.TextColor3 = Color3.fromRGB(235, 225, 200)
+		b.Modal = i == 1
+		b.Parent = roomFrame
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+		b.Activated:Connect(function()
+			if roomPick then
+				roomPick(i)
+			end
+		end)
+		roomButtons[i] = b
+	end
+	roomHint = label(gui, {
+		Size = UDim2.new(1, 0, 0, 24),
+		Position = UDim2.new(0, 0, 0.74, 0),
+		Text = "",
+		TextSize = 18,
+		TextColor3 = Color3.fromRGB(225, 215, 185),
 		TextStrokeTransparency = 0.5,
 	})
 
@@ -419,6 +464,21 @@ function HUD.hideNote()
 end
 
 -- 팀이 읽은 쪽지 수 (왼쪽 아래)
+-- 방 인원 선택 창. max = 고를 수 있는 최대 인원, current = 지금 정해진 인원(없으면 0)
+function HUD.showRoomPicker(visible: boolean, max: number, current: number, onPick: ((number) -> ())?)
+	roomFrame.Visible = visible
+	roomPick = onPick
+	for i, b in roomButtons do
+		b.Visible = i <= max
+		b.BackgroundColor3 = if i == current then Color3.fromRGB(150, 110, 50) else Color3.fromRGB(60, 52, 40)
+	end
+end
+
+-- 방 안에 있을 때 화면 아래에 뜨는 한 줄
+function HUD.setRoomHint(text: string)
+	roomHint.Text = text
+end
+
 function HUD.setObjective(text: string)
 	objectiveLabel.Text = text
 end

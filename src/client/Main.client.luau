@@ -121,6 +121,47 @@ player:GetAttributeChangedSignal("Admin"):Connect(function()
 	HUD.setAdmin(on)
 end)
 
+---------------------------------------------------------------- 로비의 방
+-- 방장(먼저 들어온 사람)이면 인원 선택 창이 뜸. 고른 뒤에는 닫히고, [R] 로 다시 열어 바꿀 수 있음
+local pickerOpen = false
+local function refreshRoom()
+	local room = (player:GetAttribute("Room") :: number?) or 0
+	local leader = player:GetAttribute("RoomLeader") == true
+	local size = (player:GetAttribute("RoomSize") :: number?) or 0
+	if room == 0 or not leader then
+		pickerOpen = false
+	elseif size == 0 then
+		pickerOpen = true
+	end
+	HUD.showRoomPicker(pickerOpen, Config.Lobby.MaxPlayers, size, function(n: number)
+		pickerOpen = false
+		send("RoomSize", { Size = n })
+		HUD.showRoomPicker(false, Config.Lobby.MaxPlayers, n, nil)
+	end)
+	if room == 0 then
+		HUD.setRoomHint("")
+	elseif leader then
+		HUD.setRoomHint(if size > 0 then string.format("%d번 방 · %d인으로 정했습니다   [R] 인원 다시 정하기", room, size) else "")
+	else
+		HUD.setRoomHint(
+			if size > 0
+				then string.format("%d번 방 · %d인 방입니다. 인원이 모이면 출발합니다", room, size)
+				else string.format("%d번 방 · 방장이 인원을 정하는 중입니다", room)
+		)
+	end
+end
+for _, name in { "Room", "RoomLeader", "RoomSize" } do
+	player:GetAttributeChangedSignal(name):Connect(refreshRoom)
+end
+refreshRoom()
+ContextActionService:BindAction("DeadLakeRoomSize", function(_, state)
+	if state == Enum.UserInputState.Begin and player:GetAttribute("RoomLeader") == true then
+		pickerOpen = not pickerOpen
+		refreshRoom()
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.R)
+
 ---------------------------------------------------------------- 서버 메시지
 local playUi = Ambience.play
 

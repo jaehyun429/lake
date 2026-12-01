@@ -17,13 +17,12 @@ Config.Round = {
 -- (Studio 테스트나 서버 이동 실패 시에는 이동 없이 그 서버에서 바로 시작)
 Config.Lobby = {
 	Enabled = true, -- false 면 방에 모이지 않고 들어오는 대로 바로 시작 (빠른 테스트용)
-	Rooms = 4, -- 방(멍석) 수 (최대 6)
-	MaxPlayers = 4, -- 방 하나의 정원
-	Countdown = 10, -- 첫 사람이 올라선 뒤 출발까지 (초)
-	JoinGrace = 4, -- 누가 더 올라오면 최소 이만큼은 더 기다림 (초)
-	PadRadius = 5, -- 멍석 반지름
+	Rooms = 4, -- 방 수 (최대 4). 캠프 양옆에 둘씩
+	MaxPlayers = 4, -- 방장이 고를 수 있는 최대 인원
+	Countdown = 5, -- 정한 인원이 다 모인 뒤 출발까지 (초)
+	RoomSize = 12, -- 방 한 변 길이 (스터드)
 	ArriveTimeout = 12, -- 전용 서버에서 팀원이 다 도착하기를 기다리는 최대 시간 (초)
-	HintText = "모닥불 둘레의 방(멍석)에 올라서면, 같은 방 사람들과 함께 출발합니다",
+	HintText = "캠프 양옆의 방(1~4번)에 들어가세요. 먼저 들어간 사람이 인원을 정합니다",
 }
 
 Config.Player = {

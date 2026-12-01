@@ -1,38 +1,43 @@
--- 로비의 방(멍석): 캠프 모닥불 둘레에 깔린 자리. 같은 자리에 올라선 사람들이 한 팀이 되어 함께 출발.
--- 초읽기가 끝나면 ctx.launch(그 자리의 사람들) 을 부름 (RoundManager 가 전용 서버로 보내거나 이 서버에서 시작).
+-- 로비의 방: 캠프 양옆에 금줄로 둘러친 네모난 자리 넷. 문기둥의 큰 숫자와 색등으로 몇 번 방인지 바로 보임.
+-- 가장 먼저 들어온 사람(방장)이 몇 명이서 할지(1~MaxPlayers) 정하고, 그 인원이 다 모이면 초읽기 뒤 출발.
+-- 출발은 ctx.launch(그 방의 사람들) (RoundManager 가 전용 서버로 보내거나 이 서버에서 시작).
+-- 클라이언트에는 플레이어 속성으로 알림: Room(방 번호, 없으면 0), RoomLeader(방장인가), RoomSize(정한 인원, 아직이면 0)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
+local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local Util = require(script.Parent.Util)
 
 local L = Config.Lobby
 local M = Config.Map
+local WOOD = Color3.fromRGB(52, 42, 32)
+local STRAW = Color3.fromRGB(128, 108, 66)
 
 type Room = {
 	Index: number,
-	Center: Vector3,
+	Frame: CFrame, -- 방 중심. -Z 가 입구(모닥불 쪽)
 	Label: TextLabel,
-	Members: { Player },
+	Members: { Player }, -- 들어온 순서. 첫 사람이 방장
+	Size: number, -- 방장이 정한 인원. 0 = 아직 안 정함
 	Timer: number,
+	Counting: boolean,
 	LockedUntil: number,
-	Lights: { PointLight },
+	Lamp: PointLight,
 }
 
 local LobbySystem = {}
 local ctx: { launch: ({ Player }) -> () }
 local rooms: { Room } = {}
 
--- 모닥불 둘레 자리 (길이 지나는 앞뒤는 비움)
-local OFFSETS = {
-	Vector3.new(-19, 0, 1),
-	Vector3.new(19, 0, 1),
-	Vector3.new(-14, 0, 14),
-	Vector3.new(14, 0, 14),
-	Vector3.new(-14, 0, -12),
-	Vector3.new(14, 0, -12),
+-- 방 자리 (캠프 중심 기준) 와 방마다의 색
+local SPOTS = {
+	{ Offset = Vector3.new(-28, 0, -10), Color = Color3.fromRGB(200, 60, 50), Name = "붉은" },
+	{ Offset = Vector3.new(-28, 0, 10), Color = Color3.fromRGB(70, 110, 210), Name = "푸른" },
+	{ Offset = Vector3.new(28, 0, -10), Color = Color3.fromRGB(215, 175, 60), Name = "누런" },
+	{ Offset = Vector3.new(28, 0, 10), Color = Color3.fromRGB(215, 215, 205), Name = "흰" },
 }
 
 local function groundY(x: number, z: number): number
@@ -44,42 +49,151 @@ local function groundY(x: number, z: number): number
 	return if hit then hit.Position.Y else 0
 end
 
-local function buildRoom(folder: Folder, index: number, pos: Vector3): Room
-	local y = groundY(pos.X, pos.Z)
-	local center = Vector3.new(pos.X, y, pos.Z)
-	-- 멍석: 얇고 충돌 없음 (걸려 넘어지지 않게)
-	local mat = Util.part({
-		Name = "Mat" .. index,
-		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.16, L.PadRadius * 2, L.PadRadius * 2),
-		CFrame = CFrame.new(center + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Color = Color3.fromRGB(112, 96, 60),
+-- 판자 양면에 큰 글씨
+local function signText(board: BasePart, text: string, color: Color3)
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = face
+		sg.LightInfluence = 0.4
+		sg.Brightness = 2
+		sg.PixelsPerStud = 40
+		sg.Parent = board
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundTransparency = 1
+		t.Text = text
+		t.TextScaled = true
+		t.Font = Enum.Font.GothamBold
+		t.TextColor3 = color
+		t.TextStrokeTransparency = 0.3
+		t.Parent = sg
+	end
+end
+
+local function buildRoom(parent: Instance, index: number, spot: any): Room
+	local pos = M.CampCenter + spot.Offset
+	local center = Vector3.new(pos.X, groundY(pos.X, pos.Z), pos.Z)
+	local camp = Vector3.new(M.CampCenter.X, center.Y, M.CampCenter.Z)
+	-- 입구가 모닥불 쪽 옆면(X 방향)을 보게
+	local front = Vector3.new(if camp.X > center.X then 1 else -1, 0, 0)
+	local frame = CFrame.lookAt(center, center + front)
+	local half = L.RoomSize / 2
+	local color = spot.Color :: Color3
+	local model = Instance.new("Model")
+	model.Name = "Room" .. index
+	model.Parent = parent
+
+	local function part(props: { [string]: any }): Part
+		props.Parent = model
+		return Util.part(props)
+	end
+
+	-- 바닥: 방 색 테두리 천 위에 멍석 (얇고 충돌 없음)
+	part({
+		Name = "Border",
+		Size = Vector3.new(L.RoomSize, 0.1, L.RoomSize),
+		CFrame = frame * CFrame.new(0, 0.06, 0),
+		Color = color,
 		Material = Enum.Material.Fabric,
 		CanCollide = false,
 		CastShadow = false,
-		Parent = folder,
 	})
-	-- 가장자리 촛불 넷: 사람이 올라서면 밝아짐
-	local lights = {}
-	for i = 1, 4 do
-		local a = i / 4 * math.pi * 2 + math.pi / 4
-		local cp = center + Vector3.new(math.cos(a) * (L.PadRadius - 0.4), 0.45, math.sin(a) * (L.PadRadius - 0.4))
-		local candle = Util.part({
-			Name = "Candle",
-			Size = Vector3.new(0.3, 0.7, 0.3),
-			Position = cp,
-			Color = Color3.fromRGB(205, 195, 165),
-			Material = Enum.Material.SmoothPlastic,
-			CanCollide = false,
-			Parent = folder,
-		})
-		table.insert(lights, Util.pointLight(candle, Color3.fromRGB(255, 180, 110), 9, 0.4))
+	part({
+		Name = "Mat",
+		Size = Vector3.new(L.RoomSize - 1.6, 0.1, L.RoomSize - 1.6),
+		CFrame = frame * CFrame.new(0, 0.1, 0),
+		Color = STRAW,
+		Material = Enum.Material.Fabric,
+		CanCollide = false,
+		CastShadow = false,
+	})
+	-- 네 귀퉁이 말뚝
+	for _, x in { -half, half } do
+		for _, z in { -half, half } do
+			part({ Name = "Post", Size = Vector3.new(0.6, 4.6, 0.6), CFrame = frame * CFrame.new(x, 2.3, z), Color = WOOD, Material = Enum.Material.Wood })
+		end
 	end
-	local label = Util.billboard(mat, "", 6, UDim2.fromOffset(360, 80))
-	return { Index = index, Center = center, Label = label, Members = {}, Timer = 0, LockedUntil = 0, Lights = lights }
+	-- 금줄: 뒤와 양옆을 막음 (입구만 열림). 허리 높이라 넘어갈 수 없고 발에 걸리지도 않음
+	local function rope(a: Vector3, b: Vector3)
+		local len = (b - a).Magnitude
+		part({
+			Name = "Rope",
+			Size = Vector3.new(0.22, 0.22, len),
+			CFrame = frame * CFrame.lookAt(a, b) * CFrame.new(0, 0, -len / 2),
+			Color = STRAW,
+			Material = Enum.Material.Fabric,
+			CanCollide = false,
+		})
+		-- 보이지 않는 벽 (줄 아래로 기어들지 못하게)
+		part({
+			Name = "RopeBlock",
+			Size = Vector3.new(0.4, 5, len),
+			CFrame = frame * CFrame.lookAt(a, b) * CFrame.new(0, -0.3, -len / 2),
+			Transparency = 1,
+			CanQuery = false,
+		})
+		-- 줄에 매단 방 색 천 조각
+		for i = 1, 3 do
+			local p = a:Lerp(b, i / 4)
+			part({
+				Name = "Cloth",
+				Size = Vector3.new(0.45, 1.1, 0.05),
+				CFrame = frame * CFrame.new(p - Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, if math.abs(a.X - b.X) < 0.1 then math.rad(90) else 0, 0),
+				Color = if i % 2 == 0 then Color3.fromRGB(214, 206, 188) else color,
+				Material = Enum.Material.Fabric,
+				CanCollide = false,
+				CastShadow = false,
+			})
+		end
+	end
+	local h = 2.8
+	rope(Vector3.new(-half, h, half), Vector3.new(half, h, half)) -- 뒤
+	rope(Vector3.new(-half, h, -half), Vector3.new(-half, h, half)) -- 왼쪽
+	rope(Vector3.new(half, h, -half), Vector3.new(half, h, half)) -- 오른쪽
+	-- 입구: 높은 문기둥 둘과 가로대, 그 위에 큰 숫자 판자
+	for _, x in { -half, half } do
+		part({ Name = "GatePost", Size = Vector3.new(0.7, 9, 0.7), CFrame = frame * CFrame.new(x, 4.5, -half), Color = WOOD, Material = Enum.Material.Wood })
+	end
+	part({
+		Name = "GateBeam",
+		Size = Vector3.new(L.RoomSize + 1.6, 0.6, 0.6),
+		CFrame = frame * CFrame.new(0, 8.4, -half),
+		Color = WOOD,
+		Material = Enum.Material.Wood,
+		CanCollide = false,
+	})
+	local board = part({
+		Name = "NumberBoard",
+		Size = Vector3.new(4.2, 3.2, 0.3),
+		CFrame = frame * CFrame.new(0, 10.3, -half),
+		Color = Color3.fromRGB(34, 28, 22),
+		Material = Enum.Material.Wood,
+		CanCollide = false,
+	})
+	signText(board, tostring(index), color)
+	-- 입구 옆에 매단 방 색 등
+	local lamp = part({
+		Name = "Lamp",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(1.3, 1.3, 1.3),
+		CFrame = frame * CFrame.new(half - 1.2, 7.4, -half),
+		Color = color,
+		Material = Enum.Material.Neon,
+		Transparency = 0.25,
+		CanCollide = false,
+		CanQuery = false,
+	})
+	lamp.CastShadow = false
+	local light = Util.pointLight(lamp, color, 20, 1)
+	-- 방 안쪽 위에 뜨는 상태 글씨
+	local anchor =
+		part({ Name = "LabelAnchor", Size = Vector3.one, CFrame = frame * CFrame.new(0, 5.5, 0), Transparency = 1, CanCollide = false, CanQuery = false })
+	local label = Util.billboard(anchor, "", 0, UDim2.fromOffset(380, 84))
+
+	return { Index = index, Frame = frame, Label = label, Members = {}, Size = 0, Timer = 0, Counting = false, LockedUntil = 0, Lamp = light }
 end
 
-local function onMat(room: Room, player: Player): boolean
+local function inside(room: Room, player: Player): boolean
 	if PlayerState.getStatus(player) ~= "Lobby" then
 		return false
 	end
@@ -87,52 +201,81 @@ local function onMat(room: Room, player: Player): boolean
 	if not root then
 		return false
 	end
-	local d = root.Position - room.Center
-	return Vector3.new(d.X, 0, d.Z).Magnitude <= L.PadRadius and math.abs(d.Y) < 8
+	local p = room.Frame:PointToObjectSpace(root.Position)
+	local half = L.RoomSize / 2 - 0.3
+	return math.abs(p.X) <= half and math.abs(p.Z) <= half and math.abs(p.Y) < 9
+end
+
+local function publish(player: Player, room: Room?, leader: boolean)
+	player:SetAttribute("Room", if room then room.Index else 0)
+	player:SetAttribute("RoomLeader", leader)
+	player:SetAttribute("RoomSize", if room then room.Size else 0)
 end
 
 local function update(room: Room, dt: number)
 	local now = os.clock()
 	if now < room.LockedUntil then
-		room.Label.Text = string.format("방 %d\n출발 중...", room.Index)
+		room.Label.Text = string.format("%d번 방\n출발 중...", room.Index)
 		return
 	end
-	-- 먼저 올라온 순서를 지키며 자리를 채움. 정원이 차면 뒤에 온 사람은 들어가지 못함
-	local before = #room.Members
+	-- 나간 사람을 빼고, 새로 들어온 사람을 순서대로 넣음. 정한 인원이 차면 더 못 들어옴
 	for i = #room.Members, 1, -1 do
-		if not room.Members[i].Parent or not onMat(room, room.Members[i]) then
+		local p = room.Members[i]
+		if not p.Parent or not inside(room, p) then
 			table.remove(room.Members, i)
+			if p.Parent then
+				publish(p, nil, false)
+			end
 		end
 	end
+	local capacity = if room.Size > 0 then room.Size else L.MaxPlayers
 	for _, p in Players:GetPlayers() do
-		if #room.Members >= L.MaxPlayers then
-			break
-		end
-		if not table.find(room.Members, p) and onMat(room, p) then
-			table.insert(room.Members, p)
+		if not table.find(room.Members, p) and inside(room, p) then
+			if #room.Members < capacity then
+				table.insert(room.Members, p)
+			elseif p:GetAttribute("RoomFullNotice") ~= room.Index then
+				p:SetAttribute("RoomFullNotice", room.Index)
+				Net.notify(p, string.format("%d번 방은 인원이 다 찼습니다.", room.Index), 3)
+			end
 		end
 	end
 	local n = #room.Members
-	for _, light in room.Lights do
-		light.Brightness = if n > 0 then 1.3 else 0.4
-	end
+	room.Lamp.Brightness = if n > 0 then 2.2 else 1
 	if n == 0 then
-		room.Timer = 0
-		room.Label.Text = string.format("방 %d\n올라서면 함께 출발 (최대 %d명)", room.Index, L.MaxPlayers)
+		room.Size = 0
+		room.Counting = false
+		room.Label.Text = string.format("%d번 방\n비어 있음 · 먼저 들어온 사람이 인원을 정합니다", room.Index)
 		return
 	end
-	if before == 0 then
+	for i, p in room.Members do
+		publish(p, room, i == 1)
+	end
+	local leader = room.Members[1]
+	if room.Size == 0 then
+		room.Counting = false
+		room.Label.Text = string.format("%d번 방\n%s님이 인원을 정하는 중...", room.Index, leader.DisplayName)
+		return
+	end
+	if n < room.Size then
+		room.Counting = false
+		room.Label.Text = string.format("%d번 방 · %d인\n%d / %d명 — 모이는 중", room.Index, room.Size, n, room.Size)
+		return
+	end
+	-- 인원이 다 모임: 초읽기
+	if not room.Counting then
+		room.Counting = true
 		room.Timer = L.Countdown
-	elseif n > before then
-		-- 누가 더 오면 조금 기다려 줌
-		room.Timer = math.max(room.Timer, L.JoinGrace)
 	end
 	room.Timer -= dt
-	room.Label.Text = string.format("방 %d  —  %d / %d명\n%d초 뒤 출발", room.Index, n, L.MaxPlayers, math.max(0, math.ceil(room.Timer)))
+	room.Label.Text = string.format("%d번 방 · %d인\n%d초 뒤 출발", room.Index, room.Size, math.max(0, math.ceil(room.Timer)))
 	if room.Timer <= 0 then
 		local party = table.clone(room.Members)
+		for _, p in party do
+			publish(p, nil, false)
+		end
 		table.clear(room.Members)
-		room.Timer = 0
+		room.Size = 0
+		room.Counting = false
 		room.LockedUntil = now + 6
 		task.spawn(ctx.launch, party)
 	end
@@ -143,9 +286,36 @@ function LobbySystem.init(map: any, context: typeof(ctx))
 	local folder = Instance.new("Folder")
 	folder.Name = "LobbyRooms"
 	folder.Parent = map.Folder
-	for i = 1, math.min(L.Rooms, #OFFSETS) do
-		table.insert(rooms, buildRoom(folder, i, M.CampCenter + OFFSETS[i]))
+	for i = 1, math.min(L.Rooms, #SPOTS) do
+		table.insert(rooms, buildRoom(folder, i, SPOTS[i]))
 	end
+
+	-- 방장이 인원을 정함 (다시 정할 수도 있음). 이미 들어와 있는 사람보다 적게 정하면 늦게 온 사람이 빠짐
+	Net.on("RoomSize", function(player: Player, data: any)
+		local size = if type(data) == "table" then data.Size else nil
+		if type(size) ~= "number" or size ~= math.floor(size) or size < 1 or size > L.MaxPlayers then
+			return
+		end
+		for _, room in rooms do
+			if room.Members[1] == player and os.clock() >= room.LockedUntil then
+				room.Size = size
+				room.Counting = false
+				while #room.Members > size do
+					local out = table.remove(room.Members) :: Player
+					publish(out, nil, false)
+					Net.notify(
+						out,
+						string.format("%d번 방이 %d인 방으로 정해져 자리가 없습니다. 다른 방으로 가세요.", room.Index, size),
+						4
+					)
+				end
+				for i, p in room.Members do
+					publish(p, room, i == 1)
+				end
+			end
+		end
+	end)
+
 	task.spawn(function()
 		local last = os.clock()
 		while true do
