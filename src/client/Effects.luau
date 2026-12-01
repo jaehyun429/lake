@@ -305,12 +305,13 @@ function Effects.init()
 			end
 			if not grabShot then
 				if on then
-					cam.FieldOfView = baseFov + K.Fov * chase + thump * chase * 1.5
+					cam.FieldOfView = baseFov + K.Fov * chase
 					fovTouched = true
-					-- 울렁임: 부드러운 노이즈로 화면이 기울고 흔들림
+					-- 미묘한 떨림: 흔들리는 방향이 계속 돌아서 상하·좌우·대각선 어느 쪽으로도 고르게 흔들림
 					local t = os.clock()
-					local a = math.rad(K.Sway) * chase
-					cam.CFrame = cam.CFrame * CFrame.Angles(math.noise(t * 1.7, 1.3) * a, math.noise(t * 1.9, 7.1) * a, math.noise(t * 1.1, 4.4) * a * 1.6)
+					local dir = t * K.SwaySpeed + math.noise(t * 0.6, 2.9) * 4
+					local a = math.rad(K.Sway) * chase * (0.7 + 0.3 * math.noise(t * 1.3, 8.2))
+					cam.CFrame = cam.CFrame * CFrame.Angles(math.cos(dir) * a, math.sin(dir) * a, math.sin(dir * 0.5 + 1) * a * 0.5)
 				elseif fovTouched then
 					fovTouched = false
 					cam.FieldOfView = baseFov
