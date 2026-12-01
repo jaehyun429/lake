@@ -287,25 +287,25 @@ function Effects.init()
 			-- 심장박동 모양(쿵-쿵)으로 뛰는 값 0~1
 			beatClock += dt * (1.3 + chase * 1.4)
 			local p = beatClock % 1
-			local beat = math.exp(-p * 11) + (if p > 0.27 then 0.65 * math.exp(-(p - 0.27) * 13) else 0)
+			local thump = math.exp(-p * 11) + (if p > 0.27 then 0.65 * math.exp(-(p - 0.27) * 13) else 0)
 			chaseCC.Enabled = on
 			chaseCC.Saturation = -K.Desaturate * chase
 			chaseCC.Contrast = K.Contrast * chase
 			chaseCC.TintColor = Color3.new(1, 1 - K.Tint * chase, 1 - K.Tint * chase)
 			chaseBlur.Enabled = on and K.Blur > 0
-			chaseBlur.Size = K.Blur * chase * beat
-			local red = K.RedEdge * chase * (0.35 + 0.65 * beat)
+			chaseBlur.Size = K.Blur * chase * thump
+			local red = K.RedEdge * chase * (0.35 + 0.65 * thump)
 			for _, f in redEdges do
 				f.BackgroundTransparency = 1 - red
 			end
 			ghostGlow.Enabled = face ~= nil and K.GhostGlow > 0 and not grabShot
 			if face then
 				ghostGlowPart.Position = face
-				ghostGlow.Brightness = K.GhostGlow * chase * (0.6 + 0.4 * beat)
+				ghostGlow.Brightness = K.GhostGlow * chase * (0.6 + 0.4 * thump)
 			end
 			if not grabShot then
 				if on then
-					cam.FieldOfView = baseFov + K.Fov * chase + beat * chase * 1.5
+					cam.FieldOfView = baseFov + K.Fov * chase + thump * chase * 1.5
 					fovTouched = true
 					-- 울렁임: 부드러운 노이즈로 화면이 기울고 흔들림
 					local t = os.clock()
