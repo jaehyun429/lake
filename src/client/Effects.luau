@@ -35,10 +35,19 @@ local lanternAlpha = 0 -- 0~1, 켜고 끌 때 부드럽게
 local beamPart: BasePart
 local beam: SpotLight
 local L = Config.Lantern
+local hunted = false -- 귀신이 나를 쫓는 중
+local chase = 0 -- 쫓김 연출 세기 0~1 (부드럽게 변함)
+local beatClock = 0
+local chaseCC: ColorCorrectionEffect
+local chaseBlur: BlurEffect
+local redEdges: { Frame } = {}
+local ghostGlowPart: BasePart
+local ghostGlow: PointLight
+local fovTouched = false
 
-local function edge(parent: Instance, pos: UDim2, size: UDim2, rotation: number): Frame
+local function edge(parent: Instance, pos: UDim2, size: UDim2, rotation: number, color: Color3?): Frame
 	local f = Instance.new("Frame")
-	f.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	f.BackgroundColor3 = color or Color3.fromRGB(0, 0, 0)
 	f.BorderSizePixel = 0
 	f.Position = pos
 	f.Size = size
@@ -65,6 +74,40 @@ function Effects.init()
 		edge(gui, UDim2.fromScale(0, 0), UDim2.fromScale(0.3, 1), 0), -- left
 		edge(gui, UDim2.fromScale(0.7, 0), UDim2.fromScale(0.3, 1), 180), -- right
 	}
+	-- 쫓길 때: 가장자리 붉은 기운, 색 빠짐·붉은 색조, 박동에 맞춘 흐림, 귀신 얼굴의 붉은 빛 (전부 내 화면에만)
+	local blood = Color3.fromRGB(110, 0, 0)
+	redEdges = {
+		edge(gui, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.3), 90, blood),
+		edge(gui, UDim2.fromScale(0, 0.7), UDim2.fromScale(1, 0.3), -90, blood),
+		edge(gui, UDim2.fromScale(0, 0), UDim2.fromScale(0.25, 1), 0, blood),
+		edge(gui, UDim2.fromScale(0.75, 0), UDim2.fromScale(0.25, 1), 180, blood),
+	}
+	chaseCC = Instance.new("ColorCorrectionEffect")
+	chaseCC.Name = "ChaseColor"
+	chaseCC.Enabled = false
+	chaseCC.Parent = Lighting
+	chaseBlur = Instance.new("BlurEffect")
+	chaseBlur.Name = "ChaseBlur"
+	chaseBlur.Size = 0
+	chaseBlur.Enabled = false
+	chaseBlur.Parent = Lighting
+	ghostGlowPart = Instance.new("Part")
+	ghostGlowPart.Name = "GhostChaseGlow"
+	ghostGlowPart.Size = Vector3.new(0.2, 0.2, 0.2)
+	ghostGlowPart.Transparency = 1
+	ghostGlowPart.Anchored = true
+	ghostGlowPart.CanCollide = false
+	ghostGlowPart.CanQuery = false
+	ghostGlowPart.CanTouch = false
+	ghostGlow = Instance.new("PointLight")
+	ghostGlow.Color = Color3.fromRGB(255, 60, 45)
+	ghostGlow.Range = 16
+	ghostGlow.Brightness = 0
+	ghostGlow.Shadows = false
+	ghostGlow.Enabled = false
+	ghostGlow.Parent = ghostGlowPart
+	ghostGlowPart.Parent = workspace
+
 	redFlash = Instance.new("Frame")
 	redFlash.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
 	redFlash.BackgroundTransparency = 1
@@ -221,6 +264,59 @@ function Effects.init()
 				end
 			end
 		end
+		-- 쫓김 연출: 귀신이 나를 쫓는 동안, 가까울수록 세게
+		do
+			local K = Config.Chase
+			local map = workspace:FindFirstChild("DeadLake")
+			local ghost = map and map:FindFirstChild("Ghost")
+			local goal = 0
+			local face: Vector3? = nil
+			if ghost and ghost:IsA("Model") and not adminBright and player:GetAttribute("Status") == "Alive" then
+				local gp = ghost:GetPivot().Position
+				local d = (Vector3.new(gp.X, 0, gp.Z) - Vector3.new(cam.CFrame.X, 0, cam.CFrame.Z)).Magnitude
+				local state = ghost:GetAttribute("State")
+				if hunted then
+					goal = 0.4 + 0.6 * math.clamp(1 - (d - 8) / K.FarDistance, 0, 1)
+					face = WraithAnimator.facePosition() or (gp + Vector3.new(0, 2, 0))
+				elseif state == "Hunting" or state == "Searching" then
+					goal = K.NearbyAmount * math.clamp(1 - d / 45, 0, 1)
+				end
+			end
+			chase += math.clamp(goal - chase, -dt * 0.6, dt * 2)
+			local on = chase > 0.005
+			-- 심장박동 모양(쿵-쿵)으로 뛰는 값 0~1
+			beatClock += dt * (1.3 + chase * 1.4)
+			local p = beatClock % 1
+			local beat = math.exp(-p * 11) + (if p > 0.27 then 0.65 * math.exp(-(p - 0.27) * 13) else 0)
+			chaseCC.Enabled = on
+			chaseCC.Saturation = -K.Desaturate * chase
+			chaseCC.Contrast = K.Contrast * chase
+			chaseCC.TintColor = Color3.new(1, 1 - K.Tint * chase, 1 - K.Tint * chase)
+			chaseBlur.Enabled = on and K.Blur > 0
+			chaseBlur.Size = K.Blur * chase * beat
+			local red = K.RedEdge * chase * (0.35 + 0.65 * beat)
+			for _, f in redEdges do
+				f.BackgroundTransparency = 1 - red
+			end
+			ghostGlow.Enabled = face ~= nil and K.GhostGlow > 0 and not grabShot
+			if face then
+				ghostGlowPart.Position = face
+				ghostGlow.Brightness = K.GhostGlow * chase * (0.6 + 0.4 * beat)
+			end
+			if not grabShot then
+				if on then
+					cam.FieldOfView = baseFov + K.Fov * chase + beat * chase * 1.5
+					fovTouched = true
+					-- 울렁임: 부드러운 노이즈로 화면이 기울고 흔들림
+					local t = os.clock()
+					local a = math.rad(K.Sway) * chase
+					cam.CFrame = cam.CFrame * CFrame.Angles(math.noise(t * 1.7, 1.3) * a, math.noise(t * 1.9, 7.1) * a, math.noise(t * 1.1, 4.4) * a * 1.6)
+				elseif fovTouched then
+					fovTouched = false
+					cam.FieldOfView = baseFov
+				end
+			end
+		end
 		if os.clock() < shakeUntil then
 			local s = shakeStrength
 			camera.CFrame = camera.CFrame
@@ -231,6 +327,11 @@ end
 
 function Effects.setThreat(value: number)
 	threat = value
+end
+
+-- 귀신이 나를 쫓기 시작/그만둠
+function Effects.setHunted(on: boolean)
+	hunted = on
 end
 
 function Effects.setLantern(on: boolean)

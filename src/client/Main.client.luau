@@ -40,6 +40,7 @@ local function refreshState()
 		lastPhase = phase
 		if phase ~= "Playing" then
 			Ambience.setHunted(false)
+			Effects.setHunted(false)
 		end
 		if phase == "Ended" and gs:GetAttribute("Result") == "Win" then
 			Ambience.play(Config.Sounds.Win, 0.7, 1)
@@ -192,6 +193,7 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 	elseif kind == "Hunt" then
 		HUD.setGhost(data.State, data.Target == player.Name)
 		Ambience.setHunted(data.State == "Hunting" and data.Target == player.Name)
+		Effects.setHunted(data.State == "Hunting" and data.Target == player.Name)
 		if data.State == "Hunting" and data.Target == player.Name then
 			playUi(Config.Sounds.Stinger, Config.Audio.StingerVolume, 0.95)
 			Effects.setWarning(true)
