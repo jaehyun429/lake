@@ -86,6 +86,15 @@ function TouchControls.add(id: string, text: string, x: number, y: number, scale
 	layout()
 end
 
+-- 켜짐 표시 (랜턴 버튼: 켜져 있으면 밝은 주황)
+function TouchControls.setLit(id: string, lit: boolean)
+	local b = buttons[id]
+	if b then
+		b.BackgroundColor3 = if lit then Color3.fromRGB(255, 176, 70) else Color3.fromRGB(70, 56, 36)
+		b.TextColor3 = if lit then Color3.fromRGB(40, 24, 8) else Color3.fromRGB(240, 232, 214)
+	end
+end
+
 function TouchControls.show(id: string, visible: boolean)
 	local b = buttons[id]
 	if b then

@@ -143,6 +143,7 @@ local roomFrame: Frame
 local roomButtons: { TextButton } = {}
 local roomHint: TextLabel
 local touchMode = false
+local lobbyMode = false
 local reviveLabel: TextLabel
 local diffButtons: { [string]: TextButton } = {}
 local roomConfirm: TextButton
@@ -533,7 +534,9 @@ function HUD.setLobby(inLobby: boolean)
 	bucketLabel.Visible = not inLobby
 	notesLabel.Visible = not inLobby
 	livesFrame.Visible = not inLobby
-	leftPanel.Visible = not inLobby
+	lobbyMode = inLobby
+	-- 터치 기기에서는 글자를 줄이려고 왼쪽 위 칸을 아예 띄우지 않음 (랜턴 상태는 버튼 색으로 보임)
+	leftPanel.Visible = not inLobby and not touchMode
 end
 
 function HUD.setBuckets(n: number, target: number)
@@ -591,6 +594,10 @@ function HUD.setTouch(on: boolean)
 	touchMode = on
 	if on then
 		helpLabel.Visible = false
+		leftPanel.Visible = false
+		carryLabel.Visible = false
+	else
+		leftPanel.Visible = not lobbyMode
 	end
 end
 

@@ -469,6 +469,7 @@ if touch then
 			local status = player:GetAttribute("Status")
 			local alive = status == "Alive"
 			TouchControls.show("Lantern", alive and not grabbed)
+			TouchControls.setLit("Lantern", player:GetAttribute("LanternOn") == true)
 			TouchControls.show("Sprint", alive and not grabbed)
 			TouchControls.show("Drop", alive and not grabbed and player:GetAttribute("Carrying") == true)
 			TouchControls.show("Mash", grabbed)
