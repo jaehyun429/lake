@@ -43,6 +43,14 @@ Config.Lobby = {
 		},
 		Hint = "항아리를 다 채워도 끝이 아니다.\n그 다음은... 떨어진 쪽지들을 읽어라.", -- 누군가 붉은 글씨로 덧써 놓은 말
 	},
+	-- 표지판 뒷면: 만든 사람들. 대문 모델(CC BY 4.0)은 만든 사람을 밝혀야 하므로 그 줄은 지우지 말 것
+	Credits = {
+		Title = "만든 사람들",
+		Lines = {
+			"살목지 팀",
+			"대문 모델: HoangHiepVu (CC BY 4.0)",
+		},
+	},
 }
 
 -- 난이도: 방장이 인원과 함께 고름. 기본 수치(아래 Ghost·Awareness·Round·Traps)에 곱하거나 바꿔 끼움
@@ -326,6 +334,22 @@ Config.Hud = {
 	ShowAwareness = false, -- 발각 게이지를 보일지. 숨겨도 수치는 그대로 차고 있음
 	AwarenessHint = 0.7, -- 발각 수치가 이 이상이면 화면 아래에 자막이 뜸 (1 보다 크면 안 뜸)
 	AwarenessHintText = "귀신이 쫓고 있는 것 같다..",
+}
+
+-- 부활 아이템 (로벅스 개발자 상품). Creator Hub 에서 상품을 만들고 그 ID 를 넣으면 켜짐. 0 이면 꺼짐
+Config.Revive = {
+	ProductId = 0,
+	MaxPerRun = 1, -- 한 사람이 한 판에 되살아날 수 있는 횟수
+	OfferTime = 20, -- 쓰러진 뒤 부활 안내가 떠 있는 시간 (초). 전원이 쓰러졌을 때는 이 시간 동안 패배 판정을 미룸
+	Lives = 1, -- 되살아났을 때 하트 수
+}
+
+-- 배지. Creator Hub 에서 배지를 만들고 그 ID 를 넣으면 지급됨. 0 이면 건너뜀
+Config.Badges = {
+	FirstEscape = 0, -- 처음 탈출
+	HardEscape = 0, -- 어려움 난이도로 탈출
+	SoloEscape = 0, -- 혼자 시작해서 탈출
+	AllNotes = 0, -- 쪽지를 전부 읽고 탈출
 }
 
 -- 번역: 접속한 사람의 로블록스 언어에 맞춰 화면 글자를 바꿈 (Shared/Locale 의 언어 파일). 한국어는 원문 그대로

@@ -135,7 +135,17 @@
   "갈대밭 물가": "Bờ Lau Sậy",
   "검은 바위": "Tảng Đá Đen",
   "귀신이 쫓고 있는 것 같다..": "Hình như có gì đó đang bám theo..",
-  "호수가 당신을 삼켰다...": "Hồ đã nuốt chửng bạn..."
+  "호수가 당신을 삼켰다...": "Hồ đã nuốt chửng bạn...",
+  "방 설정": "Cài đặt phòng",
+  "만든 사람들": "Nhóm làm game",
+  "살목지 팀": "Nhóm Dead Lake",
+  "대문 모델: HoangHiepVu (CC BY 4.0)": "Mô hình cổng: HoangHiepVu (CC BY 4.0)",
+  "부활": "Hồi sinh",
+  "부활하기 [V] · %d초": "Hồi sinh [V] · {1} giây",
+  "부활권 쓰기 [V] (%d장) · %d초": "Dùng vé hồi sinh [V] ({1} vé) · {2} giây",
+  "%s님이 되살아났다!": "{1} đã sống lại!",
+  "되살아났다... 다시는 잡히지 마라.": "Bạn đã trở lại... Đừng để bị bắt lần nữa.",
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Đã nhận vé hồi sinh. (Có {1} vé) Dùng được khi bạn gục ngã lần tới."
  },
  "Notes": [
   {

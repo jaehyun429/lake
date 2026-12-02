@@ -142,6 +142,7 @@ local objectiveLabel: TextLabel
 local roomFrame: Frame
 local roomButtons: { TextButton } = {}
 local roomHint: TextLabel
+local reviveLabel: TextLabel
 local diffButtons: { [string]: TextButton } = {}
 local roomConfirm: TextButton
 local roomHandlers: { Size: (number) -> (), Difficulty: (string) -> (), Confirm: () -> () }? = nil
@@ -468,6 +469,18 @@ function HUD.init()
 		Visible = false,
 	})
 
+	-- 부활 안내 (쓰러진 뒤 잠깐, 관전 문구 위)
+	reviveLabel = label(gui, {
+		Size = UDim2.new(1, 0, 0, 40),
+		Position = UDim2.new(0, 0, 1, -128),
+		Text = "",
+		TextSize = 26,
+		Font = FONT_BOLD,
+		TextColor3 = Color3.fromRGB(255, 214, 120),
+		TextStrokeTransparency = 0.3,
+		Visible = false,
+	})
+
 	-- 관전 / 도움말
 	spectateLabel =
 		label(gui, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -80), Text = "", TextSize = 18, TextColor3 = Color3.fromRGB(200, 200, 190) })
@@ -684,6 +697,12 @@ end
 
 function HUD.setCarrying(on: boolean)
 	carryLabel.Text = if on then "양동이 들고 있음 (느려짐 · G 버리기)" else ""
+end
+
+-- 부활 안내 문구. 빈 문자열이면 숨김
+function HUD.setRevive(text: string)
+	reviveLabel.Text = text
+	reviveLabel.Visible = text ~= ""
 end
 
 function HUD.setSpectate(text: string)

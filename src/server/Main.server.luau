@@ -12,6 +12,8 @@ local AdminSystem = require(script.Parent.AdminSystem)
 local NoteSystem = require(script.Parent.NoteSystem)
 local RelicSystem = require(script.Parent.RelicSystem)
 local LobbySystem = require(script.Parent.LobbySystem)
+local StatsSystem = require(script.Parent.StatsSystem)
+local ReviveSystem = require(script.Parent.ReviveSystem)
 
 local map = MapBuilder.build()
 
@@ -47,6 +49,16 @@ RelicSystem.init(map, {
 	onTied = RoundManager.onRelicTied,
 })
 
+StatsSystem.init()
+ReviveSystem.init({
+	isPlaying = RoundManager.isPlaying,
+	runId = RoundManager.getRunId,
+	revive = RoundManager.revive,
+})
+if ReviveSystem.enabled() then
+	RoundManager.offerRevive = ReviveSystem.offer
+	RoundManager.revivePending = ReviveSystem.pending
+end
 RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem, RelicSystem)
 -- 방(멍석)은 로비 서버에만 깖. 팀 전용 서버에서는 들어오는 대로 시작
 if not RoundManager.isMatchServer() then

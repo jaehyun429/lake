@@ -135,7 +135,17 @@
   "갈대밭 물가": "la Orilla de los Juncos",
   "검은 바위": "las Rocas Negras",
   "귀신이 쫓고 있는 것 같다..": "Algo parece seguirte..",
-  "호수가 당신을 삼켰다...": "El lago te tragó..."
+  "호수가 당신을 삼켰다...": "El lago te tragó...",
+  "방 설정": "Ajustar sala",
+  "만든 사람들": "Créditos",
+  "살목지 팀": "Equipo Dead Lake",
+  "대문 모델: HoangHiepVu (CC BY 4.0)": "Modelo de la puerta: HoangHiepVu (CC BY 4.0)",
+  "부활": "Revivir",
+  "부활하기 [V] · %d초": "Revivir [V] · {1} s",
+  "부활권 쓰기 [V] (%d장) · %d초": "Usar ficha de revivir [V] ({1}) · {2} s",
+  "%s님이 되살아났다!": "¡{1} ha vuelto a la vida!",
+  "되살아났다... 다시는 잡히지 마라.": "Has vuelto... No dejes que te atrape otra vez.",
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Ficha de revivir recibida. (Tienes {1}) Podrás usarla la próxima vez que caigas."
  },
  "Notes": [
   {

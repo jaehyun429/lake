@@ -135,7 +135,17 @@
   "갈대밭 물가": "Schilfufer",
   "검은 바위": "Schwarze Felsen",
   "귀신이 쫓고 있는 것 같다..": "Etwas scheint dir zu folgen..",
-  "호수가 당신을 삼켰다...": "Der See hat dich verschlungen..."
+  "호수가 당신을 삼켰다...": "Der See hat dich verschlungen...",
+  "방 설정": "Raum einstellen",
+  "만든 사람들": "Mitwirkende",
+  "살목지 팀": "Team Dead Lake",
+  "대문 모델: HoangHiepVu (CC BY 4.0)": "Tor-Modell: HoangHiepVu (CC BY 4.0)",
+  "부활": "Wiederbeleben",
+  "부활하기 [V] · %d초": "Wiederbeleben [V] · {1} s",
+  "부활권 쓰기 [V] (%d장) · %d초": "Wiederbelebungsmarke nutzen [V] ({1}) · {2} s",
+  "%s님이 되살아났다!": "{1} ist ins Leben zurückgekehrt!",
+  "되살아났다... 다시는 잡히지 마라.": "Du bist zurück... Lass dich nicht noch einmal fangen.",
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Wiederbelebungsmarke erhalten. (Du hast {1}) Nutzbar, wenn du das nächste Mal fällst."
  },
  "Notes": [
   {

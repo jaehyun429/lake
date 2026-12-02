@@ -1,0 +1,110 @@
+-- 부활: 끌려가 쓰러진 사람이 부활권(로벅스 상품)으로 한 판에 정해진 횟수만큼 되살아남.
+-- 결제하면 부활권이 적립되고, 그때 쓰러져 있으면 바로 한 장을 씀. 못 쓴 부활권은 남아서 다음에 씀.
+-- Config.Revive.ProductId 가 0 이면 전부 꺼져 있음.
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
+local Net = require(script.Parent.Net)
+local PlayerState = require(script.Parent.PlayerState)
+local StatsSystem = require(script.Parent.StatsSystem)
+
+local V = Config.Revive
+local ReviveSystem = {}
+local ctx: {
+	isPlaying: () -> boolean,
+	runId: () -> number,
+	revive: (Player) -> (),
+}
+local used: { [Player]: { Run: number, Count: number } } = {}
+
+function ReviveSystem.enabled(): boolean
+	return V.ProductId > 0
+end
+
+local function usedThisRun(player: Player): number
+	local u = used[player]
+	return if u and u.Run == ctx.runId() then u.Count else 0
+end
+
+-- 이번 판에 아직 부활할 수 있는가
+function ReviveSystem.canOffer(player: Player): boolean
+	return ReviveSystem.enabled() and usedThisRun(player) < V.MaxPerRun
+end
+
+-- 쓰러졌을 때: 부활 제안 시간을 알림 (클라이언트가 이 시각까지 버튼을 띄움)
+function ReviveSystem.offer(player: Player)
+	if ReviveSystem.canOffer(player) then
+		player:SetAttribute("ReviveUntil", workspace:GetServerTimeNow() + V.OfferTime)
+	end
+end
+
+-- 아직 부활 제안이 떠 있는 사람이 있는가 (있으면 전멸 판정을 잠시 미룸)
+function ReviveSystem.pending(): boolean
+	if not ReviveSystem.enabled() then
+		return false
+	end
+	local now = workspace:GetServerTimeNow()
+	for _, p in Players:GetPlayers() do
+		local untilTime = p:GetAttribute("ReviveUntil")
+		if PlayerState.getStatus(p) == "Dead" and type(untilTime) == "number" and untilTime > now then
+			return true
+		end
+	end
+	return false
+end
+
+-- 부활권 한 장을 써서 되살림. 조건이 안 맞으면 아무 일도 없음(부활권은 그대로)
+function ReviveSystem.tryUse(player: Player): boolean
+	if not ReviveSystem.canOffer(player) or not ctx.isPlaying() or PlayerState.getStatus(player) ~= "Dead" then
+		return false
+	end
+	if not StatsSystem.useToken(player) then
+		return false
+	end
+	used[player] = { Run = ctx.runId(), Count = usedThisRun(player) + 1 }
+	player:SetAttribute("ReviveUntil", 0)
+	ctx.revive(player)
+	Net.notifyAll(string.format("%s님이 되살아났다!", player.DisplayName), 4)
+	Net.notify(player, "되살아났다... 다시는 잡히지 마라.", 5)
+	return true
+end
+
+function ReviveSystem.init(context: typeof(ctx))
+	ctx = context
+	Players.PlayerRemoving:Connect(function(player)
+		used[player] = nil
+	end)
+	if not ReviveSystem.enabled() then
+		return
+	end
+	Net.on("Revive", function(player)
+		ReviveSystem.tryUse(player)
+	end)
+	MarketplaceService.ProcessReceipt = function(info)
+		if info.ProductId ~= V.ProductId then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local player = Players:GetPlayerByUserId(info.PlayerId)
+		if not player then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		if StatsSystem.hasReceipt(player, info.PurchaseId) then
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+		if not StatsSystem.addToken(player, info.PurchaseId) then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		if not ReviveSystem.tryUse(player) then
+			Net.notify(
+				player,
+				string.format("부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.", StatsSystem.tokens(player)),
+				6
+			)
+		end
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+end
+
+return ReviveSystem

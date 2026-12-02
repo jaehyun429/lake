@@ -135,7 +135,17 @@
   "갈대밭 물가": "Brzeg w trzcinach",
   "검은 바위": "Czarne skały",
   "귀신이 쫓고 있는 것 같다..": "Coś chyba za tobą idzie..",
-  "호수가 당신을 삼켰다...": "Jezioro cię pochłonęło..."
+  "호수가 당신을 삼켰다...": "Jezioro cię pochłonęło...",
+  "방 설정": "Ustaw pokój",
+  "만든 사람들": "Twórcy",
+  "살목지 팀": "Zespół Dead Lake",
+  "대문 모델: HoangHiepVu (CC BY 4.0)": "Model bramy: HoangHiepVu (CC BY 4.0)",
+  "부활": "Wskrzeszenie",
+  "부활하기 [V] · %d초": "Wskrześ się [V] · {1} s",
+  "부활권 쓰기 [V] (%d장) · %d초": "Użyj żetonu wskrzeszenia [V] ({1}) · {2} s",
+  "%s님이 되살아났다!": "{1} wraca do życia!",
+  "되살아났다... 다시는 잡히지 마라.": "Wracasz... Nie daj się złapać ponownie.",
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Otrzymano żeton wskrzeszenia. (Masz: {1}) Użyjesz go przy następnym upadku."
  },
  "Notes": [
   {

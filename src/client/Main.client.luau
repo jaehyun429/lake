@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local RunService = game:GetService("RunService")
 
 local root = ReplicatedStorage:WaitForChild("DeadLake")
@@ -187,7 +188,8 @@ for _, name in { "Room", "RoomLeader", "RoomSize", "RoomDifficulty" } do
 	player:GetAttributeChangedSignal(name):Connect(refreshRoom)
 end
 refreshRoom()
-ContextActionService:BindAction("DeadLakeRoomSize", function(_, state)
+-- [R] 또는 화면의 "방 설정" 버튼(터치 기기): 방장일 때만 생김
+local onRoomKey = function(_, state)
 	if state == Enum.UserInputState.Begin and player:GetAttribute("RoomLeader") == true then
 		pickerOpen = not pickerOpen
 		if pickerOpen then
@@ -200,7 +202,74 @@ ContextActionService:BindAction("DeadLakeRoomSize", function(_, state)
 		showPicker()
 	end
 	return Enum.ContextActionResult.Pass
-end, false, Enum.KeyCode.R)
+end
+local roomKeyBound = false
+local function bindRoomKey(on: boolean)
+	if on == roomKeyBound then
+		return
+	end
+	roomKeyBound = on
+	if on then
+		ContextActionService:BindAction("DeadLakeRoomSize", onRoomKey, true, Enum.KeyCode.R)
+		ContextActionService:SetTitle("DeadLakeRoomSize", Locale.t("방 설정"))
+		ContextActionService:SetPosition("DeadLakeRoomSize", UDim2.new(0.72, 0, 0.5, 0))
+	else
+		ContextActionService:UnbindAction("DeadLakeRoomSize")
+	end
+end
+local function refreshRoomKey()
+	bindRoomKey(player:GetAttribute("RoomLeader") == true and ((player:GetAttribute("Room") :: number?) or 0) > 0)
+end
+for _, name in { "Room", "RoomLeader" } do
+	player:GetAttributeChangedSignal(name):Connect(refreshRoomKey)
+end
+refreshRoomKey()
+
+---------------------------------------------------------------- 부활
+-- 쓰러진 뒤 서버가 알려 준 시각(ReviveUntil)까지 안내를 띄움. [V] 또는 화면 버튼: 부활권이 있으면 쓰고, 없으면 결제 창을 엶
+local reviveBound = false
+local function onReviveKey(_: string, state: Enum.UserInputState)
+	if state == Enum.UserInputState.Begin then
+		if ((player:GetAttribute("ReviveTokens") :: number?) or 0) > 0 then
+			send("Revive")
+		else
+			MarketplaceService:PromptProductPurchase(player, Config.Revive.ProductId)
+		end
+	end
+	return Enum.ContextActionResult.Sink
+end
+if Config.Revive.ProductId > 0 then
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			local untilTime = (player:GetAttribute("ReviveUntil") :: number?) or 0
+			local left = math.ceil(untilTime - workspace:GetServerTimeNow())
+			local phase = gs:GetAttribute("Phase")
+			local playing = phase == "Playing" or phase == "Sealing" or phase == "Escape"
+			local show = playing and left > 0 and player:GetAttribute("Status") == "Dead"
+			if show then
+				local tokens = (player:GetAttribute("ReviveTokens") :: number?) or 0
+				HUD.setRevive(
+					if tokens > 0
+						then string.format("부활권 쓰기 [V] (%d장) · %d초", tokens, left)
+						else string.format("부활하기 [V] · %d초", left)
+				)
+			else
+				HUD.setRevive("")
+			end
+			if show ~= reviveBound then
+				reviveBound = show
+				if show then
+					ContextActionService:BindAction("DeadLakeRevive", onReviveKey, true, Enum.KeyCode.V)
+					ContextActionService:SetTitle("DeadLakeRevive", Locale.t("부활"))
+					ContextActionService:SetPosition("DeadLakeRevive", UDim2.new(0.6, 0, 0.35, 0))
+				else
+					ContextActionService:UnbindAction("DeadLakeRevive")
+				end
+			end
+		end
+	end)
+end
 
 ---------------------------------------------------------------- 서버 메시지
 local playUi = Ambience.play

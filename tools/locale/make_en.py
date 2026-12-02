@@ -156,6 +156,18 @@ NOTES = [
  {"Title": "Paper folded under a stone", "Body": "The woman never walked again.\nEvery night she crawled to the pond and groped along the shallow bottom with her hands.\nWe pretended not to see.\n\nOne morning she was floating under the willow in the middle of the pond.\n\nOne set of the child's clothes was left, and we buried it under the cairn.\nWe never once called the child by name."},
  {"Title": "Village record — The last page", "Body": "From that year on, children vanished at the water's edge.\nEvery child we pulled out had handprints on the ankles.\n\nShe is looking for her child. When she learns it is not hers, she does not let go. She takes it with her.\n\nA monk said that if three jars are filled with water from the pond, she grows quiet for a while.\nOnly quiet. To give her peace, what belonged to the child must be returned, he said. But no one would go out to the middle of the pond."},
 ]
+S.update({
+"방 설정": "Room setup",
+"만든 사람들": "Credits",
+"살목지 팀": "Team Dead Lake",
+"대문 모델: HoangHiepVu (CC BY 4.0)": "Gate model: HoangHiepVu (CC BY 4.0)",
+"부활": "Revive",
+"부활하기 [V] · %d초": "Revive [V] · {1}s",
+"부활권 쓰기 [V] (%d장) · %d초": "Use revive token [V] ({1} left) · {2}s",
+"%s님이 되살아났다!": "{1} has come back to life!",
+"되살아났다... 다시는 잡히지 마라.": "You are back... Do not get caught again.",
+"부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Revive token received. (You have {1}) You can use it the next time you fall.",
+})
 out = {"Intro": "DEAD LAKE", "Strings": S, "Notes": NOTES}
 p = pathlib.Path(__file__).resolve().parents[2] / "src/shared/Locale/en.json"
 p.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

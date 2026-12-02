@@ -135,7 +135,17 @@
   "갈대밭 물가": "Riva del canneto",
   "검은 바위": "Rocce nere",
   "귀신이 쫓고 있는 것 같다..": "Qualcosa sembra seguirti..",
-  "호수가 당신을 삼켰다...": "Il lago ti ha inghiottito..."
+  "호수가 당신을 삼켰다...": "Il lago ti ha inghiottito...",
+  "방 설정": "Imposta stanza",
+  "만든 사람들": "Crediti",
+  "살목지 팀": "Team Dead Lake",
+  "대문 모델: HoangHiepVu (CC BY 4.0)": "Modello del portale: HoangHiepVu (CC BY 4.0)",
+  "부활": "Rivivi",
+  "부활하기 [V] · %d초": "Rivivi [V] · {1} s",
+  "부활권 쓰기 [V] (%d장) · %d초": "Usa gettone di rinascita [V] ({1}) · {2} s",
+  "%s님이 되살아났다!": "{1} è di nuovo in vita!",
+  "되살아났다... 다시는 잡히지 마라.": "Sei di nuovo qui... Non farti prendere ancora.",
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Gettone di rinascita ricevuto. (Ne hai {1}) Potrai usarlo la prossima volta che cadi."
  },
  "Notes": [
   {

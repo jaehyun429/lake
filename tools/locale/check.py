@@ -28,7 +28,7 @@ for f in sorted(loc.glob("*.json")):
         print(f.name, "OK", len(d["Strings"]))
 # (1) 코드 문구 → 엔진
 skip_files = ("Assets.luau", "Foliage.luau", "Main.server.luau", "Locale")
-skip_text = {"붉은", "푸른", "누런", "흰", "살 목 지"}
+skip_text = {"붉은", "푸른", "누런", "흰", "살 목 지", "탈출"}  # "탈출" = 플레이어 목록의 기록 이름(로블록스 기본 화면이라 번역 안 됨)
 lits = []
 for f in sorted(glob.glob(str(root / "src/**/*.luau"), recursive=True)):
     if any(s in f for s in skip_files): continue

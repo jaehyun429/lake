@@ -153,6 +153,8 @@ src/server/GhostBuilder.luau 귀신 본체 / 파문 / 물보라
 src/server/RoundManager.luau 진행 상태(시작/봉인/탈출/종료), 스폰·합류, 항아리 채움, 승패 판정, 출구 문
 src/server/LobbySystem.luau  로비의 방 4곳(금줄 울타리·숫자 문·색등), 방장이 정한 인원이 모이면 초읽기 뒤 출발 (전용 서버 이동은 RoundManager.launchParty)
 src/server/CampBuilder.luau  출구 문(기와지붕 문·돌담·금줄·장승, 문짝이 바깥으로 열림)과 로비 방의 초가 원두막
+src/server/StatsSystem.luau  탈출 기록 저장(DataStore), 플레이어 목록의 "탈출" 숫자, 배지
+src/server/ReviveSystem.luau 부활 아이템(개발자 상품 결제 → 부활권 → 되살리기)
 src/server/RelicSystem.luau  배냇저고리: 돌탑 흙무더기 파기, 들고 다니기·떨어뜨리기·줍기, 버드나무 뿌리에 묶기
 src/server/WaterSystem.luau  물 긷기 게이지, 양동이 운반/버리기, 항아리에 붓기
 src/server/GhostSystem.luau  발각 게이지, 사냥꾼 AI(추격/수색/복귀/경직/봉인), 붙잡기, 탈출/구조, 끌려감
@@ -176,6 +178,39 @@ tools/mesh/                  Meshy FBX → 로블록스용 OBJ/FBX 변환 (삼�
 ```
 
 상태는 Attribute 로 복제됩니다: `ReplicatedStorage.DeadLake.GameState` (Phase, TimeLeft, Buckets, Target, Result, Reason), `Player` (Status, Carrying, Fill, Filling, Awareness, Threat, Sprinting, LanternOn).
+
+## 출시 전 점검
+
+### 기록·배지·부활 (코드는 들어가 있고, ID 만 넣으면 켜짐)
+
+- **탈출 기록**: 탈출 횟수·난이도별 탈출·판 수를 저장하고, 플레이어 목록에 "탈출" 숫자가 보임 (`src/server/StatsSystem.luau`). Studio 에서 저장을 시험하려면 Game Settings → Security → *Enable Studio Access to API Services* 를 켬. 꺼져 있어도 게임은 돌아가고 그 접속 동안만 기억함.
+- **배지**: Creator Hub 에서 배지를 만들고 ID 를 `Config.Badges` 에 넣음 — `FirstEscape`(처음 탈출) / `HardEscape`(어려움 탈출) / `SoloEscape`(혼자 탈출) / `AllNotes`(쪽지 다 읽고 탈출). 0 이면 건너뜀.
+- **부활 아이템**: Creator Hub 에서 개발자 상품을 만들고 ID 를 `Config.Revive.ProductId` 에 넣으면 켜짐(0 이면 꺼짐). 쓰러지면 20초 동안 "부활하기 [V]" 가 뜨고, 결제하면 캠프 안전지대에서 하트 1개로 되살아남. 한 판에 한 번. 결제했는데 못 쓴 경우(판이 끝남 등)는 부활권으로 남아 다음에 씀. 전원이 쓰러져도 부활 안내가 떠 있는 동안은 패배 판정을 미룸.
+
+### Roblox 사이트·Studio 에서 직접 할 일
+
+- [ ] **게시는 Rojo 가 연결된 Studio 에서** (메시 모델이 Studio 의 `Assets` 폴더에만 있어서 `rojo build` 파일로는 안 됨)
+- [ ] 게시 전 `Config.Locale.Force = ""`, `Config.Admin.Users` 확인
+- [ ] 게임 설정: 서버 최대 인원(로비 서버 기준 12~16명 권장), 아바타 종류
+- [ ] 아이콘·썸네일, 제목·설명(한국어/영어), 장르
+- [ ] **연령 등급 설문** — 공포, 피 표현(부적), 끌려가는 장면이 있음
+- [ ] `Config.Sounds` 의 소리가 게시된 게임에서 실제로 나는지 (다른 사람의 비공개 오디오는 게시 후 안 나옴)
+- [ ] 그룹 이름으로 게시한다면 Import 3D 로 올린 메시가 그 그룹 소유인지
+- [ ] 게임 설명란에 출처 표기: `Gate model: HoangHiepVu (CC BY 4.0)` (게임 안에는 로비 표지판 뒷면에 있음, `Config.Lobby.Credits`)
+
+### 꼭 돌려 봐야 하는 것
+
+게시해야만 볼 수 있는 것:
+- [ ] 방에서 출발 → 전용 서버로 이동 → 판이 끝난 뒤 로비로 복귀 (Studio 에서는 같은 서버에서 시작함)
+- [ ] 2~4명 동시 플레이, 기록 저장, 배지, 부활 결제(시험 결제)
+
+Studio 에서 볼 수 있는 것:
+- [ ] 출구 대문: 방향(`Assets.GateYaw`), 옆·안쪽 면, 금줄·가로막대·부적 위치, 밝기
+- [ ] 바위 절벽과 플레이 범위(`Map.RidgeRadius`), 붉은 달과 붉은 기, 황금 덫
+- [ ] 로비: 원두막·표지판(앞·뒤)·부적, 방 위 글씨
+- [ ] 번역: `Config.Locale.Force = "en"` 등으로 글씨가 넘치지 않는지, 아랍어가 제대로 보이는지
+- [ ] 휴대폰: 버튼 겹침, 방 고르기("방 설정" 버튼), 성능
+- [ ] 난이도별 밸런스 (쫓길 때 34스터드 규칙, 시작 10초 유예)
 
 ## 번역 (다국어)
 

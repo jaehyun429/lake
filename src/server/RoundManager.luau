@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
+local StatsSystem = require(script.Parent.StatsSystem)
 local CampBuilder = require(script.Parent.CampBuilder)
 local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
@@ -23,6 +24,9 @@ local gs = ReplicatedStorage.DeadLake.GameState
 local RoundManager = {}
 -- 로비의 방·울타리를 보이거나 치우는 함수 (로비 서버에서만 Main 이 넣어 줌)
 RoundManager.setLobbyVisible = nil :: ((boolean) -> ())?
+-- 부활 (ReviveSystem 이 있을 때 Main 이 넣어 줌): 쓰러졌을 때 제안을 띄우는 함수, 제안이 아직 떠 있는지
+RoundManager.offerRevive = nil :: ((Player) -> ())?
+RoundManager.revivePending = nil :: (() -> boolean)?
 local map: any
 local Water: any
 local Ghost: any
@@ -35,6 +39,7 @@ local trapMult = 1
 local baseValues: { [string]: number }? = nil -- 난이도를 적용하기 전의 기본 수치
 local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
 local runId = 0 -- 판이 바뀌면 예약해 둔 안내를 버리기 위한 번호
+local runSize = 0 -- 이번 판을 시작한 인원
 
 -- Waiting(아무도 없음) → Playing → Sealing → Escape → Ended → Playing ...
 local phase = "Waiting"
@@ -99,7 +104,8 @@ function RoundManager.isPlaying(): boolean
 	return phase == "Playing" or phase == "Sealing" or phase == "Escape"
 end
 
-local function spawnPlayer(player: Player)
+-- atCamp = true 면 호숫가 대신 캠프(안전지대)에 세움 (부활)
+local function spawnPlayer(player: Player, atCamp: boolean?)
 	if not player.Parent then
 		return
 	end
@@ -110,7 +116,7 @@ local function spawnPlayer(player: Player)
 	spawnIndex += 1
 	local pos = map.Spawns[(spawnIndex - 1) % #map.Spawns + 1]
 	local face = Config.Map.CampCenter
-	if R.StartAtLake then
+	if R.StartAtLake and not atCamp then
 		-- 호숫가(첫 번째 물가 = 낡은 선착장 앞)에 옆으로 나란히 서서 호수를 바라봄
 		local M = Config.Map
 		local dir = (M.Stations[1].Direction :: Vector3).Unit
@@ -135,6 +141,9 @@ local function spawnPlayer(player: Player)
 				PlayerState.setStatus(player, "Dead")
 				Water.resetPlayer(player)
 				Net.notifyAll(string.format("%s님이 쓰러졌습니다.", player.DisplayName), 3)
+				if RoundManager.offerRevive then
+					RoundManager.offerRevive(player)
+				end
 			end
 		end)
 	end
@@ -254,10 +263,15 @@ local function endRun(win: boolean, reason: string)
 	Relic.resetAll()
 	setObjective("")
 	Net.notifyAll(if win then "탈출 성공! " .. reason else "실패... " .. reason, R.EndingTime)
+	task.spawn(StatsSystem.saveAll)
 end
 
 local function checkEnd()
 	local alive = countStatus("Alive", "Grabbed")
+	-- 쓰러진 사람에게 부활 제안이 떠 있는 동안은 전멸로 치지 않음
+	if alive == 0 and RoundManager.revivePending and RoundManager.revivePending() then
+		return
+	end
 	local escaped = countStatus("Escaped")
 	if phase == "Playing" then
 		if alive == 0 then
@@ -398,8 +412,25 @@ function RoundManager.onDelivered(player: Player, shrine: any): boolean
 	return true
 end
 
-function RoundManager.onPlayerDied(_player: Player)
+function RoundManager.onPlayerDied(player: Player)
 	-- 상태는 GhostSystem 에서 이미 Dead 로 바꿈. 종료 조건은 루프에서 확인.
+	if RoundManager.isPlaying() and RoundManager.offerRevive then
+		RoundManager.offerRevive(player)
+	end
+end
+
+function RoundManager.getRunId(): number
+	return runId
+end
+
+-- 부활: 쓰러진 사람을 캠프 안전지대에 다시 세움. 하트는 Config.Revive.Lives
+function RoundManager.revive(player: Player)
+	if not RoundManager.isPlaying() or PlayerState.getStatus(player) ~= "Dead" then
+		return
+	end
+	PlayerState.setStatus(player, "Alive")
+	player:SetAttribute("Lives", Config.Revive.Lives)
+	task.spawn(spawnPlayer, player, true)
 end
 
 local function onEscaped(player: Player)
@@ -408,6 +439,11 @@ local function onEscaped(player: Player)
 	end
 	PlayerState.setStatus(player, "Escaped")
 	Water.resetPlayer(player)
+	local allNotes = true
+	for i = 1, #Config.Notes do
+		allNotes = allNotes and Notes.isRead(i)
+	end
+	StatsSystem.onEscape(player, (gs:GetAttribute("Difficulty") :: string?) or Config.Difficulty.Default, runSize <= 1, allNotes)
 	Net.notify(player, "탈출했습니다! 남은 팀원을 기다리는 중...", 4)
 	Net.notifyAll(string.format("%s님이 탈출했습니다!", player.DisplayName), 3)
 	local char = player.Character
@@ -462,7 +498,10 @@ local function startRun(players: { Player }, difficulty: string)
 	TrapSystem.clear()
 	TrapSystem.spawn(math.floor((Config.Traps.Base + Config.Traps.PerPlayer * #players) * trapMult + 0.5))
 	spawnIndex = 0
+	runSize = #players
+	StatsSystem.onRunStart(players)
 	for _, p in players do
+		p:SetAttribute("ReviveUntil", 0)
 		PlayerState.setStatus(p, "Alive")
 		task.spawn(spawnPlayer, p)
 	end

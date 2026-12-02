@@ -342,6 +342,32 @@ local function buildGuideBoard(parent: Instance)
 		y += 68
 	end
 	text(y + 6, 80, g.Hint, 27, Color3.fromRGB(150, 16, 16), Enum.Font.GothamBold)
+
+	-- 뒷면: 만든 사람들과 빌려 쓴 모델의 출처
+	local credits = L.Credits
+	local back = Instance.new("SurfaceGui")
+	back.Face = Enum.NormalId.Back
+	back.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	back.PixelsPerStud = 40
+	back.LightInfluence = 0.15
+	back.Brightness = 1.8
+	back.Parent = board
+	local function backText(yy: number, height: number, str: string, size: number, font: Enum.Font)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.fromOffset(20, yy)
+		t.Size = UDim2.new(1, -40, 0, height)
+		t.Text = str
+		t.TextSize = size
+		t.TextWrapped = true
+		t.Font = font
+		t.TextColor3 = INK
+		t.Parent = back
+	end
+	backText(40, 56, credits.Title, 40, Enum.Font.GothamBold)
+	for i, line in credits.Lines do
+		backText(70 + i * 62, 56, line, 26, Enum.Font.GothamMedium)
+	end
 end
 
 function LobbySystem.setVisible(on: boolean)

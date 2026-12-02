@@ -135,7 +135,17 @@
   "갈대밭 물가": "Sazlık Kıyısı",
   "검은 바위": "Kara Kayalar",
   "귀신이 쫓고 있는 것 같다..": "Bir şey peşinde gibi..",
-  "호수가 당신을 삼켰다...": "Göl seni yuttu..."
+  "호수가 당신을 삼켰다...": "Göl seni yuttu...",
+  "방 설정": "Oda ayarı",
+  "만든 사람들": "Yapımcılar",
+  "살목지 팀": "Dead Lake Ekibi",
+  "대문 모델: HoangHiepVu (CC BY 4.0)": "Kapı modeli: HoangHiepVu (CC BY 4.0)",
+  "부활": "Diril",
+  "부활하기 [V] · %d초": "Diril [V] · {1} sn",
+  "부활권 쓰기 [V] (%d장) · %d초": "Dirilme hakkını kullan [V] ({1}) · {2} sn",
+  "%s님이 되살아났다!": "{1} hayata döndü!",
+  "되살아났다... 다시는 잡히지 마라.": "Geri döndün... Bir daha yakalanma.",
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Dirilme hakkı alındı. (Toplam: {1}) Bir dahaki düşüşünde kullanabilirsin."
  },
  "Notes": [
   {
