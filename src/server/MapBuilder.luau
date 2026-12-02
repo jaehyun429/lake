@@ -309,14 +309,19 @@ local function buildCamp(folder: Folder, info: MapInfo)
 	camp.Name = "Camp"
 	camp.Parent = folder
 
-	-- 모닥불
-	for i = 1, 8 do
-		local a = i / 8 * math.pi * 2
+	-- 모닥불: 크기가 제각각인 둥근 돌을 둘러 놓음
+	local fireRng = Random.new(31)
+	for i = 1, 11 do
+		local a = i / 11 * math.pi * 2 + fireRng:NextNumber(-0.12, 0.12)
+		local w = fireRng:NextNumber(0.9, 1.5)
+		local h = fireRng:NextNumber(0.6, 0.95)
+		local shade = fireRng:NextInteger(30, 46)
 		Util.part({
 			Name = "Stone",
-			Size = Vector3.new(1.4, 1, 1.2),
-			CFrame = CFrame.new(c + Vector3.new(math.cos(a) * 2.6, 0.5, math.sin(a) * 2.6)) * CFrame.Angles(0, -a, 0),
-			Color = COL.Rock,
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(w, w, w),
+			CFrame = CFrame.new(c + Vector3.new(math.cos(a) * 2.7, h * 0.3, math.sin(a) * 2.7)),
+			Color = Color3.fromRGB(shade, shade, shade + 3),
 			Material = Enum.Material.Slate,
 			Parent = camp,
 		})
@@ -348,32 +353,20 @@ local function buildCamp(folder: Folder, info: MapInfo)
 	fire.Parent = fireCore
 	Util.pointLight(fireCore, Color3.fromRGB(255, 160, 90), 34, 1.2)
 
-	-- 통나무 의자
+	-- 통나무 의자 (눕힌 통나무)
 	for i = 1, 4 do
 		local a = i / 4 * math.pi * 2 + math.pi / 4
 		Util.part({
 			Name = "Seat",
-			Size = Vector3.new(1.2, 1.2, 4.5),
-			CFrame = CFrame.new(c + Vector3.new(math.cos(a) * 6, 0.6, math.sin(a) * 6)) * CFrame.Angles(0, -a + math.pi / 2, 0),
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(4.6, 1.3, 1.3),
+			CFrame = CFrame.new(c + Vector3.new(math.cos(a) * 6, 0.55, math.sin(a) * 6))
+				* CFrame.Angles(0, -a + math.pi / 2, 0)
+				* CFrame.Angles(0, math.rad(90), 0),
 			Color = COL.Wood,
 			Material = Enum.Material.Wood,
 			Parent = camp,
 		})
-	end
-
-	-- 텐트 3개
-	for i, off in { Vector3.new(-16, 0, 6), Vector3.new(15, 0, 10), Vector3.new(-6, 0, 18) } do
-		local w = Instance.new("WedgePart")
-		w.Anchored = true
-		w.Size = Vector3.new(8, 5, 6)
-		w.CFrame = CFrame.new(c + off + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, math.rad(40 * i), 0)
-		w.Color = COL.Canvas
-		w.Material = Enum.Material.Fabric
-		w.Name = "Tent"
-		w.Parent = camp
-		local w2 = w:Clone()
-		w2.CFrame = w.CFrame * CFrame.Angles(0, math.pi, 0)
-		w2.Parent = camp
 	end
 
 	lanternPost(camp, c + Vector3.new(-12, 0, -10), 0.6)
