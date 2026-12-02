@@ -247,24 +247,16 @@ local function jangseung(parent: Instance, base: Vector3, facing: Vector3, text:
 	end
 end
 
--- 마을 어귀 문. g = 문 한가운데 땅, 앞(-Z)이 캠프 쪽. 문짝은 바깥(+Z)으로 열림
-function CampBuilder.gate(parent: Instance, g: Vector3): Gate
-	local rng = Random.new(77)
-	local model = Instance.new("Model")
-	model.Name = "VillageGate"
-	model.Parent = parent
+-- 돌담: 문 양옆으로 길게. 돌 크기가 들쭉날쭉. startX = 문 중심에서 담이 시작되는 거리
+local function stoneWalls(model: Instance, g: Vector3, rng: Random, startX: number)
 	local function p(props: { [string]: any }): Part
-		props.Parent = props.Parent or model
 		return Util.part(props)
 	end
-	local half = 6.5 -- 기둥 중심까지
-
-	-- 돌담: 문 양옆으로 길게. 돌 크기가 들쭉날쭉
 	local wall = Instance.new("Model")
 	wall.Name = "StoneWall"
 	wall.Parent = model
 	for _, side in { -1, 1 } do
-		local x = half + 1.6
+		local x = startX
 		while x < 71 do
 			local w = rng:NextNumber(3.0, 4.8)
 			local h = rng:NextNumber(3.3, 4.5)
@@ -295,6 +287,21 @@ function CampBuilder.gate(parent: Instance, g: Vector3): Gate
 			x += w
 		end
 	end
+end
+
+-- 마을 어귀 문. g = 문 한가운데 땅, 앞(-Z)이 캠프 쪽. 문짝은 바깥(+Z)으로 열림
+function CampBuilder.gate(parent: Instance, g: Vector3): Gate
+	local rng = Random.new(77)
+	local model = Instance.new("Model")
+	model.Name = "VillageGate"
+	model.Parent = parent
+	local function p(props: { [string]: any }): Part
+		props.Parent = props.Parent or model
+		return Util.part(props)
+	end
+	local half = 6.5 -- 기둥 중심까지
+
+	stoneWalls(model, g, rng, half + 1.6)
 
 	-- 주춧돌과 기둥
 	for _, side in { -1, 1 } do
@@ -538,6 +545,72 @@ function CampBuilder.gate(parent: Instance, g: Vector3): Gate
 	jangseung(model, g + Vector3.new(11.5, 0, -4.5), Vector3.new(-0.25, 0, -1), "地\n下\n女\n將\n軍", -4)
 
 	return { Leaves = leaves, Bar = bar, Blocker = blocker, OpenAngle = 100 }
+end
+
+-- 스캔한 대문 메시(Assets 의 "Gate")를 세웠을 때 그 둘레에 붙이는 것들: 돌담 연장, 기둥 충돌, 금줄, 등, 장승.
+-- height = 메시 전체 높이(스터드). 문짝이 없는 문이라 가운데 칸을 가로막대와 금줄로 막아 두고, 열릴 때 그것이 사라짐
+function CampBuilder.gateForMesh(parent: Instance, g: Vector3, height: number): Gate
+	local k = height / 25.37 -- 메시 단위 → 스터드
+	local rng = Random.new(77)
+	local model = Instance.new("Model")
+	model.Name = "VillageGate"
+	model.Parent = parent
+	local function p(props: { [string]: any }): Part
+		props.Parent = props.Parent or model
+		return Util.part(props)
+	end
+	local inner, outer = 3.75 * k, 10.4 * k -- 기둥 중심 (가운데 칸 / 바깥)
+	local front = -2.6 * k -- 앞줄 기둥의 앞면
+	stoneWalls(model, g, rng, 20.2 * k)
+	-- 기둥과 양옆 담은 메시라 충돌이 없으므로 보이지 않는 벽으로 막음
+	for _, x in { -outer, -inner, inner, outer } do
+		p({ Name = "PillarBlock", Size = Vector3.new(1.9 * k, 13 * k, 5 * k), Position = g + Vector3.new(x, 6.5 * k, 0), Transparency = 1, CanQuery = false })
+	end
+	for _, side in { -1, 1 } do
+		p({
+			Name = "SideBlock",
+			Size = Vector3.new(outer - inner, 13 * k, 1),
+			Position = g + Vector3.new(side * (inner + outer) / 2, 6.5 * k, 0),
+			Transparency = 1,
+			CanQuery = false,
+		})
+		p({
+			Name = "WallBlock",
+			Size = Vector3.new(11 * k, 9 * k, 2.4 * k),
+			Position = g + Vector3.new(side * (outer + 5.5 * k), 4.5 * k, 0),
+			Transparency = 1,
+			CanQuery = false,
+		})
+		-- 옆 칸은 금줄로 막혀 있음 (늘 그대로)
+		for _, y in { 3.4, 6.4 } do
+			sagRope(model, g + Vector3.new(side * inner, y, front), g + Vector3.new(side * outer, y, front), 0.5, 5, function(i)
+				return if i % 3 == 0 then BLOOD else PAPER
+			end)
+		end
+		-- 가운데 기둥 앞에 건 종이 등
+		local body = CampBuilder.paperLantern(model, CFrame.new(g + Vector3.new(side * inner, 9.2 * k, front - 1.1)), 0.55, 1.5, Color3.fromRGB(255, 176, 104))
+		Util.pointLight(body, Color3.fromRGB(255, 170, 95), 26, 1.1)
+	end
+	-- 가운데 칸: 가로막대 + 부적을 매단 금줄. 봉인이 끝나면 사라짐
+	local bar = p({
+		Name = "CrossBar",
+		Size = Vector3.new(inner * 2 + 1.2, 0.6, 0.6),
+		Position = g + Vector3.new(0, 3.4, front - 0.2),
+		Color = OLD_WOOD,
+		Material = Enum.Material.Wood,
+		CanCollide = false,
+	})
+	for _, y in { 5.6, 8.2 } do
+		sagRope(bar, g + Vector3.new(-inner, y, front), g + Vector3.new(inner, y, front), 0.6, 6, function(i)
+			return if i % 2 == 0 then TALISMAN else PAPER
+		end)
+	end
+	local blocker =
+		p({ Name = "GatePanel", Size = Vector3.new(inner * 2, 13 * k, 1), Position = g + Vector3.new(0, 6.5 * k, 0), Transparency = 1, CanQuery = false })
+
+	jangseung(model, g + Vector3.new(-15 * k, 0, -10.5 * k), Vector3.new(0.25, 0, -1), "天\n下\n大\n將\n軍", 3)
+	jangseung(model, g + Vector3.new(15 * k, 0, -10.5 * k), Vector3.new(-0.25, 0, -1), "地\n下\n女\n將\n軍", -4)
+	return { Leaves = {}, Bar = bar, Blocker = blocker, OpenAngle = 0 }
 end
 
 -- 문짝 각도 (0 = 닫힘, 1 = 활짝). 문짝에 용접된 장식은 따라 움직임

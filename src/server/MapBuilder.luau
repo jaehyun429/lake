@@ -566,7 +566,18 @@ local function buildGate(folder: Folder, info: MapInfo)
 	gate.Parent = folder
 
 	-- 문·돌담·장승 (CampBuilder). 문짝은 봉인 뒤에 열림
-	local built = CampBuilder.gate(gate, g)
+	-- 스캔한 대문 메시(Assets 의 "Gate")가 있으면 그것을 세우고, 없으면 파트로 지은 문
+	local A = Config.Assets
+	local scan = Assets.spawn("Gate", gate, { Height = A.GateHeight, CanCollide = false, CanQuery = false })
+	local built
+	if scan then
+		-- 기단 윗면이 땅 높이에 오게 (메시 아래쪽 일부는 땅에 묻힘)
+		local center = g + Vector3.new(0, A.GateHeight * (0.5 - A.GateSink), 0)
+		Assets.placeCenter(scan, CFrame.new(center) * CFrame.Angles(0, math.rad(A.GateYaw), 0))
+		built = CampBuilder.gateForMesh(gate, g, A.GateHeight)
+	else
+		built = CampBuilder.gate(gate, g)
+	end
 	-- 보이지 않는 벽 (돌담 너머 못 가게)
 	for _, sideSign in { -1, 1 } do
 		Util.part({ Name = "Wall", Size = Vector3.new(64, 20, 1), Position = g + Vector3.new(sideSign * 38, 10, 0), Transparency = 1, Parent = gate })

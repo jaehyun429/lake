@@ -471,6 +471,9 @@ Config.Assets = {
 	PagodaHeight = 11, -- 서쪽 돌탑의 큰 석탑(Meshy 메시) 높이. 메시가 없으면 파트 돌탑
 	PagodaOffset = 5, -- 항아리에서 뒤로 몇 스터드
 	BasinHeight = 2.2, -- 건너편 제단의 돌 수반(Meshy 메시) 높이. 있으면 그 제단은 항아리 대신 수반에 물을 부음
+	GateHeight = 28, -- 출구 대문(스캔 메시 "Gate") 전체 높이. 메시가 없으면 파트로 지은 문
+	GateYaw = 180, -- 대문 현판이 캠프 반대쪽을 보면 0 으로
+	GateSink = 0.0465, -- 메시 높이 중 땅에 묻히는 비율 (기단 윗면이 땅 높이에 오게)
 }
 
 return Config

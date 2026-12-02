@@ -102,6 +102,7 @@ Rojo 연결이 안 되면 `rojo build -o Deadlake.rbxl` 로 만든 파일을 Stu
 | `Shrine.obj` | 동쪽 무너진 사당 건물 (있으면 파트로 지은 사당 대신 사용) | 18,000 |
 | `Pagoda.obj` | 서쪽 돌탑의 큰 석탑 (있으면 파트 돌탑 대신 사용, 둘레 작은 돌탑은 그대로) | 17,640 |
 | `Basin.obj` | 건너편 제단의 돌 수반 (있으면 그 제단은 항아리 대신 수반에 물을 부음) | 13,720 |
+| `Gate.obj` | 출구 대문 (실제 한국식 대문 스캔. 있으면 파트로 지은 문 대신 사용. 이름은 `Gate`) | 19,110 |
 
 1. Studio 상단 **Home → Import 3D** 로 `.obj` 를 하나씩 가져옵니다 (텍스처는 같은 폴더의 `.png` 를 자동으로 읽음).
 2. Workspace 에 들어온 모델을 **ReplicatedStorage → DeadLake → Assets** 로 드래그합니다. 이름은 파일명 그대로면 됩니다.
@@ -174,3 +175,11 @@ tools/mesh/                  Meshy FBX → 로블록스용 OBJ/FBX 변환 (삼�
 ```
 
 상태는 Attribute 로 복제됩니다: `ReplicatedStorage.DeadLake.GameState` (Phase, TimeLeft, Buckets, Target, Result, Reason), `Player` (Status, Carrying, Fill, Filling, Awareness, Threat, Sprinting, LanternOn).
+
+## 외부 모델 출처 (저작자 표시 필요)
+
+| 파일 | 원본 | 만든 사람 | 라이선스 | 바꾼 점 |
+|---|---|---|---|---|
+| `assets/import/Gate.obj` | "Korean Gate, Jardin d'Acclimatation, Paris" (Sketchfab, Objaverse 데이터셋으로 받음) | HoangHiepVu | CC BY 4.0 | 주변 풀·안내판·바닥을 잘라내고 삼각형을 줄임, 텍스처 3장을 한 장으로 합침 (`tools/mesh/scan_gate.py`) |
+
+CC BY 는 게임을 공개할 때 만든 사람과 라이선스를 밝혀야 합니다 (게임 설명란 등).
