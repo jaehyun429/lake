@@ -299,18 +299,18 @@ function HUD.init()
 	Instance.new("UICorner", mashFill).CornerRadius = UDim.new(0, 6)
 
 	livesLabel = label(gui, {
-		Size = UDim2.fromOffset(260, 24),
-		Position = UDim2.new(0, 18, 1, -44),
+		Size = UDim2.fromOffset(320, 44),
+		Position = UDim2.new(0, 18, 1, -182),
 		Text = "",
-		TextSize = 22,
+		TextSize = 38,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
 	notesLabel = label(gui, {
 		Size = UDim2.fromOffset(260, 24),
-		Position = UDim2.new(0, 18, 1, -70),
+		Position = UDim2.new(0, 20, 1, -212),
 		Text = "",
-		TextSize = 18,
+		TextSize = 20,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(205, 190, 150),
 	})
@@ -382,14 +382,14 @@ function HUD.init()
 	spectateLabel =
 		label(gui, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -80), Text = "", TextSize = 18, TextColor3 = Color3.fromRGB(200, 200, 190) })
 	helpLabel = label(gui, {
-		Size = UDim2.new(0, 360, 0, 120),
-		Position = UDim2.new(0, 20, 1, -140),
+		Size = UDim2.new(0, 620, 0, 112),
+		Position = UDim2.new(0, 20, 1, -130),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Bottom,
-		TextSize = 14,
+		TextSize = 18,
 		TextWrapped = true,
-		TextColor3 = Color3.fromRGB(180, 180, 170),
-		Text = "[F] 랜턴 켜기/끄기 - 켜면 덫이 보이지만 귀신에게 발각됩니다\n[E] 물가에서 물 긷기 / 항아리 앞에서 길게 눌러 붓기\n[Shift] 달리기(소음)   [G] 양동이 버리기(귀신에게 쫓길 때)\n호수 주변 항아리 세 개를 채우면 귀신이 봉인되고 캠프 출구가 열립니다.",
+		TextColor3 = Color3.fromRGB(205, 205, 195),
+		Text = "[F] 랜턴 켜기/끄기 - 켜면 덫이 보이지만 귀신에게 발각됩니다\n[E] 물가에서 물 긷기 / 항아리 앞에서 길게 눌러 붓기\n[Shift] 달리기(소음)   [G] 양동이 버리기(귀신에게 쫓길 때)\n[스페이스바] 발목을 잡히면 연타해서 뿌리치기",
 	})
 end
 
