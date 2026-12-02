@@ -20,6 +20,7 @@ local THATCH_DARK = Color3.fromRGB(70, 58, 36)
 local PAPER = Color3.fromRGB(214, 206, 188)
 local TALISMAN = Color3.fromRGB(196, 160, 62)
 local BLOOD = Color3.fromRGB(120, 22, 18)
+local GATE_LAMP = Color3.fromRGB(150, 92, 52) -- 문의 등은 어둑하게 (멀리서 혼자 번쩍이지 않게)
 local UP = CFrame.Angles(0, 0, math.rad(90)) -- 원통을 세움
 
 export type GateLeaf = { Part: BasePart, Hinge: CFrame, Side: number, Width: number }
@@ -420,8 +421,8 @@ function CampBuilder.gate(parent: Instance, g: Vector3): Gate
 	end)
 	-- 처마 끝에 매단 종이 등 (문 앞을 비춤)
 	for _, side in { -1, 1 } do
-		local body = CampBuilder.paperLantern(model, CFrame.new(g + Vector3.new(side * 8.2, 10.4, -3.9)), 0.55, 1.5, Color3.fromRGB(255, 176, 104))
-		Util.pointLight(body, Color3.fromRGB(255, 170, 95), 24, 1.0)
+		local body = CampBuilder.paperLantern(model, CFrame.new(g + Vector3.new(side * 8.2, 10.4, -3.9)), 0.55, 1.5, GATE_LAMP)
+		Util.pointLight(body, Color3.fromRGB(255, 170, 95), Config.Map.GateLampRange, Config.Map.GateLampBrightness)
 	end
 
 	-- 문짝 둘: 낡은 널문에 쇠띠와 문고리, 부적
@@ -588,8 +589,8 @@ function CampBuilder.gateForMesh(parent: Instance, g: Vector3, height: number): 
 			end)
 		end
 		-- 가운데 기둥 앞에 건 종이 등
-		local body = CampBuilder.paperLantern(model, CFrame.new(g + Vector3.new(side * inner, 9.2 * k, front - 1.1)), 0.55, 1.5, Color3.fromRGB(255, 176, 104))
-		Util.pointLight(body, Color3.fromRGB(255, 170, 95), 26, 1.1)
+		local body = CampBuilder.paperLantern(model, CFrame.new(g + Vector3.new(side * inner, 9.2 * k, front - 1.1)), 0.55, 1.5, GATE_LAMP)
+		Util.pointLight(body, Color3.fromRGB(255, 170, 95), Config.Map.GateLampRange, Config.Map.GateLampBrightness)
 	end
 	-- 가운데 칸: 가로막대 + 부적을 매단 금줄. 봉인이 끝나면 사라짐
 	local bar = p({

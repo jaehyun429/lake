@@ -597,6 +597,13 @@ local function buildGate(folder: Folder, info: MapInfo)
 		-- 기단 윗면이 땅 높이에 오게 (메시 아래쪽 일부는 땅에 묻힘)
 		local center = g + Vector3.new(0, A.GateHeight * (0.5 - A.GateSink), 0)
 		Assets.placeCenter(scan, CFrame.new(center) * CFrame.Angles(0, math.rad(A.GateYaw), 0))
+		-- 낮에 찍은 스캔이라 밤 풍경에서 혼자 허옇게 떠 보이므로 어둡게 물들임
+		for _, d in scan:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Color = A.GateTint
+				d.Material = Enum.Material.Slate
+			end
+		end
 		built = CampBuilder.gateForMesh(gate, g, A.GateHeight)
 	else
 		built = CampBuilder.gate(gate, g)
