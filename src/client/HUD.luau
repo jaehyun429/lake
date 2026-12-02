@@ -302,7 +302,7 @@ function HUD.init()
 		Size = UDim2.fromOffset(260, 24),
 		Position = UDim2.new(0, 18, 1, -44),
 		Text = "",
-		TextSize = 18,
+		TextSize = 22,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
@@ -470,7 +470,7 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 		mashBg.Visible = canMash ~= false
 		mashLabel.Text = if canMash ~= false
 			then "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!"
-			else "발목을 잡혔다!\n뿌리칠 힘이 없다... 팀원의 구조를 기다리세요"
+			else "발목을 잡혔다!\n하트가 없다... 팀원의 구조를 기다리세요"
 	end
 end
 
@@ -512,10 +512,9 @@ function HUD.setNotes(count: number, total: number)
 	notesLabel.Text = if total > 0 then string.format("쪽지  %d / %d", count, total) else ""
 end
 
--- 남은 뿌리칠 힘 (왼쪽 아래)
+-- 남은 뿌리칠 횟수를 하트로 (왼쪽 아래). 빨간 하트 = 남음, 검은 하트 = 씀
 function HUD.setLives(lives: number, max: number)
-	livesLabel.Text = "뿌리칠 힘  " .. string.rep("●", math.max(0, lives)) .. string.rep("○", math.max(0, max - lives))
-	livesLabel.TextColor3 = if lives > 0 then Color3.fromRGB(220, 220, 220) else Color3.fromRGB(255, 110, 100)
+	livesLabel.Text = string.rep("❤️", math.max(0, lives)) .. string.rep("🖤", math.max(0, max - lives))
 end
 
 function HUD.setMash(count: number, required: number)
