@@ -38,6 +38,91 @@ local function frame(parent: Instance, props: { [string]: any }): Frame
 	return f
 end
 
+-- 유리알 같은 하트 하나. 그림 파일 없이 원 두 개 + 마름모로 만들고, 밝은 반사광과 어두운 테두리로 볼록하게 보이게 함
+local HEART_RIM = Color3.fromRGB(88, 6, 20)
+local HEART_BASE = Color3.fromRGB(214, 26, 50)
+local HEART_LIGHT = Color3.fromRGB(255, 104, 116)
+local HEART_DEEP = Color3.fromRGB(138, 8, 30)
+local function buildHeart(parent: Instance, width: number, order: number): Frame
+	local holder = Instance.new("Frame")
+	holder.BackgroundTransparency = 1
+	holder.BorderSizePixel = 0
+	holder.Size = UDim2.fromOffset(width, width)
+	holder.LayoutOrder = order
+	holder.Parent = parent
+
+	local rim = math.max(2, width * 0.06)
+	local a = (width - rim * 2) / 1.707 -- 마름모 한 변 = 원 지름
+	local cx, cy = width / 2, rim + a * 0.854
+	local off = a * 0.3536
+	local function piece(x: number, y: number, size: number, color: Color3, z: number, round: boolean): Frame
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromOffset(x, y)
+		f.Size = UDim2.fromOffset(size, size)
+		f.BackgroundColor3 = color
+		f.ZIndex = z
+		if round then
+			Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
+		else
+			f.Rotation = 45
+			Instance.new("UICorner", f).CornerRadius = UDim.new(0.08, 0)
+		end
+		f.Parent = holder
+		return f
+	end
+	-- 어두운 테두리 (같은 모양을 조금 크게)
+	piece(cx, cy, a + rim * 2, HEART_RIM, 1, false)
+	piece(cx - off, cy - off, a + rim * 2, HEART_RIM, 1, true)
+	piece(cx + off, cy - off, a + rim * 2, HEART_RIM, 1, true)
+	-- 몸통: 아래 뾰족한 쪽으로 갈수록 짙어짐
+	local body = piece(cx, cy, a, Color3.new(1, 1, 1), 2, false)
+	local bodyGrad = Instance.new("UIGradient")
+	bodyGrad.Rotation = 45
+	bodyGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, HEART_BASE),
+		ColorSequenceKeypoint.new(0.62, HEART_BASE),
+		ColorSequenceKeypoint.new(1, HEART_DEEP),
+	})
+	bodyGrad.Parent = body
+	-- 위쪽 두 볼: 위는 밝고 아래는 몸통 색으로 이어짐
+	for _, side in { -1, 1 } do
+		local lobe = piece(cx + side * off, cy - off, a, Color3.new(1, 1, 1), 3, true)
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, HEART_LIGHT),
+			ColorSequenceKeypoint.new(0.7, HEART_BASE),
+			ColorSequenceKeypoint.new(1, HEART_BASE),
+		})
+		g.Parent = lobe
+	end
+	-- 유리 반사광: 왼쪽 볼 위의 길쭉한 빛, 작은 점, 오른쪽 아래의 옅은 되비침
+	local function shine(x: number, y: number, w: number, h: number, rot: number, from: number, to: number)
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromOffset(x, y)
+		f.Size = UDim2.fromOffset(w, h)
+		f.Rotation = rot
+		f.BackgroundColor3 = Color3.new(1, 1, 1)
+		f.ZIndex = 4
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Transparency = NumberSequence.new(from, to)
+		g.Parent = f
+		f.Parent = holder
+	end
+	shine(cx - off * 1.15, cy - off * 1.45, a * 0.5, a * 0.26, -32, 0.25, 0.85)
+	shine(cx - off * 1.75, cy - off * 0.75, a * 0.12, a * 0.12, 0, 0.3, 0.5)
+	shine(cx + off * 1.25, cy - off * 0.1, a * 0.42, a * 0.12, -48, 0.9, 0.6)
+	return holder
+end
+
+local livesFrame: Frame
+local hearts: { Frame } = {}
 local timerLabel: TextLabel
 local bucketLabel: TextLabel
 local phaseLabel: TextLabel
@@ -49,7 +134,6 @@ local mashFrame: Frame
 local mashFill: Frame
 local mashBg: Frame
 local mashLabel: TextLabel
-local livesLabel: TextLabel
 local hintLabel: TextLabel
 local hintShown = false
 local notesLabel: TextLabel
@@ -298,13 +382,17 @@ function HUD.init()
 	mashFill = frame(mashBg, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(230, 90, 80), BackgroundTransparency = 0 })
 	Instance.new("UICorner", mashFill).CornerRadius = UDim.new(0, 6)
 
-	livesLabel = label(gui, {
-		Size = UDim2.fromOffset(320, 44),
-		Position = UDim2.new(0, 18, 1, -182),
-		Text = "",
-		TextSize = 38,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
+	livesFrame = frame(gui, { Size = UDim2.fromOffset(360, 46), Position = UDim2.new(0, 20, 1, -184), BackgroundTransparency = 1 })
+	local heartRow = Instance.new("UIListLayout")
+	heartRow.FillDirection = Enum.FillDirection.Horizontal
+	heartRow.SortOrder = Enum.SortOrder.LayoutOrder
+	heartRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	heartRow.Padding = UDim.new(0, 16)
+	heartRow.Parent = livesFrame
+	for i = 1, 5 do
+		hearts[i] = buildHeart(livesFrame, 44, i)
+		hearts[i].Visible = false
+	end
 
 	notesLabel = label(gui, {
 		Size = UDim2.fromOffset(260, 24),
@@ -513,8 +601,10 @@ function HUD.setNotes(count: number, total: number)
 end
 
 -- 남은 뿌리칠 횟수를 하트로 (왼쪽 아래). 쓴 만큼 사라짐
-function HUD.setLives(lives: number, max: number)
-	livesLabel.Text = string.rep("❤️", math.max(0, lives))
+function HUD.setLives(lives: number, _max: number)
+	for i, heart in hearts do
+		heart.Visible = i <= lives
+	end
 end
 
 function HUD.setMash(count: number, required: number)
