@@ -51,10 +51,10 @@ local function surfaceText(board: BasePart, face: Enum.NormalId, text: string, c
 end
 
 -- 기둥에 붙이는 부적: 누런 종이에 붉은 한자를 세로로 씀. at = 종이 중심 (앞면이 -Z)
-local function pillarTalisman(parent: Instance, at: CFrame, text: string)
+local function pillarTalisman(parent: Instance, at: CFrame, text: string, scale: number?)
 	local paper = Util.part({
 		Name = "PillarTalisman",
-		Size = Vector3.new(1.25, 3.6, 0.05),
+		Size = Vector3.new(1.25 * (scale or 1), 3.6 * (scale or 1), 0.05),
 		CFrame = at,
 		Color = TALISMAN,
 		Material = Enum.Material.Fabric,
@@ -684,6 +684,19 @@ function CampBuilder.pavilion(model: Instance, frame: CFrame, size: number, colo
 				CFrame = frame * CFrame.new(x, eave / 2, z) * UP,
 				Color = OLD_WOOD,
 			})
+		end
+	end
+	-- 기둥마다 부적 (기둥이 가늘어서 작게). 앞 기둥은 바깥에서, 뒤 기둥은 방 안에서 보임
+	local n = 0
+	for _, x in { -half, half } do
+		for _, z in { -half, half } do
+			n += 1
+			pillarTalisman(
+				model,
+				frame * CFrame.new(x, 4.6 + (n % 2) * 0.5, z - 0.43) * CFrame.Angles(0, 0, math.rad((n - 2.5) * 3)),
+				Config.Map.TalismanText,
+				0.62
+			)
 		end
 	end
 	-- 도리 (네 변) 와 대들보
