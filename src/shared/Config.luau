@@ -325,6 +325,11 @@ Config.Hud = {
 	AwarenessHintText = "귀신이 쫓고 있는 것 같다..",
 }
 
+-- 번역: 접속한 사람의 로블록스 언어에 맞춰 화면 글자를 바꿈 (Shared/Locale 의 언어 파일). 한국어는 원문 그대로
+Config.Locale = {
+	Force = "", -- 시험용: "en", "ja", "zh-cn" 등을 넣으면 내 언어 설정과 상관없이 그 언어로 보임. 비우면 자동
+}
+
 -- 붉은 달 (내 화면에서만). 진짜 달은 숨기고 호수 건너편 하늘에 띄움
 Config.Moon = {
 	Enabled = true,

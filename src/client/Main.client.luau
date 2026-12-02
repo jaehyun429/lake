@@ -17,14 +17,17 @@ local Spectate = require(script.Parent.Spectate)
 local Ambience = require(script.Parent.Ambience)
 local WraithAnimator = require(script.Parent.WraithAnimator)
 local Weather = require(script.Parent.Weather)
+local Localizer = require(script.Parent.Localizer)
+local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
 
 local player = Players.LocalPlayer
 local grabbed = false
 
+Localizer.init()
 HUD.init()
 Effects.init()
-Effects.intro(Config.Lobby.IntroTime, Config.Lobby.IntroText)
+Effects.intro(Config.Lobby.IntroTime, Locale.intro() or Config.Lobby.IntroText)
 Spectate.init(HUD.setSpectate)
 Ambience.init()
 WraithAnimator.init()
@@ -223,7 +226,8 @@ local function toggleNote(index: number)
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	openNote = index
 	openNoteAt = if hrp and hrp:IsA("BasePart") then hrp.Position else nil
-	HUD.showNote(def.Title, def.Body)
+	local title, body = Locale.note(index)
+	HUD.showNote(title or def.Title, body or def.Body)
 	playUi(Config.Sounds.Paper, 0.6, 1, 3)
 end
 RunService.Heartbeat:Connect(function()
@@ -323,7 +327,7 @@ ContextActionService:BindAction("DeadLakeSprint", function(_, state)
 	end
 	return Enum.ContextActionResult.Pass
 end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonL3)
-ContextActionService:SetTitle("DeadLakeSprint", "달리기")
+ContextActionService:SetTitle("DeadLakeSprint", Locale.t("달리기"))
 ContextActionService:SetPosition("DeadLakeSprint", UDim2.new(0.72, 0, 0.35, 0))
 
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
@@ -340,7 +344,7 @@ ContextActionService:BindAction("DeadLakeLantern", function(_, state)
 	end
 	return Enum.ContextActionResult.Sink
 end, true, Enum.KeyCode.F, Enum.KeyCode.ButtonY)
-ContextActionService:SetTitle("DeadLakeLantern", "랜턴")
+ContextActionService:SetTitle("DeadLakeLantern", Locale.t("랜턴"))
 ContextActionService:SetPosition("DeadLakeLantern", UDim2.new(0.72, 0, 0.2, 0))
 
 ContextActionService:BindAction("DeadLakeDrop", function(_, state)
@@ -349,7 +353,7 @@ ContextActionService:BindAction("DeadLakeDrop", function(_, state)
 	end
 	return Enum.ContextActionResult.Pass
 end, true, Enum.KeyCode.G, Enum.KeyCode.ButtonX)
-ContextActionService:SetTitle("DeadLakeDrop", "버리기")
+ContextActionService:SetTitle("DeadLakeDrop", Locale.t("버리기"))
 ContextActionService:SetPosition("DeadLakeDrop", UDim2.new(0.6, 0, 0.2, 0))
 
 ContextActionService:BindAction("DeadLakeMash", function(_, state)
@@ -359,7 +363,7 @@ ContextActionService:BindAction("DeadLakeMash", function(_, state)
 	end
 	return Enum.ContextActionResult.Pass
 end, true, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-ContextActionService:SetTitle("DeadLakeMash", "뿌리치기")
+ContextActionService:SetTitle("DeadLakeMash", Locale.t("뿌리치기"))
 ContextActionService:SetPosition("DeadLakeMash", UDim2.new(0.6, 0, 0.5, 0))
 
 print("[DeadLake] 클라이언트 준비 완료")

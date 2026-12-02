@@ -177,6 +177,16 @@ tools/mesh/                  Meshy FBX → 로블록스용 OBJ/FBX 변환 (삼�
 
 상태는 Attribute 로 복제됩니다: `ReplicatedStorage.DeadLake.GameState` (Phase, TimeLeft, Buckets, Target, Result, Reason), `Player` (Status, Carrying, Fill, Filling, Awareness, Threat, Sprinting, LanternOn).
 
+## 번역 (다국어)
+
+게임 코드는 전부 한국어 원문 그대로이고, 접속한 사람의 로블록스 언어에 맞춰 **화면에 뜨는 글자만** 바꿉니다 (HUD·알림·목표·쪽지·표지판·방 팻말·누르기 안내·도구 이름). 한국어 접속자는 아무것도 바뀌지 않고, 목록에 없는 언어는 영어로 나옵니다.
+
+- 언어 파일: `src/shared/Locale/<언어>.json` — `Strings` 는 `{ "한국어 원문": "번역" }`. 원문의 `%s` `%d` 자리는 번역문에서 `{1}` `{2}` 로 씁니다. `Notes` 는 쪽지 5장, `Intro` 는 첫 화면 제목.
+- 지원: 영어(en) · 일본어(ja) · 중국어 간체(zhs)/번체(zht) · 스페인어(es) · 포르투갈어(pt) · 프랑스어(fr) · 독일어(de) · 이탈리아어(it) · 러시아어(ru) · 인도네시아어(id) · 태국어(th) · 베트남어(vi) · 터키어(tr) · 폴란드어(pl) · 아랍어(ar)
+- **문구를 고치거나 새로 넣었을 때**: `python3 tools/locale/check.py` 를 돌리면 번역이 빠진 한국어 문구와, 키·자리 표시가 안 맞는 언어 파일을 알려 줍니다. 영어 기준 파일은 `tools/locale/make_en.py` 에서 고쳐 다시 만듭니다.
+- **Studio 에서 다른 언어로 보기**: `Config.Locale.Force = "en"` (또는 `"ja"`, `"zh-cn"` …) 로 두고 Play. 끝나면 `""` 로 되돌리기.
+- 번역 엔진은 `src/shared/Locale/init.luau`, 화면에 적용하는 쪽은 `src/client/Localizer.luau`.
+
 ## 외부 모델 출처 (저작자 표시 필요)
 
 | 파일 | 원본 | 만든 사람 | 라이선스 | 바꾼 점 |
