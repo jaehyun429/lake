@@ -189,6 +189,8 @@ Config.Map = {
 	CampCenter = Vector3.new(0, 0, 150), -- 출발점·안전지대·출구
 	SafeRadius = 28,
 	GatePosition = Vector3.new(0, 0, 195),
+	GateSign = "살 목 지", -- 출구 문 현판 글씨
+	GateOpenTime = 3.5, -- 문짝이 열리는 데 걸리는 시간 (초)
 	-- 채워야 하는 항아리(사당) 3곳. 호수 주변에 흩어져 있고 길로 이어짐. 전부 채우면 봉인.
 	-- Kind: Altar(돌 제단상·비석·금줄 기둥·석등) / Cairn(돌탑 여러 개·천 장대) / Ruin(기와지붕 반쯤 내려앉은 사당)
 	Shrines = {

@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local Util = require(script.Parent.Util)
+local CampBuilder = require(script.Parent.CampBuilder)
 
 local L = Config.Lobby
 local M = Config.Map
@@ -97,7 +98,7 @@ local function buildRoom(parent: Instance, index: number, spot: any): Room
 		Name = "Border",
 		Size = Vector3.new(L.RoomSize, 0.1, L.RoomSize),
 		CFrame = frame * CFrame.new(0, 0.06, 0),
-		Color = color,
+		Color = color:Lerp(Color3.new(0, 0, 0), 0.4),
 		Material = Enum.Material.Fabric,
 		CanCollide = false,
 		CastShadow = false,
@@ -111,12 +112,6 @@ local function buildRoom(parent: Instance, index: number, spot: any): Room
 		CanCollide = false,
 		CastShadow = false,
 	})
-	-- 네 귀퉁이 말뚝
-	for _, x in { -half, half } do
-		for _, z in { -half, half } do
-			part({ Name = "Post", Size = Vector3.new(0.6, 4.6, 0.6), CFrame = frame * CFrame.new(x, 2.3, z), Color = WOOD, Material = Enum.Material.Wood })
-		end
-	end
 	-- 금줄: 뒤와 양옆을 막음 (입구만 열림). 허리 높이라 넘어갈 수 없고 발에 걸리지도 않음
 	local function rope(a: Vector3, b: Vector3)
 		local len = (b - a).Magnitude
@@ -154,72 +149,13 @@ local function buildRoom(parent: Instance, index: number, spot: any): Room
 	rope(Vector3.new(-half, h, half), Vector3.new(half, h, half)) -- 뒤
 	rope(Vector3.new(-half, h, -half), Vector3.new(-half, h, half)) -- 왼쪽
 	rope(Vector3.new(half, h, -half), Vector3.new(half, h, half)) -- 오른쪽
-	-- 입구: 높은 문기둥 둘과 가로대, 그 위에 큰 숫자 판자
-	for _, x in { -half, half } do
-		part({ Name = "GatePost", Size = Vector3.new(0.7, 9, 0.7), CFrame = frame * CFrame.new(x, 4.5, -half), Color = WOOD, Material = Enum.Material.Wood })
-	end
-	part({
-		Name = "GateBeam",
-		Size = Vector3.new(L.RoomSize + 1.6, 0.6, 0.6),
-		CFrame = frame * CFrame.new(0, 8.4, -half),
-		Color = WOOD,
-		Material = Enum.Material.Wood,
-		CanCollide = false,
-	})
-	local board = part({
-		Name = "NumberBoard",
-		Size = Vector3.new(4.2, 3.2, 0.3),
-		CFrame = frame * CFrame.new(0, 10.3, -half),
-		Color = Color3.fromRGB(34, 28, 22),
-		Material = Enum.Material.Wood,
-		CanCollide = false,
-	})
-	signText(board, tostring(index), color)
-	-- 입구 옆에 매단 방 색 등
-	local lamp = part({
-		Name = "Lamp",
-		Shape = Enum.PartType.Ball,
-		Size = Vector3.new(1.3, 1.3, 1.3),
-		CFrame = frame * CFrame.new(half - 1.2, 7.4, -half),
-		Color = color,
-		Material = Enum.Material.Neon,
-		Transparency = 0.25,
-		CanCollide = false,
-		CanQuery = false,
-	})
-	lamp.CastShadow = false
-	local light = Util.pointLight(lamp, color, 20, 1)
-	-- 방 한가운데 위에 매단 큰 등: 입구 가로대에서 뒤쪽 기둥까지 걸친 들보에 달려 방 안을 환하게 비춤
-	part({ Name = "BackPost", Size = Vector3.new(0.7, 8.7, 0.7), CFrame = frame * CFrame.new(0, 4.35, half), Color = WOOD, Material = Enum.Material.Wood })
-	part({
-		Name = "Ridge",
-		Size = Vector3.new(0.5, 0.5, L.RoomSize + 0.8),
-		CFrame = frame * CFrame.new(0, 8.4, 0),
-		Color = WOOD,
-		Material = Enum.Material.Wood,
-		CanCollide = false,
-	})
-	part({
-		Name = "Cord",
-		Size = Vector3.new(0.1, 0.9, 0.1),
-		CFrame = frame * CFrame.new(0, 7.7, 0),
-		Color = Color3.fromRGB(30, 26, 22),
-		CanCollide = false,
-		CastShadow = false,
-	})
-	local ceilingLamp = part({
-		Name = "CeilingLamp",
-		Size = Vector3.new(1.5, 1.2, 1.5),
-		CFrame = frame * CFrame.new(0, 6.7, 0),
-		Color = Color3.fromRGB(255, 214, 150),
-		Material = Enum.Material.Neon,
-		Transparency = 0.15,
-		CanCollide = false,
-		CanQuery = false,
-	})
-	ceilingLamp.CastShadow = false
+	-- 네 기둥에 초가지붕을 얹은 원두막 + 입구 위 숫자 판자 + 종이 등 (CampBuilder)
+	local pav = CampBuilder.pavilion(model, frame, L.RoomSize, color)
+	signText(pav.Board, tostring(index), color)
+	local light = Util.pointLight(pav.RoomLamp, color, 20, 1)
+	local ceilingLamp = pav.CeilingLamp
 	local down = Instance.new("SpotLight")
-	down.Face = Enum.NormalId.Bottom
+	down.Face = Enum.NormalId.Left -- 등 몸통은 세워 놓은 원통이라 Left 면이 아래를 봄
 	down.Angle = 120
 	down.Range = L.LampRange
 	down.Brightness = L.LampBrightness

@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
+local CampBuilder = require(script.Parent.CampBuilder)
 local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local LanternSystem = require(script.Parent.LanternSystem)
@@ -214,20 +215,33 @@ local function countStatus(...: string): number
 	return n
 end
 
+local gateToken = 0
 local function setGate(open: boolean)
-	local panel = map.GatePanel :: BasePart
-	local base = Config.Map.GatePosition + Vector3.new(0, 4.75, 0)
-	local goal = if open then base + Vector3.new(0, 9.2, 0) else base
-	Util.tween(panel, if open then 2.5 else 0.1, { Position = goal }, Enum.EasingStyle.Sine)
-	for _, bar in panel:GetChildren() do
-		if bar:IsA("BasePart") then
-			Util.tween(bar, if open then 2.5 else 0.1, { Position = goal + (bar.Position - panel.Position) }, Enum.EasingStyle.Sine)
+	local gate = map.Gate
+	gateToken += 1
+	local token = gateToken
+	gate.Blocker.CanCollide = not open
+	-- 빗장은 열릴 때 벗겨짐
+	for _, part in { gate.Bar, table.unpack(gate.Bar:GetChildren()) } do
+		if part:IsA("BasePart") then
+			part.Transparency = if open then 1 else 0
 		end
 	end
-	panel.CanCollide = not open
-	if open then
-		Util.playAt(base, Config.Sounds.Gate, 1, 0.9)
+	if not open then
+		CampBuilder.setGateOpen(gate, 0)
+		return
 	end
+	Util.playAt(Config.Map.GatePosition + Vector3.new(0, 4.75, 0), Config.Sounds.Gate, 1, 0.9)
+	-- 문짝 둘이 바깥으로 천천히 열림
+	task.spawn(function()
+		local duration = Config.Map.GateOpenTime
+		local t = 0
+		while t < duration and token == gateToken do
+			t += task.wait()
+			local a = math.clamp(t / duration, 0, 1)
+			CampBuilder.setGateOpen(gate, a * a * (3 - 2 * a))
+		end
+	end)
 end
 
 local function endRun(win: boolean, reason: string)

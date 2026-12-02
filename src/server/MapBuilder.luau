@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
+local CampBuilder = require(script.Parent.CampBuilder)
 local Assets = require(script.Parent.Assets)
 local Foliage = require(script.Parent.Foliage)
 local ShrineBuilder = require(script.Parent.ShrineBuilder)
@@ -55,6 +56,7 @@ export type MapInfo = {
 	Shrines: { Shrine },
 	PathSegments: { { Vector3 } }, -- {a, b} 덫 배치용 길 중심선
 	GatePanel: BasePart,
+	Gate: any,
 	ExitZone: BasePart,
 	Spawns: { Vector3 },
 	GhostIdleCFrame: CFrame,
@@ -563,87 +565,11 @@ local function buildGate(folder: Folder, info: MapInfo)
 	gate.Name = "Gate"
 	gate.Parent = folder
 
-	-- 울타리 (x -70 ~ 70, 가운데 ±6 비움)
-	for x = -70, 70, 10 do
-		if math.abs(x) > 6 then
-			Util.part({
-				Name = "FencePost",
-				Size = Vector3.new(0.8, 6, 0.8),
-				Position = g + Vector3.new(x, 3, 0),
-				Color = COL.OldWood,
-				Material = Enum.Material.Wood,
-				Parent = gate,
-			})
-		end
-	end
-	for _, sideSign in { -1, 1 } do
-		for _, y in { 2, 4.5 } do
-			Util.part({
-				Name = "Rail",
-				Size = Vector3.new(64, 0.4, 0.4),
-				Position = g + Vector3.new(sideSign * 38, y, 0),
-				Color = COL.OldWood,
-				Material = Enum.Material.Wood,
-				Parent = gate,
-			})
-		end
-	end
-	-- 보이지 않는 벽 (울타리 너머 못 가게)
+	-- 문·돌담·장승 (CampBuilder). 문짝은 봉인 뒤에 열림
+	local built = CampBuilder.gate(gate, g)
+	-- 보이지 않는 벽 (돌담 너머 못 가게)
 	for _, sideSign in { -1, 1 } do
 		Util.part({ Name = "Wall", Size = Vector3.new(64, 20, 1), Position = g + Vector3.new(sideSign * 38, 10, 0), Transparency = 1, Parent = gate })
-	end
-	-- 문 기둥, 상인방, 표지
-	for _, sideSign in { -1, 1 } do
-		Util.part({
-			Name = "GatePost",
-			Size = Vector3.new(1.4, 11, 1.4),
-			Position = g + Vector3.new(sideSign * 6.5, 5.5, 0),
-			Color = COL.Bark,
-			Material = Enum.Material.Wood,
-			Parent = gate,
-		})
-		lanternPost(gate, g + Vector3.new(sideSign * 9, 0, -2), 1.0)
-	end
-	local lintel = Util.part({
-		Name = "Lintel",
-		Size = Vector3.new(15, 1.4, 1.6),
-		Position = g + Vector3.new(0, 11, 0),
-		Color = COL.Bark,
-		Material = Enum.Material.Wood,
-		Parent = gate,
-	})
-	local sign = Instance.new("SurfaceGui")
-	sign.Face = Enum.NormalId.Front
-	sign.CanvasSize = Vector2.new(600, 60)
-	sign.Parent = lintel
-	local signText = Instance.new("TextLabel")
-	signText.Size = UDim2.fromScale(1, 1)
-	signText.BackgroundTransparency = 1
-	signText.Text = "출  구"
-	signText.TextColor3 = Color3.fromRGB(200, 60, 50)
-	signText.TextScaled = true
-	signText.Font = Enum.Font.Antique
-	signText.Parent = sign
-
-	local panel = Util.part({
-		Name = "GatePanel",
-		Size = Vector3.new(12, 9.5, 0.6),
-		Position = g + Vector3.new(0, 4.75, 0),
-		Color = COL.Metal,
-		Material = Enum.Material.DiamondPlate,
-		Parent = gate,
-	})
-	for i = -2, 2 do
-		Util.part({
-			Name = "Bar",
-			Size = Vector3.new(0.5, 9.5, 0.9),
-			Position = g + Vector3.new(i * 2.4, 4.75, 0),
-			Color = COL.Rock,
-			Material = Enum.Material.Metal,
-			CanCollide = false,
-			Parent = gate,
-		}).Parent =
-			panel
 	end
 	local exitZone = Util.part({
 		Name = "ExitZone",
@@ -656,7 +582,8 @@ local function buildGate(folder: Folder, info: MapInfo)
 	-- 문 너머 길
 	buildPath(gate, g + Vector3.new(0, 0, 1), g + Vector3.new(0, 0, 60), false)
 
-	info.GatePanel = panel
+	info.Gate = built
+	info.GatePanel = built.Blocker
 	info.ExitZone = exitZone
 end
 

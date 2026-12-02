@@ -151,6 +151,7 @@ src/server/ShrineBuilder.luau 사당 외형 3종(제단/돌탑/무너진 사당)
 src/server/GhostBuilder.luau 귀신 본체 / 파문 / 물보라
 src/server/RoundManager.luau 진행 상태(시작/봉인/탈출/종료), 스폰·합류, 항아리 채움, 승패 판정, 출구 문
 src/server/LobbySystem.luau  로비의 방 4곳(금줄 울타리·숫자 문·색등), 방장이 정한 인원이 모이면 초읽기 뒤 출발 (전용 서버 이동은 RoundManager.launchParty)
+src/server/CampBuilder.luau  출구 문(기와지붕 문·돌담·금줄·장승, 문짝이 바깥으로 열림)과 로비 방의 초가 원두막
 src/server/RelicSystem.luau  배냇저고리: 돌탑 흙무더기 파기, 들고 다니기·떨어뜨리기·줍기, 버드나무 뿌리에 묶기
 src/server/WaterSystem.luau  물 긷기 게이지, 양동이 운반/버리기, 항아리에 붓기
 src/server/GhostSystem.luau  발각 게이지, 사냥꾼 AI(추격/수색/복귀/경직/봉인), 붙잡기, 탈출/구조, 끌려감
