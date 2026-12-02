@@ -13,19 +13,48 @@ local F = Config.Foliage
 
 local Foliage = {}
 
+-- 모델 안의 첫 메시 ID (같은 모델인지 가리는 데 씀)
+local function meshIdOf(inst: Instance?): string
+	if not inst then
+		return ""
+	end
+	local list = inst:GetDescendants()
+	table.insert(list, 1, inst)
+	for _, d in list do
+		if d:IsA("MeshPart") and d.MeshId ~= "" then
+			return d.MeshId
+		end
+	end
+	return ""
+end
+
 local function sources(category: string): { Instance }
 	local dl = ReplicatedStorage:FindFirstChild("DeadLake")
 	local assets = dl and dl:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild(category)
 	local list = {}
+	-- 호수 가운데 고목(DeadTree)은 가운데에만 세움: 같은 메시가 Trees 폴더에 들어 있어도 숲에는 쓰지 않음
+	local centerMesh = if category == "Trees" then meshIdOf(Assets.find("DeadTree")) else ""
 	if folder then
 		for _, child in folder:GetChildren() do
 			if child:IsA("Model") or child:IsA("BasePart") then
+				if centerMesh ~= "" and meshIdOf(child) == centerMesh then
+					continue
+				end
 				table.insert(list, child)
 			end
 		end
 	end
 	return list
+end
+
+-- 그 종류로 쓰이는 모델 이름들 (Output 확인용)
+local function sourceNames(category: string): string
+	local names = {}
+	for _, inst in sources(category) do
+		table.insert(names, inst.Name)
+	end
+	return table.concat(names, ", ")
 end
 
 function Foliage.has(category: string): boolean
@@ -156,7 +185,11 @@ function Foliage.scatter(parent: Instance, segments: { { Vector3 } })
 	for _, category in { "Trees", "Rocks", "Bushes", "Reeds", "Grass" } do
 		local n = scatterCategory(category, folder, segments, rng)
 		if n > 0 then
-			print(string.format("[DeadLake] 식생 %s: %d개 배치", category, n))
+			print(string.format("[DeadLake] 식생 %s: %d개 배치 (모델 %d종: %s)", category, n, #sources(category), sourceNames(category)))
+		elseif category == "Trees" then
+			warn(
+				"[DeadLake] Assets/Trees 폴더에 나무 모델이 없어 기본 파트 나무로 숲을 채웁니다. 나무 모델을 ReplicatedStorage.DeadLake.Assets.Trees 에 넣으세요."
+			)
 		end
 	end
 end

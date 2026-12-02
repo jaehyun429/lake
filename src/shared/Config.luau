@@ -513,7 +513,7 @@ Config.Assets = {
 	TreeCopies = 3, -- 고목 메시가 옆에서 보면 납작해서, 같은 나무를 이만큼 돌려 겹쳐 세움 (1 이면 하나만)
 	TreeCopyShrink = 0.08, -- 겹칠 때마다 조금씩 작게 (똑같은 가지가 겹쳐 보이지 않게)
 	ForestTreeHeight = { 16, 26 }, -- 숲 나무 높이 범위
-	ForestMeshRatio = 0.35, -- 숲 나무 중 메시로 세울 비율 (렉 걸리면 낮추기, 0 이면 전부 파트)
+	ForestMeshRatio = 0, -- (Assets/Trees 가 비었을 때만) 숲 나무 중 가운데 고목 메시로 세울 비율. 0 = 고목은 호수 가운데에만
 	WraithHeight = 12.5, -- 귀신 키
 	WraithFacing = 0, -- 귀신이 뒤로 달리면 180 으로
 	-- 귀신 달리기 동작: "Baked" = 코드가 뼈를 직접 움직임(권장, Studio 애니메이션 임포트 불필요) /
