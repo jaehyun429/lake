@@ -17,6 +17,7 @@ local Spectate = require(script.Parent.Spectate)
 local Ambience = require(script.Parent.Ambience)
 local WraithAnimator = require(script.Parent.WraithAnimator)
 local Weather = require(script.Parent.Weather)
+local BloodMoon = require(script.Parent.BloodMoon)
 
 local player = Players.LocalPlayer
 local grabbed = false
@@ -28,6 +29,7 @@ Spectate.init(HUD.setSpectate)
 Ambience.init()
 WraithAnimator.init()
 Weather.init()
+BloodMoon.init()
 
 local function send(kind: string, data: any?)
 	toServer:FireServer(kind, data)

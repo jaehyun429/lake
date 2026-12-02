@@ -159,6 +159,7 @@ src/server/GhostSystem.luau  발각 게이지, 사냥꾼 AI(추격/수색/복귀
 src/server/TrapSystem.luau   덫 랜덤 배치, 밟기 감지, 귀신 호출, 재장전
 src/server/LanternSystem.luau 랜턴 Tool 지급, 켜기/끄기
 src/server/Foliage.luau      Assets 의 Trees/Bushes/Grass/Rocks/Reeds 모델을 맵에 흩뿌림
+src/client/BloodMoon.luau    붉은 달 (진짜 달을 숨기고 호수 건너편 하늘에 띄움)
 src/client/Weather.luau      비, 랜턴 불빛 속 물안개, 호숫가 안개
 src/server/NoteSystem.luau   쪽지 배치, 읽기(랜턴 필요), 팀 공유 진행도
 src/server/AdminSystem.luau  관리자(테스트) 모드 허용 판정 (P 키 → Admin 속성)

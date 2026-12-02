@@ -324,6 +324,16 @@ Config.Hud = {
 	AwarenessHintText = "귀신이 쫓고 있는 것 같다..",
 }
 
+-- 붉은 달 (내 화면에서만). 진짜 달은 숨기고 호수 건너편 하늘에 띄움
+Config.Moon = {
+	Enabled = true,
+	Color = Color3.fromRGB(176, 24, 18),
+	AngularSize = 9, -- 보이는 크기 (도). 클수록 큼
+	Direction = Vector3.new(0.28, 0.46, -0.84), -- 달이 떠 있는 방향 (캠프에서 호수를 볼 때 건너편 위)
+	Distance = 1600, -- 카메라에서 달까지 (스터드). 지형보다 멀어야 산 뒤로 가려짐
+	Brightness = 1.6,
+}
+
 -- 날씨·공기 연출 (내 화면에서만)
 Config.Weather = {
 	Rain = 550, -- 초당 빗방울 수 (0 이면 비 안 옴)
