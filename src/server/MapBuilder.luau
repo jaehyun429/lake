@@ -145,6 +145,25 @@ local function buildTerrain()
 		local dist = trng:NextNumber(430, 470)
 		terrain:FillBall(c + Vector3.new(math.cos(a) * dist, hr * trng:NextNumber(-0.55, -0.25), math.sin(a) * dist + 60), hr, Enum.Material.LeafyGrass)
 	end
+	-- 바위 절벽: 호수 분지를 빙 둘러쌈. 출구 문 뒤쪽만 트여 있어서 나가는 길은 문 하나뿐 (보이지 않는 벽은 buildForest 에서 같은 반지름으로 세움)
+	local ridgeR = M.RidgeRadius
+	local steps = math.floor(ridgeR * 2 * math.pi / 13)
+	for i = 1, steps do
+		local a = i / steps * math.pi * 2
+		local br = trng:NextNumber(24, 32)
+		local dist = ridgeR + 29 + trng:NextNumber(-3, 5)
+		local x, z = math.cos(a) * dist, math.sin(a) * dist
+		-- 문 바로 뒤(나가는 길)는 비워 둠
+		if not (c.Z + z > M.GatePosition.Z and math.abs(x) < 85) then
+			terrain:FillBall(c + Vector3.new(x, trng:NextNumber(0, 12), z), br, Enum.Material.Rock)
+			-- 뒤쪽에 한 겹 더: 꼭대기 너머가 비어 보이지 않게
+			if i % 2 == 0 then
+				local d2 = dist + trng:NextNumber(20, 34)
+				terrain:FillBall(c + Vector3.new(math.cos(a) * d2, trng:NextNumber(6, 20), math.sin(a) * d2), br + trng:NextNumber(0, 8), Enum.Material.Rock)
+			end
+		end
+	end
+	terrain:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(44, 45, 49))
 	-- 풀·흙 색을 밤 분위기에 맞게 어둡고 차갑게
 	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(46, 62, 44))
 	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(52, 58, 36))
@@ -573,7 +592,7 @@ local function buildGate(folder: Folder, info: MapInfo)
 	end
 	-- 보이지 않는 벽 (돌담 너머 못 가게)
 	for _, sideSign in { -1, 1 } do
-		Util.part({ Name = "Wall", Size = Vector3.new(64, 20, 1), Position = g + Vector3.new(sideSign * 38, 10, 0), Transparency = 1, Parent = gate })
+		Util.part({ Name = "Wall", Size = Vector3.new(84, 60, 1), Position = g + Vector3.new(sideSign * 48, 30, 0), Transparency = 1, Parent = gate })
 	end
 	local exitZone = Util.part({
 		Name = "ExitZone",
@@ -763,7 +782,7 @@ local function buildForest(folder: Folder)
 	while placed < treeCount and tries < 1000 do
 		tries += 1
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(M.LakeRadius + 28, 330)
+		local r = rng:NextNumber(M.LakeRadius + 28, M.RidgeRadius - 3)
 		local pos = c + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
 		local ok = (flat(pos) - flat(camp)).Magnitude > 48
 		for _, sh in M.Shrines do
@@ -821,6 +840,24 @@ local function buildForest(folder: Folder)
 				})
 				ball.CastShadow = true
 			end
+		end
+	end
+	-- 절벽 안쪽 면을 따라 두른 보이지 않는 벽 (절벽을 기어오르지 못하게). 문 쪽은 돌담 줄이 대신 막음
+	local ringR = M.RidgeRadius
+	local segs = 64
+	for i = 1, segs do
+		local a1, a2 = (i - 1) / segs * math.pi * 2, i / segs * math.pi * 2
+		local p1 = c + Vector3.new(math.cos(a1) * ringR, 30, math.sin(a1) * ringR)
+		local p2 = c + Vector3.new(math.cos(a2) * ringR, 30, math.sin(a2) * ringR)
+		if math.min(p1.Z, p2.Z) < M.GatePosition.Z then
+			Util.part({
+				Name = "RidgeWall",
+				Size = Vector3.new(2, 80, (p2 - p1).Magnitude + 1),
+				CFrame = CFrame.lookAt((p1 + p2) / 2, p2),
+				Transparency = 1,
+				CanQuery = false,
+				Parent = forest,
+			})
 		end
 	end
 	-- 외곽 경계벽

@@ -257,7 +257,7 @@ local function stoneWalls(model: Instance, g: Vector3, rng: Random, startX: numb
 	wall.Parent = model
 	for _, side in { -1, 1 } do
 		local x = startX
-		while x < 71 do
+		while x < 90 do
 			local w = rng:NextNumber(3.0, 4.8)
 			local h = rng:NextNumber(3.3, 4.5)
 			local d = rng:NextNumber(1.8, 2.5)
