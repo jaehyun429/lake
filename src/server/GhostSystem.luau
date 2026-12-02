@@ -155,6 +155,10 @@ local function perceives(player: Player, root: BasePart, hum: Humanoid): boolean
 	if d < G.HearRange then
 		return true
 	end
+	-- 쫓는 중에는 랜턴을 꺼도 가까우면 놓치지 않음. 이 거리 밖으로 벌려야 따돌릴 수 있음
+	if gState == "Hunting" and d < G.TrackRange then
+		return true
+	end
 	if ctx.isSprinting(player) and hum.MoveDirection.Magnitude > 0.1 and d < A.SprintRange then
 		return true
 	end
