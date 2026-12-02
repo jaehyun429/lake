@@ -178,7 +178,10 @@ Config.Traps = {
 	PathSpread = 5, -- 길 중심선에서 좌우 퍼짐
 	MinSpacing = 9,
 	RearmTime = 40, -- 다시 벌어지기까지
-	Visible = true, -- false 면 완전 투명(어둠에서만 숨김 대신 아예 안 보임). 기본은 어둡게 칠해 랜턴 빛에만 드러남
+	Visible = true, -- false 면 완전 투명 (아예 안 보임)
+	Glow = 0.8, -- 황금빛 세기 (0 이면 빛 없음)
+	GlowRange = 7, -- 그 빛이 닿는 거리
+	Sparkle = 9, -- 초당 반짝이 불티 수 (0 이면 끔)
 }
 
 Config.Map = {

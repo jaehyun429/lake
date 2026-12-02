@@ -1,4 +1,4 @@
--- 덫: 매 라운드 길 위에 랜덤 배치. 밟으면 발이 묶이고 귀신이 그 자리로 달려온다. 랜턴 빛에만 드러나는 어두운 색.
+-- 덫: 매 라운드 길 위에 랜덤 배치. 밟으면 발이 묶이고 귀신이 그 자리로 달려온다. 황금빛으로 은은하게 빛나고 반짝여서 어두워도 보임.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,7 +25,7 @@ local function buildTrap(parent: Instance, pos: Vector3): (Model, { BasePart })
 		Shape = Enum.PartType.Cylinder,
 		Size = Vector3.new(0.25, 3.2, 3.2),
 		CFrame = CFrame.new(pos + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Color = Color3.fromRGB(22, 20, 18),
+		Color = Color3.fromRGB(120, 88, 26),
 		Material = Enum.Material.Metal,
 		Reflectance = 0.15,
 		CanCollide = false,
@@ -36,19 +36,43 @@ local function buildTrap(parent: Instance, pos: Vector3): (Model, { BasePart })
 		Shape = Enum.PartType.Cylinder,
 		Size = Vector3.new(0.1, 1.4, 1.4),
 		CFrame = CFrame.new(pos + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Color = Color3.fromRGB(70, 64, 56),
+		Color = Color3.fromRGB(240, 196, 70),
 		Material = Enum.Material.Metal,
 		Reflectance = 0.25,
 		CanCollide = false,
 		Parent = m,
 	})
+	local plate = m:FindFirstChild("Plate") :: BasePart
+	plate.Material = Enum.Material.Neon
+	-- 황금빛: 은은한 빛과 반짝이는 불티 (어두워도 덫이 있는 줄은 알 수 있게)
+	if T.Glow > 0 then
+		Util.pointLight(plate, Color3.fromRGB(255, 200, 80), T.GlowRange, T.Glow)
+	end
+	if T.Sparkle > 0 then
+		local sp = Instance.new("ParticleEmitter")
+		sp.Name = "Sparkle"
+		sp.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sp.Color = ColorSequence.new(Color3.fromRGB(255, 226, 120), Color3.fromRGB(255, 180, 50))
+		sp.LightEmission = 1
+		sp.LightInfluence = 0
+		sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.45), NumberSequenceKeypoint.new(1, 0) })
+		sp.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+		sp.Lifetime = NumberRange.new(0.6, 1.3)
+		sp.Rate = T.Sparkle
+		sp.Speed = NumberRange.new(0.6, 1.8)
+		sp.SpreadAngle = Vector2.new(180, 180)
+		sp.Rotation = NumberRange.new(0, 360)
+		sp.RotSpeed = NumberRange.new(-120, 120)
+		sp.Acceleration = Vector3.new(0, 1.2, 0)
+		sp.Parent = plate
+	end
 	local jaws = {}
 	for _, s in { -1, 1 } do
 		local jaw = Util.part({
 			Name = "Jaw",
 			Size = Vector3.new(3.0, 0.15, 0.6),
 			CFrame = CFrame.new(pos + Vector3.new(0, 0.3, s * 1.3)) * CFrame.Angles(math.rad(s * 8), 0, 0),
-			Color = Color3.fromRGB(90, 86, 80),
+			Color = Color3.fromRGB(226, 178, 54),
 			Material = Enum.Material.Metal,
 			Reflectance = 0.3,
 			CanCollide = false,
@@ -59,7 +83,7 @@ local function buildTrap(parent: Instance, pos: Vector3): (Model, { BasePart })
 				Name = "Tooth",
 				Size = Vector3.new(0.18, 0.5, 0.18),
 				CFrame = jaw.CFrame * CFrame.new(i * 0.6, 0.3, 0),
-				Color = Color3.fromRGB(110, 105, 95),
+				Color = Color3.fromRGB(255, 222, 110),
 				Material = Enum.Material.Metal,
 				Reflectance = 0.3,
 				CanCollide = false,
