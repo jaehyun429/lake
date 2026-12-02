@@ -21,7 +21,8 @@ local PAPER = Color3.fromRGB(214, 206, 188)
 local TALISMAN = Color3.fromRGB(196, 160, 62)
 local BLOOD = Color3.fromRGB(120, 22, 18)
 local GATE_LAMP = Color3.fromRGB(150, 92, 52) -- 문의 등은 어둑하게 (멀리서 혼자 번쩍이지 않게)
-local BLOOD_INK = Color3.fromRGB(190, 20, 16) -- 부적 글씨
+local BLOOD_INK = Color3.fromRGB(150, 8, 8) -- 부적 글씨: 갓 흐른 피
+local BLOOD_DRIED = Color3.fromRGB(84, 4, 6) -- 말라붙은 피
 local UP = CFrame.Angles(0, 0, math.rad(90)) -- 원통을 세움
 
 export type GateLeaf = { Part: BasePart, Hinge: CFrame, Side: number, Width: number }
@@ -50,25 +51,104 @@ local function surfaceText(board: BasePart, face: Enum.NormalId, text: string, c
 	t.Parent = sg
 end
 
--- 기둥에 붙이는 부적: 누런 종이에 붉은 한자를 세로로 씀. at = 종이 중심 (앞면이 -Z)
+-- 기둥에 붙이는 부적: 누런 종이에 피로 쓴 한자(세로). 글씨가 번지고 핏물이 흘러내려 종이 아래 기둥까지 줄줄 흐름.
+-- at = 종이 중심 (앞면이 -Z), scale = 크기 배율
+local talismanSeed = 0
 local function pillarTalisman(parent: Instance, at: CFrame, text: string, scale: number?)
+	local k = scale or 1
+	talismanSeed += 1
+	local rng = Random.new(9100 + talismanSeed)
+	local W, H = 1.25 * k, 3.6 * k
 	local paper = Util.part({
 		Name = "PillarTalisman",
-		Size = Vector3.new(1.25 * (scale or 1), 3.6 * (scale or 1), 0.05),
+		Size = Vector3.new(W, H, 0.05),
 		CFrame = at,
-		Color = TALISMAN,
+		Color = TALISMAN:Lerp(Color3.fromRGB(120, 92, 40), 0.25),
 		Material = Enum.Material.Fabric,
 		CanCollide = false,
 		CanQuery = false,
 		CastShadow = false,
 		Parent = parent,
 	})
-	-- 글자를 한 자씩 세로로
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 90 / k
+	sg.LightInfluence = 0.7
+	sg.Brightness = 1.3
+	sg.Parent = paper
+	local function blob(x: number, y: number, w: number, h: number, color: Color3, transparency: number, z: number): Frame
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.AnchorPoint = Vector2.new(0.5, 0)
+		f.Position = UDim2.fromScale(x, y)
+		f.Size = UDim2.fromScale(w, h)
+		f.BackgroundColor3 = color
+		f.BackgroundTransparency = transparency
+		f.ZIndex = z
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
+		f.Parent = sg
+		return f
+	end
+	-- 종이에 번진 핏자국 (글씨 밑에 깔림)
+	for _ = 1, 5 do
+		local d = rng:NextNumber(0.25, 0.6)
+		blob(rng:NextNumber(0.15, 0.85), rng:NextNumber(0, 0.85), d, d * W / H, BLOOD_DRIED, rng:NextNumber(0.72, 0.86), 1)
+	end
+	-- 글자: 한 자씩 세로로. 조금씩 삐뚤고, 짙은 테두리로 번진 느낌
 	local chars = {}
 	for _, code in utf8.codes(text) do
 		table.insert(chars, utf8.char(code))
 	end
-	surfaceText(paper, Enum.NormalId.Front, table.concat(chars, "\n"), BLOOD_INK, Enum.Font.Antique, 60)
+	local cell = 0.84 / math.max(1, #chars)
+	for i, ch in chars do
+		local cx = 0.5 + rng:NextNumber(-0.05, 0.05)
+		local top = 0.03 + (i - 1) * cell
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.AnchorPoint = Vector2.new(0.5, 0)
+		t.Position = UDim2.fromScale(cx, top)
+		t.Size = UDim2.fromScale(0.92, cell)
+		t.Rotation = rng:NextNumber(-7, 7)
+		t.Text = ch
+		t.TextScaled = true
+		t.Font = Enum.Font.Antique
+		t.TextColor3 = BLOOD_INK
+		t.ZIndex = 3
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = BLOOD_DRIED
+		stroke.Thickness = 2
+		stroke.Transparency = 0.25
+		stroke.Parent = t
+		t.Parent = sg
+		-- 획 끝에서 흘러내린 핏줄기와 맺힌 방울
+		for _ = 1, rng:NextInteger(2, 3) do
+			local dx = cx + rng:NextNumber(-0.3, 0.3)
+			local dy = top + cell * rng:NextNumber(0.55, 0.9)
+			local len = rng:NextNumber(0.05, 0.2)
+			local wd = rng:NextNumber(0.045, 0.08)
+			blob(dx, dy, wd, len, BLOOD_INK, 0.05, 2)
+			blob(dx, dy + len - 0.012, wd * 1.5, wd * 1.5 * W / H, BLOOD_INK, 0, 2)
+		end
+	end
+	-- 종이 아래 끝에 고였다가 넘쳐 흐르는 핏줄기 (종이 밖 기둥을 타고 내려감)
+	for _ = 1, 3 do
+		local x = rng:NextNumber(-0.38, 0.38) * W
+		local len = rng:NextNumber(0.5, 1.9) * k
+		blob(0.5 + x / W, 0.86, rng:NextNumber(0.05, 0.08), 0.16, BLOOD_INK, 0.05, 2)
+		Util.part({
+			Name = "BloodDrip",
+			Size = Vector3.new(0.07 * k + 0.02, len, 0.03),
+			CFrame = at * CFrame.new(x, -H / 2 - len / 2 + 0.05, 0.01),
+			Color = BLOOD_DRIED,
+			Material = Enum.Material.Glass,
+			Reflectance = 0.15,
+			CanCollide = false,
+			CanQuery = false,
+			CastShadow = false,
+			Parent = parent,
+		})
+	end
 end
 
 -- 종이 등: 나무 뚜껑과 살이 있는 원통 등. 몸통 파트를 돌려줌 (빛은 부르는 쪽에서 닮)
