@@ -2,6 +2,7 @@
 local RunService = game:GetService("RunService")
 
 local MapBuilder = require(script.Parent.MapBuilder)
+local Net = require(script.Parent.Net)
 local WaterSystem = require(script.Parent.WaterSystem)
 local GhostSystem = require(script.Parent.GhostSystem)
 local RoundManager = require(script.Parent.RoundManager)
@@ -20,6 +21,12 @@ local map = MapBuilder.build()
 WaterSystem.init(map, {
 	isPlaying = RoundManager.isPlaying,
 	onDelivered = RoundManager.onDelivered,
+	-- 물 긷는 소리를 귀신이 듣고 그 물가로 살피러 옴
+	onNoise = function(player: Player, pos: Vector3)
+		if GhostSystem.investigate(player, pos) then
+			Net.notify(player, "물소리가 호수에 퍼졌다... 무언가 이쪽으로 온다. 랜턴을 끄고 자리를 피해라.", 5)
+		end
+	end,
 })
 
 LanternSystem.init()

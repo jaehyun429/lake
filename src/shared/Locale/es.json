@@ -146,7 +146,8 @@
   "%s님이 되살아났다!": "¡{1} ha vuelto a la vida!",
   "되살아났다... 다시는 잡히지 마라.": "Has vuelto... No dejes que te atrape otra vez.",
   "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Ficha de revivir recibida. (Tienes {1}) Podrás usarla la próxima vez que caigas.",
-  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "¡Te agarró el tobillo!\n¡Pulsa sin parar el botón [Soltarse]!"
+  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "¡Te agarró el tobillo!\n¡Pulsa sin parar el botón [Soltarse]!",
+  "물소리가 호수에 퍼졌다... 무언가 이쪽으로 온다. 랜턴을 끄고 자리를 피해라.": "El sonido del agua se extiende por el lago... Algo viene hacia aquí. Apaga el farol y aléjate."
  },
  "Notes": [
   {

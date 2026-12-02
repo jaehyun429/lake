@@ -8,11 +8,11 @@ local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local Assets = require(script.Parent.Assets)
 
-type FillState = { Station: any, StartPos: Vector3, Progress: number, Active: boolean }
+type FillState = { Station: any, StartPos: Vector3, Progress: number, Active: boolean, Noise: number?, Splash: number?, Alerted: boolean? }
 
 local WaterSystem = {}
 local map: any
-local ctx: { isPlaying: () -> boolean, onDelivered: (Player, any) -> boolean }
+local ctx: { isPlaying: () -> boolean, onDelivered: (Player, any) -> boolean, onNoise: (Player, Vector3) -> () }
 local fills: { [Player]: FillState } = {}
 
 local function stopFilling(player: Player, f: FillState?)
@@ -157,6 +157,10 @@ function WaterSystem.toggleFill(player: Player, st: any)
 	if f.Station ~= st then
 		f.Progress = 0
 	end
+	-- 새로 긷기 시작하면 소리도 처음부터
+	f.Noise = 0
+	f.Splash = 0
+	f.Alerted = false
 	f.Station = st
 	f.StartPos = root.Position
 	f.Active = true
@@ -216,6 +220,17 @@ function WaterSystem.update(dt: number)
 				f.Progress = math.max(0, f.Progress - F.DecayPerSecond * dt)
 			else
 				f.Progress += dt / F.Time * (f.Station.Def.FillMult :: number)
+				-- 물 긷는 소리: 첨벙거리는 소리가 주변에 들리고, 얼마간 계속 길으면 귀신이 그 물가로 살피러 옴
+				f.Noise = (f.Noise or 0) + dt
+				f.Splash = (f.Splash or 0) - dt
+				if (f.Splash :: number) <= 0 then
+					f.Splash = F.SplashEvery
+					Util.playAt(f.Station.Point, Config.Sounds.Fill, 0.9, 0.85 + math.random() * 0.3)
+				end
+				if not f.Alerted and (f.Noise :: number) >= F.NoiseTime then
+					f.Alerted = true
+					ctx.onNoise(player, f.Station.Point)
+				end
 				if f.Progress >= 1 then
 					f.Progress = 0
 					stopFilling(player, f)

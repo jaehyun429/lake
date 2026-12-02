@@ -103,6 +103,8 @@ Config.Fill = {
 	MoveTolerance = 4,
 	Range = 9,
 	DecayPerSecond = 0.05,
+	NoiseTime = 2.5, -- 이만큼(초) 계속 길으면 귀신이 물소리를 듣고 그 물가로 살피러 옴 (아주 크게 하면 사실상 꺼짐)
+	SplashEvery = 1.1, -- 긷는 동안 첨벙 소리가 나는 간격 (초)
 }
 
 -- 발각(Awareness): 귀신이 플레이어를 알아채는 정도 0~1. 1이 되면 사냥 시작.
@@ -124,6 +126,7 @@ Config.Ghost = {
 	HuntSpeed = 16.5, -- 걷기(14)보다 빠르고 달리기(21)보다 느림. 양동이 들면 못 도망침 → 버려야 함
 	ReturnSpeed = 11,
 	SearchTime = 6, -- 마지막 목격 지점에서 두리번거리는 시간
+	InvestigateSpeed = 9, -- 물소리를 듣고 살피러 갈 때 속도 (걷기 14 보다 느림: 다 긷고 자리를 뜰 시간은 있음)
 	GiveUpTime = 5, -- 안전지대 앞에서 기다리다 포기하는 시간
 	CatchRange = 4.5,
 	HearRange = 12, -- 랜턴 꺼도 이 거리 안이면 들킴

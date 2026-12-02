@@ -51,6 +51,7 @@ local gTarget: Player? = nil
 local gLastKnown: Vector3? = nil
 local gTimer = 0
 local gWander = 0
+local gInvestigate: Vector3? = nil -- 소리를 듣고 살피러 가는 곳 (도착하면 그 둘레를 뒤짐)
 local gGiveUp = 0
 local gKnock = 0 -- 뿌리쳐졌을 때 뒤로 튕겨나가는 속도
 local sinkAmount = 0 -- 0 수면, 1 완전 잠수
@@ -198,6 +199,7 @@ local function startHunt(player: Player, pos: Vector3)
 end
 
 local function startSearch(pos: Vector3)
+	gInvestigate = nil
 	gState = "Searching"
 	gTarget = nil
 	gLastKnown = pos
@@ -235,6 +237,24 @@ function GhostSystem.alert(player: Player, pos: Vector3)
 		end
 	end
 	startHunt(player, pos)
+end
+
+-- 소리(물 긷는 소리)를 듣고 그 자리로 살피러 감. 바로 쫓는 것은 아니고, 가서 둘레를 뒤지다 들키면 그때 쫓음.
+-- 이미 쫓는 중이거나 쓰러져 있으면 무시. 귀신이 출발했으면 true
+function GhostSystem.investigate(player: Player, pos: Vector3): boolean
+	if sealed or not ctx.isPlaying() or PlayerState.isAdmin(player) or (getState(player).Grace or 0) > 0 then
+		return false
+	end
+	if gState ~= "Lurking" and gState ~= "Returning" and gState ~= "Searching" then
+		return false
+	end
+	if gState == "Lurking" then
+		sinkAmount = 0
+		emergeEffects()
+	end
+	startSearch(pos)
+	gInvestigate = pos
+	return true
 end
 
 ---------------------------------------------------------------- 잡기 / 끌려감
@@ -684,14 +704,26 @@ function GhostSystem.update(dt: number)
 			end
 		end
 	elseif gState == "Searching" then
-		gTimer -= dt
-		gWander -= dt
-		if gWander <= 0 then
-			gWander = 1.5
-			local base = gLastKnown or gPos
-			gLastKnown = base + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(-7, 7))
+		local going = gInvestigate
+		if going then
+			-- 소리가 난 곳으로 가는 중: 도착할 때까지는 뒤지는 시간이 줄지 않음
+			local d = moveToward(going, G.InvestigateSpeed * huntSpeed() / G.HuntSpeed, dt)
+			if d < 6 then
+				gInvestigate = nil
+				gLastKnown = going
+				gTimer = G.SearchTime
+				gWander = 0
+			end
+		else
+			gTimer -= dt
+			gWander -= dt
+			if gWander <= 0 then
+				gWander = 1.5
+				local base = gLastKnown or gPos
+				gLastKnown = base + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(-7, 7))
+			end
+			moveToward(gLastKnown or gPos, huntSpeed() * 0.5, dt)
 		end
-		moveToward(gLastKnown or gPos, huntSpeed() * 0.5, dt)
 		local bestP: Player? = nil
 		local bestD = math.huge
 		for player, seen in perceived do

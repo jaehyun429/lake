@@ -146,7 +146,8 @@
   "%s님이 되살아났다!": "{1} ist ins Leben zurückgekehrt!",
   "되살아났다... 다시는 잡히지 마라.": "Du bist zurück... Lass dich nicht noch einmal fangen.",
   "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Wiederbelebungsmarke erhalten. (Du hast {1}) Nutzbar, wenn du das nächste Mal fällst.",
-  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Es hat deinen Knöchel gepackt!\nHämmere auf die Taste [Losreißen]!"
+  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Es hat deinen Knöchel gepackt!\nHämmere auf die Taste [Losreißen]!",
+  "물소리가 호수에 퍼졌다... 무언가 이쪽으로 온다. 랜턴을 끄고 자리를 피해라.": "Das Wassergeräusch trägt über den See... Etwas kommt hierher. Laterne aus und weg von hier."
  },
  "Notes": [
   {
