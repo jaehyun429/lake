@@ -21,6 +21,7 @@ local PAPER = Color3.fromRGB(214, 206, 188)
 local TALISMAN = Color3.fromRGB(196, 160, 62)
 local BLOOD = Color3.fromRGB(120, 22, 18)
 local GATE_LAMP = Color3.fromRGB(150, 92, 52) -- 문의 등은 어둑하게 (멀리서 혼자 번쩍이지 않게)
+local BLOOD_INK = Color3.fromRGB(190, 20, 16) -- 부적 글씨
 local UP = CFrame.Angles(0, 0, math.rad(90)) -- 원통을 세움
 
 export type GateLeaf = { Part: BasePart, Hinge: CFrame, Side: number, Width: number }
@@ -47,6 +48,27 @@ local function surfaceText(board: BasePart, face: Enum.NormalId, text: string, c
 	t.Font = font
 	t.TextColor3 = color
 	t.Parent = sg
+end
+
+-- 기둥에 붙이는 부적: 누런 종이에 붉은 한자를 세로로 씀. at = 종이 중심 (앞면이 -Z)
+local function pillarTalisman(parent: Instance, at: CFrame, text: string)
+	local paper = Util.part({
+		Name = "PillarTalisman",
+		Size = Vector3.new(1.25, 3.6, 0.05),
+		CFrame = at,
+		Color = TALISMAN,
+		Material = Enum.Material.Fabric,
+		CanCollide = false,
+		CanQuery = false,
+		CastShadow = false,
+		Parent = parent,
+	})
+	-- 글자를 한 자씩 세로로
+	local chars = {}
+	for _, code in utf8.codes(text) do
+		table.insert(chars, utf8.char(code))
+	end
+	surfaceText(paper, Enum.NormalId.Front, table.concat(chars, "\n"), BLOOD_INK, Enum.Font.Antique, 60)
 end
 
 -- 종이 등: 나무 뚜껑과 살이 있는 원통 등. 몸통 파트를 돌려줌 (빛은 부르는 쪽에서 닮)
@@ -331,6 +353,9 @@ function CampBuilder.gate(parent: Instance, g: Vector3): Gate
 			CanCollide = false,
 		})
 	end
+	for i, side in { -1, 1 } do
+		pillarTalisman(model, CFrame.new(g + Vector3.new(side * half, 6.4 + i * 0.4, -0.8)) * CFrame.Angles(0, 0, math.rad(side * 4)), Config.Map.TalismanText)
+	end
 	-- 창방(아래 가로대)과 도리(위 가로대)
 	p({
 		Name = "LowerBeam",
@@ -591,6 +616,14 @@ function CampBuilder.gateForMesh(parent: Instance, g: Vector3, height: number): 
 		-- 가운데 기둥 앞에 건 종이 등
 		local body = CampBuilder.paperLantern(model, CFrame.new(g + Vector3.new(side * inner, 9.2 * k, front - 1.1)), 0.55, 1.5, GATE_LAMP)
 		Util.pointLight(body, Color3.fromRGB(255, 170, 95), Config.Map.GateLampRange, Config.Map.GateLampBrightness)
+	end
+	-- 기둥마다 부적 (조금씩 삐뚤게)
+	for i, x in { -outer, -inner, inner, outer } do
+		pillarTalisman(
+			model,
+			CFrame.new(g + Vector3.new(x, 6.2 + (i % 2) * 0.7, -3.3 * k)) * CFrame.Angles(0, 0, math.rad((i - 2.5) * 3)),
+			Config.Map.TalismanText
+		)
 	end
 	-- 가운데 칸: 가로막대 + 부적을 매단 금줄. 봉인이 끝나면 사라짐
 	local bar = p({
