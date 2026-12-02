@@ -340,6 +340,80 @@ local function update(room: Room, dt: number)
 end
 
 -- 게임이 이 서버에서 진행되는 동안에는 방·울타리를 통째로 치움 (끝나면 다시 놓음)
+-- 캠프의 나무 게시판: 어떤 게임인지 적어 둠. 위에 등을 달아 어두워도 읽힘
+local function buildGuideBoard(parent: Instance)
+	local g = L.Guide
+	local at = M.CampCenter + g.Offset
+	local base = Vector3.new(at.X, groundY(at.X, at.Z), at.Z)
+	local frame = CFrame.lookAt(base, Vector3.new(M.CampCenter.X, base.Y, M.CampCenter.Z))
+	local model = Instance.new("Model")
+	model.Name = "GuideBoard"
+	model.Parent = parent
+	local function part(props: { [string]: any }): Part
+		props.Parent = model
+		return Util.part(props)
+	end
+	for _, x in { -5.2, 5.2 } do
+		part({ Name = "Post", Size = Vector3.new(0.6, 9, 0.6), CFrame = frame * CFrame.new(x, 4.5, 0), Color = WOOD, Material = Enum.Material.Wood })
+	end
+	-- 비 가림 지붕
+	part({
+		Name = "Roof",
+		Size = Vector3.new(12.4, 0.35, 2.6),
+		CFrame = frame * CFrame.new(0, 9.1, -0.5) * CFrame.Angles(math.rad(-14), 0, 0),
+		Color = WOOD,
+		Material = Enum.Material.WoodPlanks,
+	})
+	local board = part({
+		Name = "Board",
+		Size = Vector3.new(10, 6.4, 0.3),
+		CFrame = frame * CFrame.new(0, 5.2, 0),
+		Color = Color3.fromRGB(96, 78, 56),
+		Material = Enum.Material.WoodPlanks,
+	})
+	local lamp = part({
+		Name = "Lamp",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(0.7, 0.7, 0.7),
+		CFrame = frame * CFrame.new(0, 8.5, -1.3),
+		Color = Color3.fromRGB(255, 205, 140),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		CastShadow = false,
+	})
+	Util.pointLight(lamp, Color3.fromRGB(255, 200, 135), 16, 1.6)
+
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 60
+	sg.LightInfluence = 0.25
+	sg.Brightness = 1.6
+	sg.Parent = board
+	local function text(y: number, height: number, str: string, size: number, color: Color3, font: Enum.Font)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.fromOffset(30, y)
+		t.Size = UDim2.new(1, -60, 0, height)
+		t.Text = str
+		t.TextSize = size
+		t.TextWrapped = true
+		t.Font = font
+		t.TextColor3 = color
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		t.TextYAlignment = Enum.TextYAlignment.Top
+		t.Parent = sg
+	end
+	local INK = Color3.fromRGB(20, 14, 10)
+	text(18, 50, g.Title, 40, INK, Enum.Font.GothamBold)
+	local y = 86
+	for i, line in g.Lines do
+		text(y, 62, string.format("%d.  %s", i, line), 24, INK, Enum.Font.GothamMedium)
+		y += 62
+	end
+	text(y + 6, 80, g.Hint, 25, Color3.fromRGB(150, 16, 16), Enum.Font.GothamBold)
+end
+
 function LobbySystem.setVisible(on: boolean)
 	if visible == on then
 		return
@@ -369,6 +443,8 @@ function LobbySystem.init(map: any, context: typeof(ctx))
 	for i = 1, math.min(L.Rooms, #SPOTS) do
 		table.insert(rooms, buildRoom(folder, i, SPOTS[i]))
 	end
+
+	buildGuideBoard(folder)
 
 	-- 로비 울타리: 캠프와 방들을 두른 금줄. 로비에서는 이 밖(호수·숲)으로 나갈 수 없음
 	local fence = Instance.new("Model")

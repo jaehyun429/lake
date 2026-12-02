@@ -123,7 +123,6 @@ end
 
 local livesFrame: Frame
 local leftPanel: Frame
-local guideFrame: Frame
 local hearts: { Frame } = {}
 local timerLabel: TextLabel
 local bucketLabel: TextLabel
@@ -469,38 +468,6 @@ function HUD.init()
 		Visible = false,
 	})
 
-	-- 로비 안내판: 어떤 게임인지 (로비에서만 보임)
-	local guide = Config.Lobby.Guide
-	guideFrame = frame(gui, {
-		Size = UDim2.fromOffset(400, 60 + #guide.Lines * 54),
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -24, 0.5, 0),
-		BackgroundTransparency = 0.4,
-		Visible = false,
-	})
-	Instance.new("UICorner", guideFrame).CornerRadius = UDim.new(0, 12)
-	label(guideFrame, {
-		Size = UDim2.new(1, -36, 0, 34),
-		Position = UDim2.fromOffset(18, 12),
-		Text = guide.Title,
-		TextSize = 23,
-		Font = FONT_BOLD,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Color3.fromRGB(235, 215, 170),
-	})
-	for i, line in guide.Lines do
-		label(guideFrame, {
-			Size = UDim2.new(1, -36, 0, 50),
-			Position = UDim2.fromOffset(18, 52 + (i - 1) * 54),
-			Text = string.format("%d.  %s", i, line),
-			TextSize = 17,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			TextColor3 = Color3.fromRGB(215, 215, 205),
-		})
-	end
-
 	-- 관전 / 도움말
 	spectateLabel =
 		label(gui, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -80), Text = "", TextSize = 18, TextColor3 = Color3.fromRGB(200, 200, 190) })
@@ -530,13 +497,12 @@ function HUD.setTimer(seconds: number)
 	timerLabel.TextColor3 = if s <= 30 then Color3.fromRGB(240, 90, 80) else Color3.fromRGB(225, 225, 215)
 end
 
--- 로비에서는 게임 진행 표시(항아리·쪽지·하트·랜턴)를 숨기고, 어떤 게임인지 안내판을 보여 줌
+-- 로비에서는 게임 진행 표시(항아리·쪽지·하트·랜턴)를 숨김 (게임 설명은 캠프의 나무 게시판에 있음)
 function HUD.setLobby(inLobby: boolean)
 	bucketLabel.Visible = not inLobby
 	notesLabel.Visible = not inLobby
 	livesFrame.Visible = not inLobby
 	leftPanel.Visible = not inLobby
-	guideFrame.Visible = inLobby
 end
 
 function HUD.setBuckets(n: number, target: number)
