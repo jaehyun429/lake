@@ -336,6 +336,11 @@ Config.Hud = {
 	AwarenessHintText = "귀신이 쫓고 있는 것 같다..",
 }
 
+-- 터치 기기(휴대폰·태블릿) 화면 버튼
+Config.Touch = {
+	Force = false, -- 시험용: true 면 컴퓨터에서도 화면 버튼이 뜸
+}
+
 -- 부활 아이템 (로벅스 개발자 상품). Creator Hub 에서 상품을 만들고 그 ID 를 넣으면 켜짐. 0 이면 꺼짐
 Config.Revive = {
 	ProductId = 0,

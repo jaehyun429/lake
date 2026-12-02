@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local StarterGui = game:GetService("StarterGui")
 local MarketplaceService = game:GetService("MarketplaceService")
 local RunService = game:GetService("RunService")
 
@@ -19,6 +20,7 @@ local Ambience = require(script.Parent.Ambience)
 local WraithAnimator = require(script.Parent.WraithAnimator)
 local Weather = require(script.Parent.Weather)
 local Localizer = require(script.Parent.Localizer)
+local TouchControls = require(script.Parent.TouchControls)
 local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
 
@@ -28,6 +30,12 @@ local grabbed = false
 Localizer.init()
 HUD.init()
 Effects.init()
+-- 터치 기기: 화면 버튼을 직접 놓고, 로블록스 가방(도구 칸)은 숨김 (눌러서 랜턴을 집어넣는 일이 없게)
+local touch = TouchControls.init()
+HUD.setTouch(touch)
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
 Effects.intro(Config.Lobby.IntroTime, Locale.intro() or Config.Lobby.IntroText)
 Spectate.init(HUD.setSpectate)
 Ambience.init()
@@ -210,9 +218,7 @@ local function bindRoomKey(on: boolean)
 	end
 	roomKeyBound = on
 	if on then
-		ContextActionService:BindAction("DeadLakeRoomSize", onRoomKey, true, Enum.KeyCode.R)
-		ContextActionService:SetTitle("DeadLakeRoomSize", Locale.t("방 설정"))
-		ContextActionService:SetPosition("DeadLakeRoomSize", UDim2.new(0.72, 0, 0.5, 0))
+		ContextActionService:BindAction("DeadLakeRoomSize", onRoomKey, false, Enum.KeyCode.R)
 	else
 		ContextActionService:UnbindAction("DeadLakeRoomSize")
 	end
@@ -260,9 +266,7 @@ if Config.Revive.ProductId > 0 then
 			if show ~= reviveBound then
 				reviveBound = show
 				if show then
-					ContextActionService:BindAction("DeadLakeRevive", onReviveKey, true, Enum.KeyCode.V)
-					ContextActionService:SetTitle("DeadLakeRevive", Locale.t("부활"))
-					ContextActionService:SetPosition("DeadLakeRevive", UDim2.new(0.6, 0, 0.35, 0))
+					ContextActionService:BindAction("DeadLakeRevive", onReviveKey, false, Enum.KeyCode.V)
 				else
 					ContextActionService:UnbindAction("DeadLakeRevive")
 				end
@@ -395,9 +399,7 @@ ContextActionService:BindAction("DeadLakeSprint", function(_, state)
 		send("Sprint", false)
 	end
 	return Enum.ContextActionResult.Pass
-end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonL3)
-ContextActionService:SetTitle("DeadLakeSprint", Locale.t("달리기"))
-ContextActionService:SetPosition("DeadLakeSprint", UDim2.new(0.72, 0, 0.35, 0))
+end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonL3)
 
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
@@ -412,18 +414,14 @@ ContextActionService:BindAction("DeadLakeLantern", function(_, state)
 		send("Lantern")
 	end
 	return Enum.ContextActionResult.Sink
-end, true, Enum.KeyCode.F, Enum.KeyCode.ButtonY)
-ContextActionService:SetTitle("DeadLakeLantern", Locale.t("랜턴"))
-ContextActionService:SetPosition("DeadLakeLantern", UDim2.new(0.72, 0, 0.2, 0))
+end, false, Enum.KeyCode.F, Enum.KeyCode.ButtonY)
 
 ContextActionService:BindAction("DeadLakeDrop", function(_, state)
 	if state == Enum.UserInputState.Begin and player:GetAttribute("Carrying") == true then
 		send("DropBucket")
 	end
 	return Enum.ContextActionResult.Pass
-end, true, Enum.KeyCode.G, Enum.KeyCode.ButtonX)
-ContextActionService:SetTitle("DeadLakeDrop", Locale.t("버리기"))
-ContextActionService:SetPosition("DeadLakeDrop", UDim2.new(0.6, 0, 0.2, 0))
+end, false, Enum.KeyCode.G, Enum.KeyCode.ButtonX)
 
 ContextActionService:BindAction("DeadLakeMash", function(_, state)
 	if state == Enum.UserInputState.Begin and grabbed then
@@ -431,8 +429,54 @@ ContextActionService:BindAction("DeadLakeMash", function(_, state)
 		Effects.shake(0.1, 2)
 	end
 	return Enum.ContextActionResult.Pass
-end, true, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-ContextActionService:SetTitle("DeadLakeMash", Locale.t("뿌리치기"))
-ContextActionService:SetPosition("DeadLakeMash", UDim2.new(0.6, 0, 0.5, 0))
+end, false, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+
+---------------------------------------------------------------- 터치 기기용 화면 버튼 (점프 버튼 둘레)
+if touch then
+	local DARK = Color3.fromRGB(28, 26, 24)
+	TouchControls.add("Lantern", "랜턴", 0, 1, 1, Color3.fromRGB(120, 84, 30), function(down)
+		if down then
+			send("Lantern")
+		end
+	end)
+	TouchControls.add("Sprint", "달리기", -1, 0, 1, DARK, function(down)
+		send("Sprint", down)
+	end)
+	TouchControls.add("Drop", "버리기", -1, 1, 1, DARK, function(down)
+		if down and player:GetAttribute("Carrying") == true then
+			send("DropBucket")
+		end
+	end)
+	TouchControls.add("Mash", "뿌리치기", -1.2, 1.3, 1.9, Color3.fromRGB(150, 36, 30), function(down)
+		if down and grabbed then
+			send("Mash")
+			Effects.shake(0.1, 2)
+		end
+	end)
+	TouchControls.add("Room", "방 설정", 0, 1, 1, Color3.fromRGB(96, 46, 40), function(down)
+		if down then
+			onRoomKey("", Enum.UserInputState.Begin)
+		end
+	end)
+	TouchControls.add("Revive", "부활", -0.6, 1.2, 1.6, Color3.fromRGB(150, 110, 30), function(down)
+		if down then
+			onReviveKey("", Enum.UserInputState.Begin)
+		end
+	end)
+	-- 상황에 맞는 버튼만 보임
+	task.spawn(function()
+		while true do
+			local status = player:GetAttribute("Status")
+			local alive = status == "Alive"
+			TouchControls.show("Lantern", alive and not grabbed)
+			TouchControls.show("Sprint", alive and not grabbed)
+			TouchControls.show("Drop", alive and not grabbed and player:GetAttribute("Carrying") == true)
+			TouchControls.show("Mash", grabbed)
+			TouchControls.show("Room", status == "Lobby" and roomKeyBound)
+			TouchControls.show("Revive", reviveBound)
+			task.wait(0.15)
+		end
+	end)
+end
 
 print("[DeadLake] 클라이언트 준비 완료")

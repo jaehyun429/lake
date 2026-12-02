@@ -145,7 +145,8 @@
   "부활권 쓰기 [V] (%d장) · %d초": "Usar ficha de reviver [V] ({1}) · {2} s",
   "%s님이 되살아났다!": "{1} voltou à vida!",
   "되살아났다... 다시는 잡히지 마라.": "Você voltou... Não se deixe pegar de novo.",
-  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Ficha de reviver recebida. (Você tem {1}) Use na próxima vez que cair."
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Ficha de reviver recebida. (Você tem {1}) Use na próxima vez que cair.",
+  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Ela agarrou seu tornozelo!\nToque sem parar no botão [Soltar-se]!"
  },
  "Notes": [
   {

@@ -162,6 +162,7 @@ S.update({
 "살목지 팀": "Team Dead Lake",
 "대문 모델: HoangHiepVu (CC BY 4.0)": "Gate model: HoangHiepVu (CC BY 4.0)",
 "부활": "Revive",
+"발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "It grabbed your ankle!\nMash the [Break free] button!",
 "부활하기 [V] · %d초": "Revive [V] · {1}s",
 "부활권 쓰기 [V] (%d장) · %d초": "Use revive token [V] ({1} left) · {2}s",
 "%s님이 되살아났다!": "{1} has come back to life!",

@@ -145,7 +145,8 @@
   "부활권 쓰기 [V] (%d장) · %d초": "Pakai tiket hidup lagi [V] ({1}) · {2} dtk",
   "%s님이 되살아났다!": "{1} hidup kembali!",
   "되살아났다... 다시는 잡히지 마라.": "Kamu kembali... Jangan sampai tertangkap lagi.",
-  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Tiket hidup lagi diterima. (Punya {1}) Bisa dipakai saat kamu tumbang berikutnya."
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Tiket hidup lagi diterima. (Punya {1}) Bisa dipakai saat kamu tumbang berikutnya.",
+  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Pergelangan kakimu dicengkeram!\nKetuk tombol [Lepaskan diri] berulang-ulang!"
  },
  "Notes": [
   {

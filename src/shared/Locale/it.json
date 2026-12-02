@@ -145,7 +145,8 @@
   "부활권 쓰기 [V] (%d장) · %d초": "Usa gettone di rinascita [V] ({1}) · {2} s",
   "%s님이 되살아났다!": "{1} è di nuovo in vita!",
   "되살아났다... 다시는 잡히지 마라.": "Sei di nuovo qui... Non farti prendere ancora.",
-  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Gettone di rinascita ricevuto. (Ne hai {1}) Potrai usarlo la prossima volta che cadi."
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Gettone di rinascita ricevuto. (Ne hai {1}) Potrai usarlo la prossima volta che cadi.",
+  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Ti ha afferrato la caviglia!\nPremi a raffica il pulsante [Liberati]!"
  },
  "Notes": [
   {

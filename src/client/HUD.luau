@@ -142,6 +142,7 @@ local objectiveLabel: TextLabel
 local roomFrame: Frame
 local roomButtons: { TextButton } = {}
 local roomHint: TextLabel
+local touchMode = false
 local reviveLabel: TextLabel
 local diffButtons: { [string]: TextButton } = {}
 local roomConfirm: TextButton
@@ -174,6 +175,9 @@ function HUD.init()
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 10
 	gui.Parent = player:WaitForChild("PlayerGui")
+	-- 작은 화면(휴대폰)에서는 HUD 전체를 줄여서 겹치지 않게 함
+	local uiScale = Instance.new("UIScale")
+	uiScale.Parent = gui
 
 	-- 상단: 타이머 + 양동이
 	local top = frame(gui, { Size = UDim2.fromOffset(260, 76), Position = UDim2.new(0.5, -130, 0, 18), BackgroundTransparency = 0.45 })
@@ -260,7 +264,7 @@ function HUD.init()
 	})
 
 	-- 좌측 상단: 랜턴 상태 + 발각 게이지 + 귀신 상태
-	local left = frame(gui, { Size = UDim2.fromOffset(250, 96), Position = UDim2.fromOffset(20, 18), BackgroundTransparency = 0.45 })
+	local left = frame(gui, { Size = UDim2.fromOffset(250, 96), Position = UDim2.fromOffset(20, 64), BackgroundTransparency = 0.45 })
 	leftPanel = left
 	Instance.new("UICorner", left).CornerRadius = UDim.new(0, 10)
 	lanternLabel = label(left, {
@@ -319,7 +323,21 @@ function HUD.init()
 		awareFrame.Visible = false
 		left.Size = UDim2.fromOffset(250, 62)
 		ghostLabel.Position = UDim2.fromOffset(12, 36)
-		carryLabel.Position = UDim2.fromOffset(20, 84)
+	end
+	-- 화면 크기에 맞춰 배율을 정하고, 왼쪽 위 칸은 로블록스 메뉴 버튼(왼쪽 위 58픽셀) 아래에 둠
+	local function fitScreen()
+		local cam = workspace.CurrentCamera
+		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
+		local scale = math.clamp(vp.Y / 560, 0.7, 1)
+		uiScale.Scale = scale
+		local topY = 62 / scale
+		left.Position = UDim2.fromOffset(20, topY)
+		carryLabel.Position = UDim2.fromOffset(20, topY + left.Size.Y.Offset + 4)
+	end
+	fitScreen()
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam:GetPropertyChangedSignal("ViewportSize"):Connect(fitScreen)
 	end
 
 	-- 알림 배너
@@ -529,7 +547,7 @@ function HUD.setPhase(phase: string)
 	-- 도움말: 대기 중이거나 시작 후 15초 동안
 	helpToken += 1
 	local token = helpToken
-	helpLabel.Visible = phase == "Waiting" or phase == "Playing"
+	helpLabel.Visible = not touchMode and (phase == "Waiting" or phase == "Playing")
 	if phase == "Playing" then
 		task.delay(15, function()
 			if token == helpToken then
@@ -568,13 +586,23 @@ function HUD.setGauge(visible: boolean, progress: number, paused: boolean)
 end
 
 -- canMash 가 false 면 뿌리칠 힘이 없어 팀원 구조만 기다림
+-- 터치 기기: 키 설명을 숨기고, 뿌리치기 안내를 화면 버튼 기준으로 바꿈
+function HUD.setTouch(on: boolean)
+	touchMode = on
+	if on then
+		helpLabel.Visible = false
+	end
+end
+
 function HUD.showMash(visible: boolean, canMash: boolean?)
 	mashFrame.Visible = visible
 	if visible then
 		mashFill.Size = UDim2.fromScale(0, 1)
 		mashBg.Visible = canMash ~= false
 		mashLabel.Text = if canMash ~= false
-			then "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!"
+			then (if touchMode
+				then "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!"
+				else "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!")
 			else "발목을 잡혔다!\n팀원의 구조를 기다리세요"
 	end
 end

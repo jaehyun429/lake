@@ -145,7 +145,8 @@
   "부활권 쓰기 [V] (%d장) · %d초": "Dùng vé hồi sinh [V] ({1} vé) · {2} giây",
   "%s님이 되살아났다!": "{1} đã sống lại!",
   "되살아났다... 다시는 잡히지 마라.": "Bạn đã trở lại... Đừng để bị bắt lần nữa.",
-  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Đã nhận vé hồi sinh. (Có {1} vé) Dùng được khi bạn gục ngã lần tới."
+  "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Đã nhận vé hồi sinh. (Có {1} vé) Dùng được khi bạn gục ngã lần tới.",
+  "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Nó đã tóm cổ chân bạn!\nNhấn liên tục nút [Vùng thoát]!"
  },
  "Notes": [
   {

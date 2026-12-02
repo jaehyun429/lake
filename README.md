@@ -38,7 +38,7 @@ Rojo 연결이 안 되면 `rojo build -o Deadlake.rbxl` 로 만든 파일을 Stu
 | ← → (관전 중) | 관전 대상 전환 |
 | P (관리자) | 테스트용 관리자 모드: 내 화면만 대낮처럼 밝게, 귀신이 나를 무시, 덫에 안 걸리고 빨갛게 표시, 이동 2배속, 스태미나 무한. Studio 안·플레이스 소유자·`Config.Admin.Users` 만 가능 |
 
-모바일은 랜턴/버리기/달리기/뿌리치기 버튼이 자동으로 생깁니다. 카메라는 1인칭 고정입니다.
+휴대폰·태블릿은 점프 버튼 둘레에 랜턴/달리기/버리기 버튼이 뜨고, 붙잡히면 큰 뿌리치기 버튼이 뜹니다(`src/client/TouchControls.luau`). HUD 는 작은 화면에서 자동으로 줄어듭니다. 컴퓨터에서 시험하려면 `Config.Touch.Force = true`. 카메라는 1인칭 고정입니다.
 
 ## 핵심 루프
 
@@ -162,6 +162,7 @@ src/server/TrapSystem.luau   덫 랜덤 배치, 밟기 감지, 귀신 호출, �
 src/server/LanternSystem.luau 랜턴 Tool 지급, 켜기/끄기
 src/server/Foliage.luau      Assets 의 Trees/Bushes/Grass/Rocks/Reeds 모델을 맵에 흩뿌림
 src/client/BloodMoon.luau    붉은 달 (진짜 달을 숨기고 호수 건너편 하늘에 띄움)
+src/client/TouchControls.luau 터치 기기용 화면 버튼 (점프 버튼 둘레에 배치)
 src/client/Weather.luau      비, 랜턴 불빛 속 물안개, 호숫가 안개
 src/server/NoteSystem.luau   쪽지 배치, 읽기(랜턴 필요), 팀 공유 진행도
 src/server/AdminSystem.luau  관리자(테스트) 모드 허용 판정 (P 키 → Admin 속성)
