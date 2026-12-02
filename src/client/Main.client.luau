@@ -53,6 +53,7 @@ local function refreshState()
 	HUD.setNotes((gs:GetAttribute("Notes") :: number?) or 0, (gs:GetAttribute("NotesTotal") :: number?) or #Config.Notes)
 	-- 로비에 있는 동안은 방에 올라서라는 안내
 	local inLobby = ((player:GetAttribute("Status") :: string?) or "Lobby") == "Lobby"
+	HUD.setLobby(inLobby)
 	if inLobby then
 		HUD.setObjective(if Config.Lobby.Enabled then Config.Lobby.HintText else "")
 	else
