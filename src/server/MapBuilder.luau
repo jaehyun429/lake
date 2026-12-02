@@ -225,9 +225,20 @@ local function buildWillow(folder: Folder)
 	Util.pointLight(glow, Color3.fromRGB(120, 150, 200), 40, 0.35)
 
 	-- 메시 고목이 있으면 그것으로 대체
-	local mesh = Assets.spawn("DeadTree", g, { Height = Config.Assets.TreeHeight, CanCollide = false, CanQuery = false })
-	if mesh then
-		Assets.placeOnGround(mesh, c + Vector3.new(0, -0.6, 0), math.rad(Config.Assets.TreeYaw))
+	-- 이 메시는 앞에서 본 모양만 풍성하고 옆에서는 납작하므로, 같은 나무를 돌려 가며 겹쳐 세워 어느 쪽에서 봐도 가지가 뻗어 보이게 함
+	local A = Config.Assets
+	local copies = math.max(1, A.TreeCopies)
+	local first: Model? = nil
+	for i = 1, copies do
+		local scale = 1 - (i - 1) * A.TreeCopyShrink
+		local mesh = Assets.spawn("DeadTree", g, { Height = A.TreeHeight * scale, CanCollide = false, CanQuery = false })
+		if not mesh then
+			break
+		end
+		first = first or mesh
+		Assets.placeOnGround(mesh, c + Vector3.new(0, -0.6, 0), math.rad(A.TreeYaw) + (i - 1) * math.pi / copies)
+	end
+	if first then
 		return
 	end
 
