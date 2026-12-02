@@ -175,7 +175,7 @@ function HUD.init()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- 상단: 타이머 + 양동이
-	local top = frame(gui, { Size = UDim2.fromOffset(260, 86), Position = UDim2.new(0.5, -130, 0, 18), BackgroundTransparency = 0.45 })
+	local top = frame(gui, { Size = UDim2.fromOffset(260, 76), Position = UDim2.new(0.5, -130, 0, 18), BackgroundTransparency = 0.45 })
 	Instance.new("UICorner", top).CornerRadius = UDim.new(0, 10)
 	timerLabel = label(top, { Size = UDim2.new(1, 0, 0, 42), Position = UDim2.fromOffset(0, 4), Text = "--:--", TextSize = 34, Font = FONT_BOLD })
 	bucketLabel = label(top, {
@@ -511,14 +511,8 @@ end
 
 local helpToken = 0
 function HUD.setPhase(phase: string)
-	local names = {
-		Waiting = "로비",
-		Playing = "호수의 물로 항아리 세 개를 채우세요",
-		Sealing = "봉인 중...",
-		Escape = "봉인 완료! 캠프 출구로 탈출하세요",
-		Ended = "밤이 끝났다",
-	}
-	phaseLabel.Text = names[phase] or phase
+	-- 단계 문구는 바로 아래 목표 한 줄과 겹쳐서 띄우지 않음
+	phaseLabel.Text = ""
 	-- 도움말: 대기 중이거나 시작 후 15초 동안
 	helpToken += 1
 	local token = helpToken

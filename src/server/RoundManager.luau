@@ -67,11 +67,8 @@ local function refreshShrine(shrine: any, animate: boolean)
 	local water = shrine.Water :: BasePart
 	local c = shrine.Center :: Vector3
 	local y = shrine.WaterMinY + ratio * (shrine.WaterMaxY - shrine.WaterMinY)
-	if R.BucketsPerJar > 1 then
-		shrine.Label.Text = string.format("%s  %d / %d", shrine.Name, n, R.BucketsPerJar)
-	else
-		shrine.Label.Text = if ratio >= 1 then shrine.Name .. " - 채워짐" else shrine.Name .. " - 비어 있음"
-	end
+	-- 항아리 위에는 채운 횟수만 간단히 (이름은 띄우지 않음)
+	shrine.Label.Text = string.format("%d / %d", n, R.BucketsPerJar)
 	shrine.Label.TextColor3 = if ratio >= 1 then Color3.fromRGB(170, 215, 255) else Color3.fromRGB(150, 185, 230)
 	if animate then
 		Util.tween(water, 1.2, { Position = Vector3.new(c.X, y, c.Z) }, Enum.EasingStyle.Sine)

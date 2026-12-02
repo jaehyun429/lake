@@ -206,7 +206,7 @@ end
 local function update(room: Room, dt: number)
 	local now = os.clock()
 	if now < room.LockedUntil then
-		room.Label.Text = string.format("%d번 방\n출발 중...", room.Index)
+		room.Label.Text = "출발!"
 		return
 	end
 	-- 나간 사람을 빼고, 새로 들어온 사람을 순서대로 넣음. 정한 인원이 차면 더 못 들어옴
@@ -236,22 +236,21 @@ local function update(room: Room, dt: number)
 		room.Size = 0
 		room.Counting = false
 		room.Difficulty = Config.Difficulty.Default
-		room.Label.Text = string.format("%d번 방\n비어 있음 · 먼저 들어온 사람이 인원과 난이도를 정합니다", room.Index)
+		room.Label.Text = "0명"
 		return
 	end
 	for i, p in room.Members do
 		publish(p, room, i == 1)
 	end
-	local leader = room.Members[1]
 	local levelName = Config.Difficulty.Levels[room.Difficulty].Name
 	if room.Size == 0 then
 		room.Counting = false
-		room.Label.Text = string.format("%d번 방\n%s님이 인원과 난이도를 정하는 중...", room.Index, leader.DisplayName)
+		room.Label.Text = string.format("%d명", n)
 		return
 	end
 	if n < room.Size then
 		room.Counting = false
-		room.Label.Text = string.format("%d번 방 · %d인 · %s\n%d / %d명 — 모이는 중", room.Index, room.Size, levelName, n, room.Size)
+		room.Label.Text = string.format("%d / %d · %s", n, room.Size, levelName)
 		return
 	end
 	-- 인원이 다 모임: 초읽기
@@ -260,7 +259,7 @@ local function update(room: Room, dt: number)
 		room.Timer = L.Countdown
 	end
 	room.Timer -= dt
-	room.Label.Text = string.format("%d번 방 · %d인 · %s\n%d초 뒤 출발", room.Index, room.Size, levelName, math.max(0, math.ceil(room.Timer)))
+	room.Label.Text = string.format("%d / %d · %s\n%d", n, room.Size, levelName, math.max(0, math.ceil(room.Timer)))
 	if room.Timer <= 0 then
 		local party = table.clone(room.Members)
 		local difficulty = room.Difficulty

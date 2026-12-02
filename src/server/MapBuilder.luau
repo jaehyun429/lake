@@ -546,7 +546,7 @@ local function buildShrine(folder: Folder, index: number, def: any): Shrine
 	prompt.MaxActivationDistance = 9
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = vessel
-	local label = Util.billboard(vessel, def.Name .. " - 비어 있음", 5, UDim2.fromOffset(260, 46))
+	local label = Util.billboard(vessel, "", 5, UDim2.fromOffset(120, 40))
 	label.TextColor3 = Color3.fromRGB(150, 185, 230)
 
 	return {
