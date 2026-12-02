@@ -9,20 +9,6 @@ local S = Config.Moon
 
 local BloodMoon = {}
 
-local function disc(parent: Instance, center: Vector2, diameter: number, color: Color3, transparency: number, z: number): Frame
-	local f = Instance.new("Frame")
-	f.BorderSizePixel = 0
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.Position = UDim2.fromScale(center.X, center.Y)
-	f.Size = UDim2.fromScale(diameter, diameter)
-	f.BackgroundColor3 = color
-	f.BackgroundTransparency = transparency
-	f.ZIndex = z
-	Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
-	f.Parent = parent
-	return f
-end
-
 function BloodMoon.init()
 	if not S.Enabled then
 		return
@@ -34,6 +20,19 @@ function BloodMoon.init()
 		sky.Parent = Lighting
 	end
 	sky.MoonAngularSize = 0
+
+	-- 달빛과 공기에 붉은 기를 살짝 섞음 (밝기는 그대로 두고 색만)
+	local t = S.Tint
+	if t > 0 then
+		Lighting.ColorShift_Top = Lighting.ColorShift_Top:Lerp(Color3.fromRGB(255, 96, 76), t)
+		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(Color3.fromRGB(108, 62, 66), t)
+		Lighting.Ambient = Lighting.Ambient:Lerp(Color3.fromRGB(42, 24, 27), t)
+		local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+		if atmo then
+			atmo.Color = atmo.Color:Lerp(Color3.fromRGB(152, 100, 104), t)
+			atmo.Decay = atmo.Decay:Lerp(Color3.fromRGB(82, 46, 50), t)
+		end
+	end
 
 	local anchor = Instance.new("Part")
 	anchor.Name = "BloodMoon"
@@ -58,11 +57,7 @@ function BloodMoon.init()
 	gui.Adornee = anchor
 	gui.Parent = anchor
 
-	local mid = Vector2.new(0.5, 0.5)
 	local k = 1 / 2.4 -- 판에서 달이 차지하는 비율
-	-- 달무리: 옅은 붉은 원을 겹침
-	disc(gui, mid, 0.8, S.Color, 0.95, 2)
-	disc(gui, mid, 0.6, S.Color, 0.9, 3)
 	-- 달: 원래 달 그림(로블록스 기본 달)을 그대로 쓰고 색만 붉게 물들임. 그림 가장자리의 검은 여백은 잘라 내고 원으로 다듬음
 	local moon = Instance.new("ImageLabel")
 	moon.BorderSizePixel = 0
