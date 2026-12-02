@@ -152,6 +152,7 @@ src/server/ShrineBuilder.luau 사당 외형 3종(제단/돌탑/무너진 사당)
 src/server/GhostBuilder.luau 귀신 본체 / 파문 / 물보라
 src/server/RoundManager.luau 진행 상태(시작/봉인/탈출/종료), 스폰·합류, 항아리 채움, 승패 판정, 출구 문
 src/server/LobbySystem.luau  로비의 방 4곳(금줄 울타리·숫자 문·색등), 방장이 정한 인원이 모이면 초읽기 뒤 출발 (전용 서버 이동은 RoundManager.launchParty)
+src/server/TreeBuilder.luau  숲 나무(파트): 소나무·참나무·고사목을 매번 다른 모양으로. Assets/Trees 에 모델이 없을 때 숲을 채움
 src/server/CampBuilder.luau  출구 문(기와지붕 문·돌담·금줄·장승, 문짝이 바깥으로 열림)과 로비 방의 초가 원두막
 src/server/StatsSystem.luau  탈출 기록 저장(DataStore), 플레이어 목록의 "탈출" 숫자, 배지
 src/server/ReviveSystem.luau 부활 아이템(개발자 상품 결제 → 부활권 → 되살리기)

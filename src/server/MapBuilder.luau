@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
 local CampBuilder = require(script.Parent.CampBuilder)
+local TreeBuilder = require(script.Parent.TreeBuilder)
 local Assets = require(script.Parent.Assets)
 local Foliage = require(script.Parent.Foliage)
 local ShrineBuilder = require(script.Parent.ShrineBuilder)
@@ -800,7 +801,7 @@ local function buildForest(folder: Folder)
 	local tries = 0
 	local useMesh = Assets.has("DeadTree")
 	-- Assets/Trees 에 나무 모델이 있으면 파트 나무는 세우지 않음 (Foliage 가 그 모델로 숲을 채움)
-	local treeCount = if Foliage.has("Trees") then 0 else 120
+	local treeCount = if Foliage.has("Trees") then 0 else 150
 	while placed < treeCount and tries < 1000 do
 		tries += 1
 		local a = rng:NextNumber(0, math.pi * 2)
@@ -834,34 +835,8 @@ local function buildForest(folder: Folder)
 			end
 		elseif ok then
 			placed += 1
-			local h = rng:NextNumber(14, 24)
-			local th = rng:NextNumber(1.4, 2.6)
-			Util.part({
-				Name = "Trunk",
-				Shape = Enum.PartType.Cylinder,
-				Size = Vector3.new(h, th, th),
-				CFrame = CFrame.new(pos + Vector3.new(0, h / 2 - 1, 0))
-					* CFrame.Angles(0, 0, math.rad(90))
-					* CFrame.Angles(0, 0, math.rad(rng:NextNumber(-4, 4))),
-				Color = COL.Bark,
-				Material = Enum.Material.Wood,
-				Parent = forest,
-			})
-			for k = 1, 2 do
-				local s = rng:NextNumber(8, 13)
-				local off = Vector3.new(rng:NextNumber(-3, 3), h - 2 + (k - 1) * 4, rng:NextNumber(-3, 3))
-				local ball = Util.part({
-					Name = "Canopy",
-					Shape = Enum.PartType.Ball,
-					Size = Vector3.new(s, s, s),
-					Position = pos + off,
-					Color = COL.Leaf,
-					Material = Enum.Material.Grass,
-					CanCollide = false,
-					Parent = forest,
-				})
-				ball.CastShadow = true
-			end
+			-- 소나무·참나무·고사목 중 하나를 매번 다른 모양으로 (TreeBuilder)
+			TreeBuilder.build(forest, pos, rng:NextNumber(16, 28), rng)
 		end
 	end
 	-- 절벽 안쪽 면을 따라 두른 보이지 않는 벽 (절벽을 기어오르지 못하게). 문 쪽은 돌담 줄이 대신 막음
