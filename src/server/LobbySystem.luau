@@ -353,48 +353,43 @@ local function buildGuideBoard(parent: Instance)
 		props.Parent = model
 		return Util.part(props)
 	end
-	for _, x in { -5.2, 5.2 } do
-		part({ Name = "Post", Size = Vector3.new(0.6, 9, 0.6), CFrame = frame * CFrame.new(x, 4.5, 0), Color = WOOD, Material = Enum.Material.Wood })
+	-- 땅에 박은 기둥 두 개에 큰 판자를 건 표지판. 기둥이 판자 위아래로 조금씩 나와 있음
+	for _, x in { -6.9, 6.9 } do
+		part({ Name = "Post", Size = Vector3.new(0.7, 12.4, 0.7), CFrame = frame * CFrame.new(x, 6.2, 0.1), Color = WOOD, Material = Enum.Material.Wood })
 	end
-	-- 비 가림 지붕
-	part({
-		Name = "Roof",
-		Size = Vector3.new(12.4, 0.35, 2.6),
-		CFrame = frame * CFrame.new(0, 9.1, -0.5) * CFrame.Angles(math.rad(-14), 0, 0),
-		Color = WOOD,
-		Material = Enum.Material.WoodPlanks,
-	})
 	local board = part({
 		Name = "Board",
-		Size = Vector3.new(10, 6.4, 0.3),
-		CFrame = frame * CFrame.new(0, 5.2, 0),
-		Color = Color3.fromRGB(96, 78, 56),
+		Size = Vector3.new(13, 9, 0.3),
+		CFrame = frame * CFrame.new(0, 6.6, -0.2),
+		Color = Color3.fromRGB(104, 84, 60),
 		Material = Enum.Material.WoodPlanks,
 	})
+	-- 판자 위로 내민 등 (글씨를 비춤)
+	part({ Name = "LampArm", Size = Vector3.new(0.25, 0.25, 2.2), CFrame = frame * CFrame.new(0, 11.9, -1), Color = WOOD, Material = Enum.Material.Wood })
 	local lamp = part({
 		Name = "Lamp",
 		Shape = Enum.PartType.Ball,
 		Size = Vector3.new(0.7, 0.7, 0.7),
-		CFrame = frame * CFrame.new(0, 8.5, -1.3),
+		CFrame = frame * CFrame.new(0, 11.5, -2),
 		Color = Color3.fromRGB(255, 205, 140),
 		Material = Enum.Material.Neon,
 		CanCollide = false,
 		CastShadow = false,
 	})
-	Util.pointLight(lamp, Color3.fromRGB(255, 200, 135), 16, 1.6)
+	Util.pointLight(lamp, Color3.fromRGB(255, 200, 135), 22, 1.8)
 
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Front
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	sg.PixelsPerStud = 60
-	sg.LightInfluence = 0.25
-	sg.Brightness = 1.6
+	sg.PixelsPerStud = 40
+	sg.LightInfluence = 0.15
+	sg.Brightness = 1.8
 	sg.Parent = board
 	local function text(y: number, height: number, str: string, size: number, color: Color3, font: Enum.Font)
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
-		t.Position = UDim2.fromOffset(30, y)
-		t.Size = UDim2.new(1, -60, 0, height)
+		t.Position = UDim2.fromOffset(20, y)
+		t.Size = UDim2.new(1, -40, 0, height)
 		t.Text = str
 		t.TextSize = size
 		t.TextWrapped = true
@@ -405,13 +400,13 @@ local function buildGuideBoard(parent: Instance)
 		t.Parent = sg
 	end
 	local INK = Color3.fromRGB(20, 14, 10)
-	text(18, 50, g.Title, 40, INK, Enum.Font.GothamBold)
-	local y = 86
+	text(12, 48, g.Title, 40, INK, Enum.Font.GothamBold)
+	local y = 66
 	for i, line in g.Lines do
-		text(y, 62, string.format("%d.  %s", i, line), 24, INK, Enum.Font.GothamMedium)
-		y += 62
+		text(y, 68, string.format("%d.  %s", i, line), 26, INK, Enum.Font.GothamBold)
+		y += 68
 	end
-	text(y + 6, 80, g.Hint, 25, Color3.fromRGB(150, 16, 16), Enum.Font.GothamBold)
+	text(y + 6, 80, g.Hint, 27, Color3.fromRGB(150, 16, 16), Enum.Font.GothamBold)
 end
 
 function LobbySystem.setVisible(on: boolean)

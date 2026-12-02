@@ -353,18 +353,12 @@ function RoundManager.onRelicFound(player: Player)
 	Ghost.setMood("Frenzy")
 	setObjective("아이의 것을 돌려주어야 한다...")
 	Net.notifyAll(string.format("%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!", player.DisplayName), 8)
-	stagedHint(
-		Config.Relic.TieNote,
-		Config.Relic.TieHalfHintTime,
-		function()
-			return not Relic.isTied()
-		end,
-		{ "호수 한가운데에서 무언가 부르는 것 같다...", "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다..." },
-		{
-			"배냇저고리를 호수 가운데 버드나무 뿌리에 묶자",
-			"아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!",
-		}
-	)
+	stagedHint(Config.Relic.TieNote, Config.Relic.TieHalfHintTime, function()
+		return not Relic.isTied()
+	end, { "호수 한가운데에서 무언가 부르는 것 같다...", "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다..." }, {
+		"배냇저고리를 호수 가운데 버드나무 뿌리에 묶자",
+		"아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!",
+	})
 end
 
 function RoundManager.onRelicTied(_player: Player)
