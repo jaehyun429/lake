@@ -1,5 +1,5 @@
 -- 붉은 달 (내 화면에서만): 진짜 달은 숨기고, 호수 건너편 하늘에 핏빛 달을 띄움.
--- 달 그림을 올릴 수 없어서 멀리 띄운 빌보드에 원을 겹쳐 그림 (안개에 묻히지 않고, 산·나무 뒤로는 가려짐). 수치는 Config.Moon
+-- 달 생김새는 원래 달 그림 그대로, 색만 붉게: 기본 달 그림을 멀리 띄운 빌보드에 붉게 물들여 그림 (안개에 묻히지 않고, 산·나무 뒤로는 가려짐). 수치는 Config.Moon
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -61,25 +61,22 @@ function BloodMoon.init()
 	local mid = Vector2.new(0.5, 0.5)
 	local k = 1 / 2.4 -- 판에서 달이 차지하는 비율
 	-- 달무리: 옅은 붉은 원을 겹침
-	disc(gui, mid, 1.0, S.Color, 0.94, 1)
-	disc(gui, mid, 0.8, S.Color, 0.9, 2)
-	disc(gui, mid, 0.62, S.Color, 0.84, 3)
-	disc(gui, mid, 0.5, S.Color, 0.7, 4)
-	-- 달: 위 왼쪽이 밝고 아래 오른쪽이 검붉게 저묾
-	local moon = disc(gui, mid, k, Color3.new(1, 1, 1), 0, 5)
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 55
-	grad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, S.Color:Lerp(Color3.fromRGB(255, 150, 110), 0.45)),
-		ColorSequenceKeypoint.new(0.45, S.Color),
-		ColorSequenceKeypoint.new(1, S.Color:Lerp(Color3.new(0, 0, 0), 0.6)),
-	})
-	grad.Parent = moon
-	-- 달의 얼룩 (바다)
-	local dark = S.Color:Lerp(Color3.new(0, 0, 0), 0.55)
-	for _, spot in { { -0.12, -0.1, 0.3 }, { 0.14, -0.2, 0.2 }, { 0.08, 0.12, 0.26 }, { -0.22, 0.16, 0.16 }, { 0.26, 0.06, 0.12 }, { -0.02, 0.3, 0.14 } } do
-		disc(gui, mid + Vector2.new(spot[1], spot[2]) * k, spot[3] * k, dark, 0.72, 6)
-	end
+	disc(gui, mid, 0.8, S.Color, 0.95, 2)
+	disc(gui, mid, 0.6, S.Color, 0.9, 3)
+	-- 달: 원래 달 그림(로블록스 기본 달)을 그대로 쓰고 색만 붉게 물들임. 그림 가장자리의 검은 여백은 잘라 내고 원으로 다듬음
+	local moon = Instance.new("ImageLabel")
+	moon.BorderSizePixel = 0
+	moon.BackgroundTransparency = 1
+	moon.AnchorPoint = Vector2.new(0.5, 0.5)
+	moon.Position = UDim2.fromScale(0.5, 0.5)
+	moon.Size = UDim2.fromScale(k, k)
+	moon.Image = "rbxasset://sky/moon.jpg"
+	moon.ImageRectOffset = Vector2.new(9, 7)
+	moon.ImageRectSize = Vector2.new(111, 113)
+	moon.ImageColor3 = S.Color
+	moon.ZIndex = 5
+	Instance.new("UICorner", moon).CornerRadius = UDim.new(0.5, 0)
+	moon.Parent = gui
 
 	local dir = S.Direction.Unit
 	RunService:BindToRenderStep("DeadLakeBloodMoon", Enum.RenderPriority.Camera.Value + 2, function()
