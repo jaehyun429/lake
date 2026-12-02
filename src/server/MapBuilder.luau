@@ -798,7 +798,7 @@ local function buildStations(folder: Folder, info: MapInfo)
 		prompt.MaxActivationDistance = Config.Fill.Range
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = marker
-		Util.billboard(marker, def.Name, 4, UDim2.fromOffset(180, 34)).TextColor3 = Color3.fromRGB(150, 185, 210)
+		-- 이름표는 띄우지 않음. 푸른 빛으로만 물 긷는 곳을 알림 (가까이 가면 E 안내에 이름이 나옴)
 		Util.pointLight(marker, Color3.fromRGB(90, 140, 190), 9, 0.2)
 		-- 물가에 놓인 낡은 양동이 (Bucket 메시가 있을 때만)
 		local prop = Assets.spawn("Bucket", m, { Height = Config.Assets.BucketHeight, CanCollide = false })
