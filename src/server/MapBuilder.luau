@@ -602,6 +602,10 @@ local function buildGate(folder: Folder, info: MapInfo)
 			if d:IsA("BasePart") then
 				d.Color = A.GateTint
 				d.Material = Enum.Material.Slate
+				-- 스캔 메시는 면이 한쪽만 그려져 옆·안쪽에서 보면 뚫려 보임 → 양면으로 그리게 함 (스크립트로 못 바꾸는 환경이면 조용히 넘어감)
+				pcall(function()
+					(d :: any).DoubleSided = true
+				end)
 			end
 		end
 		built = CampBuilder.gateForMesh(gate, g, A.GateHeight)
