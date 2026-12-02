@@ -76,6 +76,11 @@ local function onRead(player: Player, index: number)
 	end
 end
 
+-- 팀 중 누군가 그 쪽지를 읽었는지
+function NoteSystem.isRead(index: number): boolean
+	return read[index] == true
+end
+
 function NoteSystem.resetAll()
 	table.clear(read)
 	gs:SetAttribute("Notes", 0)

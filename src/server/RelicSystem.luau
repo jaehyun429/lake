@@ -121,7 +121,7 @@ local function drop()
 	prompt.Triggered:Connect(function(player: Player)
 		if dropped == cloth and not carrier and PlayerState.isAlive(player) then
 			give(player)
-			Net.notifyAll(string.format("%s님이 배냇저고리를 주웠습니다. 호수 가운데 버드나무 뿌리로!", player.DisplayName), 4)
+			Net.notifyAll(string.format("%s님이 배냇저고리를 주웠습니다.", player.DisplayName), 4)
 		end
 	end)
 	dropped = cloth
@@ -187,6 +187,14 @@ function RelicSystem.startSearch()
 			onDug(player, mound, i == lucky)
 		end)
 	end
+end
+
+function RelicSystem.isFound(): boolean
+	return found
+end
+
+function RelicSystem.isTied(): boolean
+	return tied
 end
 
 function RelicSystem.getCarrier(): Player?

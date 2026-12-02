@@ -296,24 +296,54 @@ local function sealGhost()
 	end)
 end
 
--- 항아리가 모두 찼을 때: 귀신이 느려지고, 조금 뒤 돌탑을 파 보라는 안내가 뜸
+-- 다음 할 일을 단계적으로 알려 줌: 해당 쪽지를 읽은 팀은 곧바로, 안 읽은 팀은 흐릿한 힌트를 거쳐 나중에
+local function stagedHint(note: number, halfTime: number, still: () -> boolean, half: { string }, direct: { string })
+	local id = runId
+	task.spawn(function()
+		local t = 0
+		local halfShown = false
+		while true do
+			task.wait(1)
+			t += 1
+			if id ~= runId or phase ~= "Playing" or not still() then
+				return
+			end
+			if (Notes.isRead(note) and t >= Config.Relic.HintDelay) or t >= halfTime * 2 then
+				setObjective(direct[1])
+				Net.notifyAll(direct[2], 6)
+				return
+			elseif t >= halfTime and not halfShown then
+				halfShown = true
+				setObjective(half[1])
+				Net.notifyAll(half[2], 6)
+			end
+		end
+	end)
+end
+
+-- 항아리가 모두 찼을 때: 귀신이 느려짐. 무엇을 해야 하는지는 암시만 하고 쪽지에 맡김
 local function beginSearch()
 	Ghost.setMood("Calm")
 	Relic.startSearch()
-	setObjective("호수가 잠잠해졌다...")
-	Net.notifyAll("항아리가 모두 찼다... 호수가 잠잠해졌다. 귀신의 움직임이 느려진 것 같다.", 5)
+	setObjective("호수가 잠잠해졌다... 하지만 아직 끝나지 않았다")
+	Net.notifyAll(
+		"항아리가 모두 찼다... 호수가 잠잠해졌다. 귀신의 움직임이 느려진 것 같다. 하지만 아직 끝나지 않았다.",
+		6
+	)
 	for _, shrine in map.Shrines do
 		for _, light in shrine.Candles do
 			Util.tween(light, 0.8, { Brightness = 3, Range = 10 }, Enum.EasingStyle.Quad)
 		end
 	end
-	local id = runId
-	task.delay(Config.Relic.HintDelay, function()
-		if id == runId and phase == "Playing" and gs:GetAttribute("Objective") == "호수가 잠잠해졌다..." then
-			setObjective("서쪽 돌탑 둘레의 흙무더기를 파 보자")
-			Net.notifyAll("끝난 걸까? ...아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.", 6)
-		end
-	end)
+	stagedHint(
+		Config.Relic.DigNote,
+		Config.Relic.DigHalfHintTime,
+		function()
+			return not Relic.isFound()
+		end,
+		{ "서쪽 돌탑 쪽 땅이 이상하다...", "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다..." },
+		{ "서쪽 돌탑 둘레의 흙무더기를 파 보자", "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자." }
+	)
 end
 
 function RoundManager.onRelicFound(player: Player)
@@ -321,13 +351,19 @@ function RoundManager.onRelicFound(player: Player)
 		return
 	end
 	Ghost.setMood("Frenzy")
-	setObjective("배냇저고리를 호수 가운데 버드나무 뿌리에 묶자")
-	Net.notifyAll(
-		string.format(
-			"%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다. 호수 가운데 버드나무 뿌리에 묶어라!",
-			player.DisplayName
-		),
-		8
+	setObjective("아이의 것을 돌려주어야 한다...")
+	Net.notifyAll(string.format("%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!", player.DisplayName), 8)
+	stagedHint(
+		Config.Relic.TieNote,
+		Config.Relic.TieHalfHintTime,
+		function()
+			return not Relic.isTied()
+		end,
+		{ "호수 한가운데에서 무언가 부르는 것 같다...", "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다..." },
+		{
+			"배냇저고리를 호수 가운데 버드나무 뿌리에 묶자",
+			"아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!",
+		}
 	)
 end
 
