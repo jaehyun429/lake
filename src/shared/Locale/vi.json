@@ -152,7 +152,9 @@
   "명예의 전당": "Bảng vàng",
   "가장 빨리 탈출한 사람들": "Những người thoát nhanh nhất",
   "탈출 기록 %s": "Thời gian thoát {1}",
-  "내 최고 기록! %s": "Thời gian thoát {1} · Kỷ lục cá nhân mới!"
+  "내 최고 기록! %s": "Thời gian thoát {1} · Kỷ lục cá nhân mới!",
+  "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Sự che chở của lửa trại đang yếu dần... Chẳng mấy chốc nơi này sẽ không còn an toàn.",
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Sự che chở của lửa trại đã hết. Nơi này không còn an toàn nữa!"
  },
  "Notes": [
   {

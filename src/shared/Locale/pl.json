@@ -152,7 +152,9 @@
   "명예의 전당": "Galeria sław",
   "가장 빨리 탈출한 사람들": "Najszybsze ucieczki",
   "탈출 기록 %s": "Czas ucieczki {1}",
-  "내 최고 기록! %s": "Czas ucieczki {1} · Nowy rekord życiowy!"
+  "내 최고 기록! %s": "Czas ucieczki {1} · Nowy rekord życiowy!",
+  "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Ochrona ogniska słabnie... Wkrótce nie będzie tu bezpiecznie.",
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Ochrona ogniska wygasła. Tu już nie jest bezpiecznie!"
  },
  "Notes": [
   {

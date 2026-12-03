@@ -25,6 +25,8 @@ type PState = {
 	LastMash: number,
 	RescuePrompt: ProximityPrompt?,
 	Grace: number?, -- 막 시작한 직후: 남은 시간 동안 귀신이 알아채지 못함
+	SafeLeft: number?, -- 모닥불이 이 사람을 지켜 줄 수 있는 남은 시간 (초). 캠프에 머물면 줄고, 떠나 있으면 다시 참
+	SafeWarned: boolean?,
 	Lifted: boolean?, -- 마지막 순간 귀신 손에 들어 올려져 있는 중
 }
 
@@ -172,6 +174,16 @@ end
 
 local function inSafe(pos: Vector3): boolean
 	return hdist(pos, M.CampCenter) <= M.SafeRadius
+end
+
+-- 모닥불이 이 사람을 지켜 주는 중인가: 캠프 안에 있고, 지켜 주는 시간이 남아 있을 때만.
+-- (전에는 캠프에만 있으면 끝없이 안전해서, 한 명이 캠프에서 귀신을 붙잡아 두는 꼼수가 됐음)
+local function protected(player: Player, pos: Vector3): boolean
+	if not inSafe(pos) then
+		return false
+	end
+	local s = states[player]
+	return not s or (s.SafeLeft or M.SafeTime) > 0
 end
 
 ---------------------------------------------------------------- 사냥 상태 전환
@@ -571,6 +583,27 @@ function GhostSystem.update(dt: number)
 			player:SetAttribute("Threat", 0)
 			continue
 		end
+		-- 모닥불이 지켜 주는 시간: 캠프 안에서는 줄고, 밖에서는 천천히 다시 참
+		do
+			local left = s.SafeLeft or M.SafeTime
+			if inSafe(root.Position) then
+				local before = left
+				left = math.max(0, left - dt)
+				if left <= M.SafeWarnTime and not s.SafeWarned and left > 0 then
+					s.SafeWarned = true
+					Net.notify(player, "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.", 4)
+				end
+				if left <= 0 and before > 0 then
+					Net.notify(player, "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!", 5)
+				end
+			else
+				left = math.min(M.SafeTime, left + dt * M.SafeTime / M.SafeRecharge)
+				if left > M.SafeWarnTime * 2 then
+					s.SafeWarned = false
+				end
+			end
+			s.SafeLeft = left
+		end
 		if s.Immune > 0 then
 			s.Immune -= dt
 		end
@@ -586,7 +619,7 @@ function GhostSystem.update(dt: number)
 
 		local d = hdist(gPos, root.Position)
 		local rate = 0
-		if not inSafe(root.Position) then
+		if not protected(player, root.Position) then
 			if ctx.isLanternOn(player) then
 				local vis = math.clamp(1 - (d - A.LanternNear) / (A.LanternFar - A.LanternNear), 0, 1)
 				rate += A.LanternRate * vis
@@ -609,15 +642,15 @@ function GhostSystem.update(dt: number)
 		end
 		-- 폭주 중에는 숨을 수 없음 (안전지대만 예외)
 		local frenzy = mood == "Frenzy"
-		if frenzy and not inSafe(root.Position) then
+		if frenzy and not protected(player, root.Position) then
 			s.Awareness = 1
 		end
-		perceived[player] = (frenzy or perceives(player, root, hum)) and not inSafe(root.Position)
+		perceived[player] = (frenzy or perceives(player, root, hum)) and not protected(player, root.Position)
 
 		-- 사냥 시작. 폭주 중이면 배냇저고리를 든 사람부터 (없거나 안전지대에 있으면 아무나)
 		local carrier = if frenzy then ctx.relicCarrier() else nil
 		local carrierRoot = if carrier and PlayerState.isAlive(carrier) then PlayerState.getRoot(carrier) else nil
-		local yields = carrier ~= nil and carrier ~= player and carrierRoot ~= nil and not inSafe(carrierRoot.Position)
+		local yields = carrier ~= nil and carrier ~= player and carrierRoot ~= nil and not protected(carrier :: Player, carrierRoot.Position)
 		if s.Awareness >= 1 and not yields and s.Immune <= 0 and (gState == "Lurking" or gState == "Returning" or gState == "Searching") then
 			startHunt(player, root.Position)
 		end
@@ -684,7 +717,7 @@ function GhostSystem.update(dt: number)
 				end
 			end
 			local dest = gLastKnown or troot.Position
-			if inSafe(dest) then
+			if inSafe(dest) and protected(target, troot.Position) then
 				-- 안전지대 경계에서 서성이다 포기
 				local edge = M.CampCenter + flat(dest - M.CampCenter).Unit * (M.SafeRadius + 3)
 				moveToward(edge, huntSpeed(), dt)
@@ -693,10 +726,11 @@ function GhostSystem.update(dt: number)
 					startReturn()
 				end
 			else
-				gGiveUp = 0
+				-- 경계를 들락거려도 포기 시간이 바로 되돌아가지 않음 (캠프 가장자리에서 귀신을 묶어 두지 못하게)
+				gGiveUp = math.max(0, gGiveUp - dt * 0.5)
 				local d = moveToward(dest, huntSpeed(), dt)
 				local _, thum = PlayerState.getRoot(target)
-				if thum and hdist(gPos, troot.Position) <= G.CatchRange and s.Immune <= 0 and s.Phase == "Idle" and not inSafe(troot.Position) then
+				if thum and hdist(gPos, troot.Position) <= G.CatchRange and s.Immune <= 0 and s.Phase == "Idle" and not protected(target, troot.Position) then
 					grab(target, s, troot, thum)
 				elseif d < 3 and not perceived[target] then
 					startSearch(dest)

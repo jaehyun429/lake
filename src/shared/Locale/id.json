@@ -152,7 +152,9 @@
   "명예의 전당": "Aula Kehormatan",
   "가장 빨리 탈출한 사람들": "Pelarian tercepat",
   "탈출 기록 %s": "Waktu kabur {1}",
-  "내 최고 기록! %s": "Waktu kabur {1} · Rekor pribadi baru!"
+  "내 최고 기록! %s": "Waktu kabur {1} · Rekor pribadi baru!",
+  "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Perlindungan api unggun melemah... Sebentar lagi tempat ini tidak aman.",
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Perlindungan api unggun sudah habis. Tempat ini tidak lagi aman!"
  },
  "Notes": [
   {

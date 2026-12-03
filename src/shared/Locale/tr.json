@@ -152,7 +152,9 @@
   "명예의 전당": "Şöhretler Salonu",
   "가장 빨리 탈출한 사람들": "En hızlı kaçanlar",
   "탈출 기록 %s": "Kaçış süresi {1}",
-  "내 최고 기록! %s": "Kaçış süresi {1} · Yeni kişisel rekor!"
+  "내 최고 기록! %s": "Kaçış süresi {1} · Yeni kişisel rekor!",
+  "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Kamp ateşinin koruması zayıflıyor... Yakında burası güvenli olmayacak.",
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Kamp ateşinin koruması tükendi. Burası artık güvenli değil!"
  },
  "Notes": [
   {

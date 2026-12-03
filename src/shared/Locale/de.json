@@ -152,7 +152,9 @@
   "명예의 전당": "Ruhmeshalle",
   "가장 빨리 탈출한 사람들": "Die schnellsten Fluchten",
   "탈출 기록 %s": "Fluchtzeit {1}",
-  "내 최고 기록! %s": "Fluchtzeit {1} · Neue persönliche Bestzeit!"
+  "내 최고 기록! %s": "Fluchtzeit {1} · Neue persönliche Bestzeit!",
+  "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Der Schutz des Lagerfeuers schwindet... Bald ist es hier nicht mehr sicher.",
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Der Schutz des Lagerfeuers ist erloschen. Hier ist es nicht mehr sicher!"
  },
  "Notes": [
   {

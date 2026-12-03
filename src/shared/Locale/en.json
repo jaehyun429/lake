@@ -152,7 +152,9 @@
   "명예의 전당": "Hall of Fame",
   "가장 빨리 탈출한 사람들": "Fastest escapes",
   "탈출 기록 %s": "Escape time {1}",
-  "내 최고 기록! %s": "Escape time {1} · New personal best!"
+  "내 최고 기록! %s": "Escape time {1} · New personal best!",
+  "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "The campfire's protection is fading... Soon this place won't be safe.",
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "The campfire's protection is gone. This place is no longer safe!"
  },
  "Notes": [
   {
