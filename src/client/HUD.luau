@@ -142,6 +142,7 @@ local objectiveLabel: TextLabel
 local roomFrame: Frame
 local roomButtons: { TextButton } = {}
 local roomHint: TextLabel
+local roomCountdown: TextLabel
 local touchMode = false
 local lobbyMode = false
 local reviveLabel: TextLabel
@@ -262,6 +263,18 @@ function HUD.init()
 		TextSize = 18,
 		TextColor3 = Color3.fromRGB(225, 215, 185),
 		TextStrokeTransparency = 0.5,
+	})
+
+	-- 방 인원이 다 모였을 때 화면 가운데 위에 크게 뜨는 출발 초읽기
+	roomCountdown = label(gui, {
+		Size = UDim2.new(1, 0, 0, 64),
+		Position = UDim2.new(0, 0, 0.2, 0),
+		Text = "",
+		TextSize = 46,
+		Font = FONT_BOLD,
+		TextColor3 = Color3.fromRGB(255, 226, 170),
+		TextStrokeTransparency = 0.2,
+		Visible = false,
 	})
 
 	-- 좌측 상단: 랜턴 상태 + 발각 게이지 + 귀신 상태
@@ -642,6 +655,14 @@ end
 -- 방 안에 있을 때 화면 아래에 뜨는 한 줄
 function HUD.setRoomHint(text: string)
 	roomHint.Text = text
+end
+
+-- 출발 초읽기 (0 이면 숨김)
+function HUD.setRoomCountdown(seconds: number)
+	roomCountdown.Visible = seconds > 0
+	if seconds > 0 then
+		roomCountdown.Text = string.format("살목지로 출발까지 %d", seconds)
+	end
 end
 
 function HUD.setObjective(text: string)

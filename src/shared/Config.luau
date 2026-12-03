@@ -53,6 +53,17 @@ Config.Lobby = {
 	},
 }
 
+-- 명예의 전당: 가장 빨리 탈출한 사람들 (난이도별). 로비에 나무판으로 세움
+Config.Hall = {
+	Enabled = true,
+	Offset = Vector3.new(-11, 0, 17), -- 캠프 중심에서 판까지 (모닥불 쪽을 바라봄). 문으로 가는 길(x=0) 옆
+	Title = "명예의 전당",
+	Sub = "가장 빨리 탈출한 사람들",
+	Rows = 8, -- 난이도마다 적는 사람 수
+	Refresh = 60, -- 판을 다시 읽어 오는 간격 (초)
+	MinTime = 60, -- 이보다 빠른 기록은 올리지 않음 (초). 비정상 기록 방지
+}
+
 -- 난이도: 방장이 인원과 함께 고름. 기본 수치(아래 Ghost·Awareness·Round·Traps)에 곱하거나 바꿔 끼움
 Config.Difficulty = {
 	Default = "Normal",

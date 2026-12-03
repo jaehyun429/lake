@@ -196,6 +196,12 @@ for _, name in { "Room", "RoomLeader", "RoomSize", "RoomDifficulty" } do
 	player:GetAttributeChangedSignal(name):Connect(refreshRoom)
 end
 refreshRoom()
+-- 방 인원이 다 모이면 출발 초읽기를 크게 띄움
+local function refreshCountdown()
+	HUD.setRoomCountdown((player:GetAttribute("RoomCountdown") :: number?) or 0)
+end
+player:GetAttributeChangedSignal("RoomCountdown"):Connect(refreshCountdown)
+refreshCountdown()
 -- [R] 또는 화면의 "방 설정" 버튼(터치 기기): 방장일 때만 생김
 local onRoomKey = function(_, state)
 	if state == Enum.UserInputState.Begin and player:GetAttribute("RoomLeader") == true then

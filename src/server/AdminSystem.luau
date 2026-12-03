@@ -39,6 +39,9 @@ function AdminSystem.init()
 		end
 		local on = player:GetAttribute("Admin") ~= true
 		player:SetAttribute("Admin", on)
+		if on then
+			player:SetAttribute("AdminUsed", true) -- 이번 판의 탈출 기록은 명예의 전당에 올리지 않음
+		end
 		PlayerState.applySpeed(player)
 		Net.notify(
 			player,

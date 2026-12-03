@@ -147,7 +147,12 @@
   "되살아났다... 다시는 잡히지 마라.": "Sei di nuovo qui... Non farti prendere ancora.",
   "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Gettone di rinascita ricevuto. (Ne hai {1}) Potrai usarlo la prossima volta che cadi.",
   "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!": "Ti ha afferrato la caviglia!\nPremi a raffica il pulsante [Liberati]!",
-  "물소리가 호수에 퍼졌다... 무언가 이쪽으로 온다. 랜턴을 끄고 자리를 피해라.": "Il rumore dell'acqua si spande sul lago... Qualcosa viene da questa parte. Spegni la lanterna e allontanati."
+  "물소리가 호수에 퍼졌다... 무언가 이쪽으로 온다. 랜턴을 끄고 자리를 피해라.": "Il rumore dell'acqua si spande sul lago... Qualcosa viene da questa parte. Spegni la lanterna e allontanati.",
+  "살목지로 출발까지 %d": "Partenza per Dead Lake tra {1}",
+  "명예의 전당": "Albo d'oro",
+  "가장 빨리 탈출한 사람들": "Le fughe più veloci",
+  "탈출 기록 %s": "Tempo di fuga {1}",
+  "내 최고 기록! %s": "Tempo di fuga {1} · Nuovo record personale!"
  },
  "Notes": [
   {

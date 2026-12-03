@@ -11,6 +11,7 @@ local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local Util = require(script.Parent.Util)
 local CampBuilder = require(script.Parent.CampBuilder)
+local HallOfFame = require(script.Parent.HallOfFame)
 
 local L = Config.Lobby
 local M = Config.Map
@@ -193,7 +194,8 @@ local function inside(room: Room, player: Player): boolean
 	end
 	local p = room.Frame:PointToObjectSpace(root.Position)
 	local half = L.RoomSize / 2 - 0.3
-	return math.abs(p.X) <= half and math.abs(p.Z) <= half and math.abs(p.Y) < 9
+	-- 높이는 넉넉하게: 방 안에서 뛰어도 나간 것으로 치지 않음 (전에는 점프하면 대기가 풀렸음)
+	return math.abs(p.X) <= half and math.abs(p.Z) <= half and p.Y > -6 and p.Y < 40
 end
 
 local function publish(player: Player, room: Room?, leader: boolean)
@@ -201,6 +203,16 @@ local function publish(player: Player, room: Room?, leader: boolean)
 	player:SetAttribute("RoomLeader", leader)
 	player:SetAttribute("RoomSize", if room then room.Size else 0)
 	player:SetAttribute("RoomDifficulty", if room then room.Difficulty else "")
+	if not room then
+		player:SetAttribute("RoomCountdown", 0)
+	end
+end
+
+-- 출발 초읽기를 방 사람들 화면에 알림 (0 = 초읽기 아님)
+local function setCountdown(room: Room, seconds: number)
+	for _, p in room.Members do
+		p:SetAttribute("RoomCountdown", seconds)
+	end
 end
 
 local function update(room: Room, dt: number)
@@ -245,11 +257,13 @@ local function update(room: Room, dt: number)
 	local levelName = Config.Difficulty.Levels[room.Difficulty].Name
 	if room.Size == 0 then
 		room.Counting = false
+		setCountdown(room, 0)
 		room.Label.Text = string.format("%d명", n)
 		return
 	end
 	if n < room.Size then
 		room.Counting = false
+		setCountdown(room, 0)
 		room.Label.Text = string.format("%d / %d · %s", n, room.Size, levelName)
 		return
 	end
@@ -259,6 +273,7 @@ local function update(room: Room, dt: number)
 		room.Timer = L.Countdown
 	end
 	room.Timer -= dt
+	setCountdown(room, math.max(1, math.ceil(room.Timer)))
 	room.Label.Text = string.format("%d / %d · %s\n%d", n, room.Size, levelName, math.max(0, math.ceil(room.Timer)))
 	if room.Timer <= 0 then
 		local party = table.clone(room.Members)
@@ -401,6 +416,12 @@ function LobbySystem.init(map: any, context: typeof(ctx))
 	end
 
 	buildGuideBoard(folder)
+	-- 명예의 전당: 가장 빨리 탈출한 사람들을 적은 나무판
+	do
+		local at = M.CampCenter + Config.Hall.Offset
+		local base = Vector3.new(at.X, groundY(at.X, at.Z), at.Z)
+		HallOfFame.build(folder, CFrame.lookAt(base, Vector3.new(M.CampCenter.X, base.Y, M.CampCenter.Z)))
+	end
 
 	-- 로비 울타리: 캠프와 방들을 두른 금줄. 로비에서는 이 밖(호수·숲)으로 나갈 수 없음
 	local fence = Instance.new("Model")

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
 local StatsSystem = require(script.Parent.StatsSystem)
+local HallOfFame = require(script.Parent.HallOfFame)
 local CampBuilder = require(script.Parent.CampBuilder)
 local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
@@ -35,6 +36,7 @@ local Relic: any
 -- 팀 전용 서버(ReserveServer 로 만든 서버)인가. 공개 서버·VIP 서버는 로비 역할
 local isMatch = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 local pendingDifficulty = Config.Difficulty.Default
+local runStartClock = 0 -- 판이 시작된 때 (탈출 기록 계산용)
 local trapMult = 1
 local baseValues: { [string]: number }? = nil -- 난이도를 적용하기 전의 기본 수치
 local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
@@ -443,8 +445,19 @@ local function onEscaped(player: Player)
 	for i = 1, #Config.Notes do
 		allNotes = allNotes and Notes.isRead(i)
 	end
-	StatsSystem.onEscape(player, (gs:GetAttribute("Difficulty") :: string?) or Config.Difficulty.Default, runSize <= 1, allNotes)
+	local difficulty = (gs:GetAttribute("Difficulty") :: string?) or Config.Difficulty.Default
+	StatsSystem.onEscape(player, difficulty, runSize <= 1, allNotes)
 	Net.notify(player, "탈출했습니다! 남은 팀원을 기다리는 중...", 4)
+	-- 탈출 기록: 판 시작부터 문을 나서기까지. 명예의 전당에 올림 (관리자 모드를 쓴 판은 제외)
+	local elapsed = os.clock() - runStartClock
+	local record = HallOfFame.format(math.floor(elapsed * 100 + 0.5))
+	task.spawn(function()
+		local best = player:GetAttribute("AdminUsed") ~= true and HallOfFame.submit(player, difficulty, elapsed)
+		task.wait(4)
+		if player.Parent then
+			Net.notify(player, string.format(if best then "내 최고 기록! %s" else "탈출 기록 %s", record), 6)
+		end
+	end)
 	Net.notifyAll(string.format("%s님이 탈출했습니다!", player.DisplayName), 3)
 	local char = player.Character
 	task.delay(0.3, function()
@@ -500,7 +513,9 @@ local function startRun(players: { Player }, difficulty: string)
 	spawnIndex = 0
 	runSize = #players
 	StatsSystem.onRunStart(players)
+	runStartClock = os.clock()
 	for _, p in players do
+		p:SetAttribute("AdminUsed", p:GetAttribute("Admin") == true)
 		p:SetAttribute("ReviveUntil", 0)
 		PlayerState.setStatus(p, "Alive")
 		task.spawn(spawnPlayer, p)
