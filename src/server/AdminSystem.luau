@@ -25,7 +25,8 @@ function AdminSystem.isAdmin(player: Player): boolean
 		end
 	end
 	for _, name in Config.Admin.Users do
-		if name == player.Name or name == player.DisplayName then
+		-- 사용자 이름(고유)만 봄. 표시 이름은 누구나 바꿀 수 있어서 비교하지 않음
+		if name == player.Name then
 			return true
 		end
 	end
