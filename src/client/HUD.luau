@@ -297,6 +297,8 @@ function HUD.init()
 	-- 좌측 상단: 랜턴 상태 + 발각 게이지 + 귀신 상태
 	local left = frame(gui, { Size = UDim2.fromOffset(250, 96), Position = UDim2.fromOffset(20, 64), BackgroundTransparency = 0.45 })
 	leftPanel = left
+	-- 왼쪽 위 칸(랜턴 켜짐·꺼짐, 발각 게이지, 귀신 상태)은 띄우지 않음. 랜턴은 손에 든 불빛으로, 위협은 소리와 화면 연출로 알 수 있음
+	left.Visible = false
 	Instance.new("UICorner", left).CornerRadius = UDim.new(0, 10)
 	lanternLabel = label(left, {
 		Size = UDim2.new(1, -16, 0, 26),
@@ -375,7 +377,7 @@ function HUD.init()
 		uiScale.Scale = scale
 		local topY = 62 / scale
 		left.Position = UDim2.fromOffset(20, topY)
-		carryLabel.Position = UDim2.fromOffset(20, topY + left.Size.Y.Offset + 4)
+		carryLabel.Position = UDim2.fromOffset(20, topY)
 	end
 	fitScreen()
 	local cam = workspace.CurrentCamera
@@ -760,7 +762,7 @@ function HUD.setLobby(inLobby: boolean)
 	livesFrame.Visible = not inLobby
 	lobbyMode = inLobby
 	-- 터치 기기에서는 글자를 줄이려고 왼쪽 위 칸을 아예 띄우지 않음 (랜턴 상태는 버튼 색으로 보임)
-	leftPanel.Visible = not inLobby and not touchMode
+	leftPanel.Visible = false
 end
 
 function HUD.setBuckets(n: number, target: number)
@@ -815,7 +817,7 @@ function HUD.setTouch(on: boolean)
 		leftPanel.Visible = false
 		carryLabel.Visible = false
 	else
-		leftPanel.Visible = not lobbyMode
+		leftPanel.Visible = false
 	end
 end
 
