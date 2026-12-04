@@ -24,6 +24,8 @@ type PState = {
 	Mash: number,
 	LastMash: number,
 	RescuePrompt: ProximityPrompt?,
+	Rescuers: { [Player]: boolean }?, -- 지금 구조하려고 E 를 누르고 있는 팀원들. 누르는 동안에는 끌려가는 시간이 멈춤
+	Paused: number?, -- 이번에 붙잡힌 뒤 그렇게 멈춰 있던 시간의 합 (한도가 있음)
 	Grace: number?, -- 막 시작한 직후: 남은 시간 동안 귀신이 알아채지 못함
 	SafeLeft: number?, -- 모닥불이 이 사람을 지켜 줄 수 있는 남은 시간 (초). 캠프에 머물면 줄고, 떠나 있으면 다시 참
 	SafeWarned: boolean?,
@@ -410,8 +412,12 @@ end
 
 local function grab(player: Player, s: PState, root: BasePart, hum: Humanoid)
 	s.Phase = "Grabbed"
-	s.Timer = G.GrabEscapeTime
+	-- 스스로 못 뿌리치는 사람(부적 없음)은 팀원이 올 수 있게 조금 더 버팀
+	local hasLives = ((player:GetAttribute("Lives") :: number?) or G.Lives) > 0
+	s.Timer = G.GrabEscapeTime + (if hasLives then 0 else G.NoLivesExtraTime)
 	s.Mash = 0
+	s.Rescuers = {}
+	s.Paused = 0
 	PlayerState.setStatus(player, "Grabbed")
 	ctx.dropBucket(player, true)
 	-- 기어 온 귀신이 발목을 잡아 넘어뜨림: 플레이어는 하늘을 보고 눕고 발이 귀신 쪽
@@ -435,9 +441,20 @@ local function grab(player: Player, s: PState, root: BasePart, hum: Humanoid)
 	prompt.ActionText = "구조하기"
 	prompt.ObjectText = player.DisplayName
 	prompt.HoldDuration = G.RescueHoldTime
-	prompt.MaxActivationDistance = 10
+	prompt.MaxActivationDistance = G.RescueRange
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = root
+	-- 팀원이 누르고 있는 동안에는 끌려가는 시간이 멈춤 (다 왔는데 한끗 차이로 놓치지 않게)
+	prompt.PromptButtonHoldBegan:Connect(function(rescuer: Player)
+		if rescuer ~= player and PlayerState.isAlive(rescuer) and s.Rescuers then
+			s.Rescuers[rescuer] = true
+		end
+	end)
+	prompt.PromptButtonHoldEnded:Connect(function(rescuer: Player)
+		if s.Rescuers then
+			s.Rescuers[rescuer] = nil
+		end
+	end)
 	prompt.Triggered:Connect(function(rescuer: Player)
 		if rescuer ~= player and PlayerState.isAlive(rescuer) then
 			release(player, s, "Rescued", rescuer)
@@ -445,7 +462,7 @@ local function grab(player: Player, s: PState, root: BasePart, hum: Humanoid)
 	end)
 	s.RescuePrompt = prompt
 	local canMash = ((player:GetAttribute("Lives") :: number?) or G.Lives) > 0
-	Net.send(player, "Grabbed", { Time = G.GrabEscapeTime, Mash = G.MashRequired, CanMash = canMash })
+	Net.send(player, "Grabbed", { Time = s.Timer, Mash = G.MashRequired, CanMash = canMash })
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
 			Net.notify(other, string.format("%s님이 붙잡혔습니다! 가까이 가서 구조하세요.", player.DisplayName), 4)
@@ -580,7 +597,22 @@ function GhostSystem.update(dt: number)
 			if not root or status ~= "Grabbed" or not playing then
 				release(player, s, "Reset")
 			else
-				s.Timer -= dt
+				-- 살아 있는 팀원이 구조하려고 누르고 있으면 시간이 멈춤 (한도까지만)
+				local held = false
+				if s.Rescuers and (s.Paused or 0) < G.RescuePauseMax then
+					for rescuer in s.Rescuers do
+						if rescuer.Parent and PlayerState.isAlive(rescuer) then
+							held = true
+						else
+							s.Rescuers[rescuer] = nil
+						end
+					end
+				end
+				if held then
+					s.Paused = (s.Paused or 0) + dt
+				else
+					s.Timer -= dt
+				end
 				if s.Timer <= 0 then
 					drag(player, s)
 				end

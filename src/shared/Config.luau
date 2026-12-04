@@ -160,7 +160,10 @@ Config.Ghost = {
 	GrabEscapeTime = 4,
 	MashRequired = 10,
 	Lives = 2, -- 한 판에 스스로 뿌리칠 수 있는 횟수. 다 쓰면 붙잡혔을 때 팀원 구조만 가능 (팀원 구조는 횟수를 안 씀)
-	RescueHoldTime = 1.5,
+	RescueHoldTime = 0.6, -- 팀원이 구조하려고 E 를 누르고 있어야 하는 시간 (초)
+	RescuePauseMax = 2, -- 구조하려고 누르는 동안 끌려가는 시간이 멈추는데, 한 번 붙잡힐 때 멈출 수 있는 시간의 한도 (초). 눌렀다 뗐다 하며 귀신을 묶어 두지 못하게
+	RescueRange = 14, -- 구조할 수 있는 거리 (스터드)
+	NoLivesExtraTime = 3, -- 부적을 다 써서 스스로 못 뿌리치는 사람은 끌려가기까지 이만큼(초) 더 버팀 (팀원이 올 시간)
 	ImmunityAfterEscape = 6,
 	DragTime = 3,
 	-- 들키기 전: 물 위를 천천히 걸어 호수 가운데 둘레를 계속 돎
