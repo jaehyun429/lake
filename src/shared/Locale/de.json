@@ -154,12 +154,70 @@
   "탈출 기록 %s": "Fluchtzeit {1}",
   "내 최고 기록! %s": "Fluchtzeit {1} · Neue persönliche Bestzeit!",
   "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Der Schutz des Lagerfeuers schwindet... Bald ist es hier nicht mehr sicher.",
-  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Der Schutz des Lagerfeuers ist erloschen. Hier ist es nicht mehr sicher!"
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Der Schutz des Lagerfeuers ist erloschen. Hier ist es nicht mehr sicher!",
+  "순위": "Rang",
+  "아이디": "Spieler",
+  "기록 시간": "Zeit",
+  "기록을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.": "Die Rekorde konnten nicht geladen werden. Bitte gleich noch einmal prüfen.",
+  "기록을 불러오는 중…": "Rekorde werden geladen…",
+  "아직 등록된 기록이 없습니다.": "Noch keine Rekorde.",
+  "최근 조회 기록 · 갱신을 기다리는 중": "Zuletzt geladene Rekorde · warte auf Aktualisierung",
+  "최고 탈출 기록 · 분:초.백분의 일초": "Beste Fluchtzeiten · Min:Sek.Hundertstel",
+  "자세히 보기": "Details ansehen",
+  "마켓": "Markt",
+  "마켓 M": "Markt M",
+  "호수의 마켓": "Markt am See",
+  "구매 확인 즉시 적용 · 일회성 상품": "Wirkt sofort nach Kaufbestätigung · Einmalgegenstände",
+  "플레이 중 구매 가능": "Während der Runde verfügbar",
+  "구매 정보 확인 중": "Kauf wird geprüft",
+  "이전 구매 적용 중": "Früherer Kauf wird angewendet",
+  "구매 확인 중": "Kauf wird bestätigt",
+  "가격 확인 중": "Preis wird geprüft",
+  "판매 준비 중": "Noch nicht im Verkauf",
+  "보호 적용 중": "Schutz aktiv",
+  "야간투시 적용 중": "Nachtsicht aktiv",
+  "귀신 수면 중": "Der Geist schläft",
+  "양동이가 가득 참": "Der Eimer ist voll",
+  "연결을 확인하고 다시 시도해 주세요": "Prüfe deine Verbindung und versuche es erneut",
+  "구매 창을 열 수 없습니다. 다시 시도해 주세요": "Das Kauffenster konnte nicht geöffnet werden. Versuche es erneut",
+  "구매 확인 중 · 확인 후 자동 적용됩니다": "Kauf wird bestätigt · wird automatisch angewendet",
+  "덫 보호 1회": "Fallenschutz ×1",
+  "구매": "Kaufen",
+  "라운드 시작 후 구매할 수 있어요": "Kaufen ist erst nach Rundenbeginn möglich",
+  "결제 도중 사망·종료 시 다음 유효한 플레이에서 자동 적용": "Wenn du während der Zahlung stirbst oder gehst, wirkt es in deiner nächsten gültigen Runde",
+  "상품을 확인할 수 없습니다": "Der Gegenstand konnte nicht geprüft werden",
+  "살아 있는 플레이 중에 구매할 수 있어요": "Du kannst kaufen, solange du in einer Runde am Leben bist",
+  "플레이 중에 구매할 수 있어요": "Du kannst während einer Runde kaufen",
+  "귀신이 이미 잠들었거나 봉인되어 있어요": "Der Geist schläft bereits oder ist versiegelt",
+  "덫 보호가 이미 적용 중이에요": "Der Fallenschutz ist bereits aktiv",
+  "야간투시가 적용 중이에요": "Die Nachtsicht ist bereits aktiv",
+  "양동이가 이미 가득 차 있어요": "Dein Eimer ist bereits voll",
+  "진혼 부적: 귀신이 20초 동안 잠듭니다.": "Requiem-Talisman: Der Geist schläft 20 Sekunden.",
+  "액막이 버선: 다음 덫 한 번을 막습니다.": "Schutzsocken: Blocken deine nächste Falle einmal.",
+  "영안: 야간투시가 20초 동안 적용됩니다.": "Geisterauge: 20 Sekunden Nachtsicht.",
+  "구매 처리 중입니다. 현재 적용할 수 없다면 다음 플레이에서 자동 적용됩니다.": "Dein Kauf wird verarbeitet. Kann er jetzt nicht wirken, wird er in deiner nächsten Runde automatisch angewendet.",
+  "잘못된 상품입니다": "Ungültiger Gegenstand",
+  "잠시 후 다시 시도해 주세요": "Versuche es gleich noch einmal",
+  "구매 정보를 불러오는 중입니다": "Kaufdaten werden geladen",
+  "이전 구매를 적용하는 중입니다": "Früherer Kauf wird angewendet",
+  "액막이 버선이 덫을 막았습니다!": "Die Schutzsocken haben die Falle geblockt!",
+  "진혼 부적": "Requiem-Talisman",
+  "귀신을 20초간 재웁니다\n팀 전체 적용": "Lässt den Geist 20 s schlafen\nGilt für das ganze Team",
+  "액막이 버선": "Schutzsocken",
+  "구매 즉시 보호\n다음 덫 1회 무시": "Schützt dich sofort\nIgnoriert deine nächste Falle",
+  "영안": "Geisterauge",
+  "나에게만 야간투시\n20초 동안 적용": "Nachtsicht nur für dich\nHält 20 Sekunden",
+  "샘물 부적": "Quellwasser-Talisman",
+  "빈 양동이를 즉시 채움\n항아리까지 직접 운반": "Füllt sofort einen leeren Eimer\nDu trägst ihn trotzdem zum Krug",
+  "영안 %d초": "Geisterauge {1} s",
+  "귀신 수면 %d초": "Geist schläft {1} s",
+  "%s R$ · %s": "{1} R$ · {2}",
+  "%s · %s": "{1} · {2}"
  },
  "Notes": [
   {
    "Title": "Notiz eines Unbekannten",
-   "Body": "An den, der dies liest.\n\nTrag nachts kein Licht ans Wasser.\nDiese Frau erinnert sich an das Licht.\n\nZu viert sind wir gekommen. Jetzt bin ich allein.\nRund um den See liegen noch mehr alte Papiere. Lies sie. Du musst es wissen, um zu überleben."
+   "Body": "An den, der dies liest.\n\nMach so wenig Licht wie möglich.\nDiese Frau verfolgt jedes Licht, das sie sieht.\n\nFür mehr bleibt keine Zeit.\nRund um den See liegen ältere Aufzeichnungen. Such sie und lies sie.\n\nDu entkommst erst, wenn sie ihre Ruhe gefunden hat."
   },
   {
    "Title": "Dorfchronik — Die Dürre",
@@ -167,15 +225,15 @@
   },
   {
    "Title": "Herausgerissene Seite — die Handschrift einer Frau",
-   "Body": "Fackeln füllten den Hof. Ich kannte jedes Gesicht.\n\nMit dem Kind im Arm rannte ich zur Hinterpforte, doch viele Hände packten meine Knöchel.\nAls ich mich losriss, hörte ich den Knochen brechen.\n\nSie nahmen das Kind. Ich kroch ihnen nach.\nAls ich das Wasser erreichte, waren da nur noch Wellenringe."
+   "Body": "Fackeln füllten den Hof. Die Dorfleute wollen mir mein Kind nehmen.\n\nIch rannte mit dem Kind im Arm zum Hintertor, doch viele Hände packten meine Knöchel.\nAls ich mich losriss, brach der Knochen, und ich konnte nicht mehr gehen.\n\nSie brachten das Kind ans Wasser. Ich kroch ihnen nach.\nAls ich das Wasser erreichte, waren da nur noch Wellen.\n\nIch muss mein Kind finden\n<font color=\"#B82020\">Wo bist du? Wo bist du? Wo bist du? Wo bist du? Wo bist du? Wo bist du?\nWo bist du? Wo bist du? Wo bist du? Wo bist du? Wo bist du? Wo bist du?</font>"
   },
   {
    "Title": "Papier, gefaltet unter einem Stein",
-   "Body": "Die Frau ging nie wieder einen Schritt.\nJede Nacht kroch sie zum Teich und tastete mit den Händen den seichten Grund ab.\nWir taten, als sähen wir es nicht.\n\nEines Morgens trieb sie unter der Weide in der Mitte des Teiches.\n\nEin einziges Gewand des Kindes war geblieben, und wir vergruben es unter dem Steinturm.\nNicht ein einziges Mal nannten wir das Kind beim Namen."
+   "Body": "Eines Morgens trieb sie unter der Weide in der Mitte des Teichs.\nIn der Hand hielt sie ein Säuglingshemdchen umklammert.\n\nEin Kleidungsstück des Kindes war übrig, und wir begruben es unter dem Steinhaufen.\nBeim Namen haben wir das Kind nie gerufen."
   },
   {
    "Title": "Dorfchronik — Die letzte Seite",
-   "Body": "Von jenem Jahr an verschwanden Kinder am Ufer.\nJedes Kind, das wir herauszogen, trug Handabdrücke an den Knöcheln.\n\nSie sucht ihr Kind. Merkt sie, dass es nicht ihres ist, lässt sie nicht los. Sie nimmt es mit sich.\n\nEin Mönch sagte, wenn man drei Krüge mit Wasser aus dem Teich fülle, werde sie für eine Weile still.\nNur still. Um ihr Frieden zu geben, müsse zurückgegeben werden, was dem Kind gehörte, sagte er. Doch niemand wollte hinaus in die Mitte des Teiches."
+   "Body": "Am Wasser verschwinden Kinder.\nJedes Kind, das wir herauszogen, hatte rote Handabdrücke an den Knöcheln.\n\nSie sucht ihr Kind. Sie nimmt sie mit in den See.\n\nEin Mönch sagte: Füllt man drei Krüge mit Wasser aus dem Teich, wird sie eine Weile still.\nNur still. Um sie zu besänftigen, muss man ihr in der Mitte des Teichs zurückgeben, was dem Kind gehörte.\nDoch niemand wollte bis in die Mitte des Teichs gehen."
   }
  ]
 }

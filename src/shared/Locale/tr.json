@@ -154,12 +154,70 @@
   "탈출 기록 %s": "Kaçış süresi {1}",
   "내 최고 기록! %s": "Kaçış süresi {1} · Yeni kişisel rekor!",
   "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "Kamp ateşinin koruması zayıflıyor... Yakında burası güvenli olmayacak.",
-  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Kamp ateşinin koruması tükendi. Burası artık güvenli değil!"
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "Kamp ateşinin koruması tükendi. Burası artık güvenli değil!",
+  "순위": "Sıra",
+  "아이디": "Oyuncu",
+  "기록 시간": "Süre",
+  "기록을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.": "Rekorlar yüklenemedi. Biraz sonra tekrar kontrol edin.",
+  "기록을 불러오는 중…": "Rekorlar yükleniyor…",
+  "아직 등록된 기록이 없습니다.": "Henüz rekor yok.",
+  "최근 조회 기록 · 갱신을 기다리는 중": "Son yüklenen rekorlar · güncelleme bekleniyor",
+  "최고 탈출 기록 · 분:초.백분의 일초": "En iyi kaçış süreleri · dk:sn.salise",
+  "자세히 보기": "Ayrıntıları gör",
+  "마켓": "Pazar",
+  "마켓 M": "Pazar M",
+  "호수의 마켓": "Göl Pazarı",
+  "구매 확인 즉시 적용 · 일회성 상품": "Satın alma onaylanır onaylanmaz uygulanır · tek kullanımlık eşyalar",
+  "플레이 중 구매 가능": "Oyun sırasında alınabilir",
+  "구매 정보 확인 중": "Satın alma bilgisi kontrol ediliyor",
+  "이전 구매 적용 중": "Önceki satın alma uygulanıyor",
+  "구매 확인 중": "Satın alma onaylanıyor",
+  "가격 확인 중": "Fiyat kontrol ediliyor",
+  "판매 준비 중": "Henüz satışta değil",
+  "보호 적용 중": "Koruma etkin",
+  "야간투시 적용 중": "Gece görüşü etkin",
+  "귀신 수면 중": "Hayalet uyuyor",
+  "양동이가 가득 참": "Kova dolu",
+  "연결을 확인하고 다시 시도해 주세요": "Bağlantınızı kontrol edip tekrar deneyin",
+  "구매 창을 열 수 없습니다. 다시 시도해 주세요": "Satın alma penceresi açılamadı. Tekrar deneyin",
+  "구매 확인 중 · 확인 후 자동 적용됩니다": "Satın alma onaylanıyor · otomatik uygulanacak",
+  "덫 보호 1회": "Tuzak koruması ×1",
+  "구매": "Satın al",
+  "라운드 시작 후 구매할 수 있어요": "Tur başladıktan sonra satın alabilirsiniz",
+  "결제 도중 사망·종료 시 다음 유효한 플레이에서 자동 적용": "Ödeme sırasında ölür ya da çıkarsanız, bir sonraki geçerli oyununuzda uygulanır",
+  "상품을 확인할 수 없습니다": "Eşya doğrulanamadı",
+  "살아 있는 플레이 중에 구매할 수 있어요": "Oyunda hayattayken satın alabilirsiniz",
+  "플레이 중에 구매할 수 있어요": "Oyun sırasında satın alabilirsiniz",
+  "귀신이 이미 잠들었거나 봉인되어 있어요": "Hayalet zaten uyuyor ya da mühürlü",
+  "덫 보호가 이미 적용 중이에요": "Tuzak koruması zaten etkin",
+  "야간투시가 적용 중이에요": "Gece görüşü zaten etkin",
+  "양동이가 이미 가득 차 있어요": "Kovanız zaten dolu",
+  "진혼 부적: 귀신이 20초 동안 잠듭니다.": "Ağıt Muskası: hayalet 20 saniye uyur.",
+  "액막이 버선: 다음 덫 한 번을 막습니다.": "Koruyucu Çorap: bir sonraki tuzağı bir kez engeller.",
+  "영안: 야간투시가 20초 동안 적용됩니다.": "Ruh Gözü: 20 saniye gece görüşü.",
+  "구매 처리 중입니다. 현재 적용할 수 없다면 다음 플레이에서 자동 적용됩니다.": "Satın alma işleniyor. Şimdi uygulanamıyorsa bir sonraki oyununuzda otomatik uygulanır.",
+  "잘못된 상품입니다": "Geçersiz eşya",
+  "잠시 후 다시 시도해 주세요": "Biraz sonra tekrar deneyin",
+  "구매 정보를 불러오는 중입니다": "Satın alma bilgisi yükleniyor",
+  "이전 구매를 적용하는 중입니다": "Önceki satın alma uygulanıyor",
+  "액막이 버선이 덫을 막았습니다!": "Koruyucu Çorap tuzağı engelledi!",
+  "진혼 부적": "Ağıt Muskası",
+  "귀신을 20초간 재웁니다\n팀 전체 적용": "Hayaleti 20 sn uyutur\nTüm takım için geçerli",
+  "액막이 버선": "Koruyucu Çorap",
+  "구매 즉시 보호\n다음 덫 1회 무시": "Hemen korur\nBir sonraki tuzağı yok sayar",
+  "영안": "Ruh Gözü",
+  "나에게만 야간투시\n20초 동안 적용": "Yalnızca size gece görüşü\n20 saniye sürer",
+  "샘물 부적": "Pınar Suyu Muskası",
+  "빈 양동이를 즉시 채움\n항아리까지 직접 운반": "Boş kovayı anında doldurur\nKüpe yine siz taşırsınız",
+  "영안 %d초": "Ruh Gözü {1} sn",
+  "귀신 수면 %d초": "Hayalet uyuyor {1} sn",
+  "%s R$ · %s": "{1} R$ · {2}",
+  "%s · %s": "{1} · {2}"
  },
  "Notes": [
   {
    "Title": "Birinin notu",
-   "Body": "Bunu okuyan kişiye.\n\nGece vakti suya ışık götürme.\nO kadın ışığı hatırlıyor.\n\nDört kişi geldik. Şimdi tek başımayım.\nGölün çevresinde başka eski kâğıtlar da var. Onları oku. Yaşamak için bilmen gerek."
+   "Body": "Bunu okuyana.\n\nElinden geldiğince ışık yakma.\nO kadın gördüğü her ışığın peşine düşer.\n\nUzun yazacak vakit yok.\nGölün çevresinde eski kayıtlar var. Onları bul ve oku.\n\nO huzura ermeden buradan kaçamazsın."
   },
   {
    "Title": "Köy kaydı — Kuraklık",
@@ -167,15 +225,15 @@
   },
   {
    "Title": "Yırtık sayfa — bir kadının el yazısı",
-   "Body": "Avluyu meşaleler doldurdu. Her yüzü tanıyordum.\n\nÇocuk kucağımda arka kapıya koştum ama pek çok el ayak bileklerime yapıştı.\nOnlardan kurtulmaya çalışırken kemiğin kırıldığını duydum.\n\nÇocuğu aldılar. Arkalarından süründüm.\nSuya vardığımda yalnızca halkalar kalmıştı."
+   "Body": "Meşaleler avluyu doldurdu. Köylüler bebeğimi almaya geldi.\n\nÇocuk kucağımda arka kapıya koştum ama birçok el bileklerimden yakaladı.\nKurtulmaya çalışırken kemik kırıldı, artık yürüyemez oldum.\n\nÇocuğu su kıyısına götürdüler. Sürünerek peşlerinden gittim.\nSuya vardığımda yalnızca halkalar vardı.\n\nBebeğimi bulmalıyım\n<font color=\"#B82020\">Neredesin? Neredesin? Neredesin? Neredesin? Neredesin? Neredesin?\nNeredesin? Neredesin? Neredesin? Neredesin? Neredesin? Neredesin?</font>"
   },
   {
    "Title": "Bir taşın altına katlanmış kâğıt",
-   "Body": "Kadın bir daha hiç yürüyemedi.\nHer gece gölete kadar sürünür, sığ dibi elleriyle yoklardı.\nGörmezden geldik.\n\nBir sabah, göletin ortasındaki söğüdün altında suyun yüzünde duruyordu.\n\nÇocuğun giysilerinden tek bir takım kalmıştı; onu taş kulenin altına gömdük.\nÇocuğu bir kez olsun adıyla çağırmadık."
+   "Body": "Bir sabah gölün ortasındaki söğüdün altında suda yatıyordu.\nElinde bir bebek zıbını sımsıkı duruyordu.\n\nÇocuktan bir kat giysi kalmıştı, onu taş yığınının altına gömdük.\nÇocuğa bir kez olsun adıyla seslenmedik."
   },
   {
    "Title": "Köy kaydı — Son sayfa",
-   "Body": "O yıldan sonra çocuklar su kıyısında kaybolmaya başladı.\nSudan çıkardığımız her çocuğun ayak bileklerinde el izleri vardı.\n\nÇocuğunu arıyor. Kendi çocuğu olmadığını anlayınca da bırakmıyor. Yanında götürüyor.\n\nBir keşiş, üç küp göletin suyuyla doldurulursa onun bir süreliğine sakinleştiğini söyledi.\nYalnızca sakinleşir. Huzura kavuşması için çocuğa ait olanın geri verilmesi gerek, dedi. Ama kimse göletin ortasına gitmeye yanaşmadı."
+   "Body": "Su kıyısında çocuklar kayboluyor.\nSudan çıkardığımız her çocuğun bileklerinde kırmızı el izleri vardı.\n\nO, kendi çocuğunu arıyor. Onları göle götürüyor.\n\nBir keşiş, göletten su çekilip üç küp doldurulursa onun bir süre sakinleşeceğini söyledi.\nYalnızca sakinleşir. Onu yatıştırmak için çocuğa ait olanı göletin ortasında geri vermek gerek.\nAma kimse göletin ortasına gitmek istemedi."
   }
  ]
 }

@@ -39,35 +39,27 @@ local white = Color3.fromRGB(237, 239, 232)
 local muted = Color3.fromRGB(167, 181, 176)
 local accent = Color3.fromRGB(69, 119, 108)
 local function text(parent, value, pos, size, fontSize, color)
-	return make(
-		"TextLabel",
-		parent,
-		{
-			BackgroundTransparency = 1,
-			Position = pos,
-			Size = size,
-			Text = value,
-			TextSize = fontSize,
-			Font = Enum.Font.Gotham,
-			TextColor3 = color or white,
-			TextWrapped = true,
-			AutoLocalize = false,
-		}
-	)
+	return make("TextLabel", parent, {
+		BackgroundTransparency = 1,
+		Position = pos,
+		Size = size,
+		Text = value,
+		TextSize = fontSize,
+		Font = Enum.Font.Gotham,
+		TextColor3 = color or white,
+		TextWrapped = true,
+		AutoLocalize = false,
+	})
 end
-local launch = make(
-	"TextButton",
-	gui,
-	{
-		Name = "MarketButton",
-		Position = UDim2.new(0, 18, 0.43, 0),
-		Size = UDim2.fromOffset(52, 56),
-		BackgroundColor3 = Color3.fromRGB(22, 29, 28),
-		BackgroundTransparency = 0.12,
-		Text = "",
-		AutoButtonColor = true,
-	}
-)
+local launch = make("TextButton", gui, {
+	Name = "MarketButton",
+	Position = UDim2.new(0, 18, 0.43, 0),
+	Size = UDim2.fromOffset(52, 56),
+	BackgroundColor3 = Color3.fromRGB(22, 29, 28),
+	BackgroundTransparency = 0.12,
+	Text = "",
+	AutoButtonColor = true,
+})
 round(launch, 12)
 stroke(launch)
 local launchScale = make("UIScale", launch, { Scale = 1 })
@@ -83,20 +75,24 @@ effectText.TextXAlignment = Enum.TextXAlignment.Left
 local shade = make(
 	"TextButton",
 	gui,
-	{ Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, Text = "", Visible = false, AutoButtonColor = false }
-)
-local panel = make(
-	"Frame",
-	shade,
 	{
-		Name = "MarketPanel",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(620, 510),
-		BackgroundColor3 = Color3.fromRGB(17, 23, 23),
-		Active = true,
+		Name = "Backdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.35,
+		Text = "",
+		Visible = false,
+		AutoButtonColor = false,
 	}
 )
+local panel = make("Frame", shade, {
+	Name = "MarketPanel",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(620, 510),
+	BackgroundColor3 = Color3.fromRGB(17, 23, 23),
+	Active = true,
+})
 round(panel, 16)
 stroke(panel)
 local scale = make("UIScale", panel, { Scale = 1 })
@@ -108,23 +104,28 @@ subtitle.TextXAlignment = Enum.TextXAlignment.Left
 local close = make(
 	"TextButton",
 	panel,
-	{ Name = "Close", Position = UDim2.new(1, -49, 0, 16), Size = UDim2.fromOffset(32, 32), Text = "×", TextSize = 28, TextColor3 = white, BackgroundTransparency = 1, Modal = true }
-)
-local notice = text(panel, "", UDim2.fromOffset(24, 454), UDim2.fromOffset(572, 40), 13, muted)
-local content = make(
-	"ScrollingFrame",
-	panel,
 	{
-		Name = "Products",
-		Position = UDim2.fromOffset(24, 64),
-		Size = UDim2.fromOffset(572, 360),
-		CanvasSize = UDim2.fromOffset(0, 360),
-		ScrollBarThickness = 3,
+		Name = "Close",
+		Position = UDim2.new(1, -49, 0, 16),
+		Size = UDim2.fromOffset(32, 32),
+		Text = "×",
+		TextSize = 28,
+		TextColor3 = white,
 		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Modal = true,
 	}
 )
+local notice = text(panel, "", UDim2.fromOffset(24, 454), UDim2.fromOffset(572, 40), 13, muted)
+local content = make("ScrollingFrame", panel, {
+	Name = "Products",
+	Position = UDim2.fromOffset(24, 64),
+	Size = UDim2.fromOffset(572, 360),
+	CanvasSize = UDim2.fromOffset(0, 360),
+	ScrollBarThickness = 3,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollingDirection = Enum.ScrollingDirection.Y,
+})
 local cards = {}
 local infos = {}
 local busy = false
@@ -194,28 +195,31 @@ for i, p in catalog do
 	local icon = make(
 		"ImageLabel",
 		card,
-		{ Name = "Icon", BackgroundTransparency = 1, Position = UDim2.fromOffset(9, 12), Size = UDim2.fromOffset(84, 84), ScaleType = Enum.ScaleType.Fit, Image = "" }
+		{
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(9, 12),
+			Size = UDim2.fromOffset(84, 84),
+			ScaleType = Enum.ScaleType.Fit,
+			Image = "",
+		}
 	)
 	local title = text(card, p.Name, UDim2.fromOffset(99, 16), UDim2.fromOffset(171, 23), 18)
 	title.Font = Enum.Font.GothamBold
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local detail = text(card, p.Detail, UDim2.fromOffset(99, 45), UDim2.fromOffset(170, 52), 13, muted)
 	detail.TextXAlignment = Enum.TextXAlignment.Left
-	local button = make(
-		"TextButton",
-		card,
-		{
-			Name = "Purchase",
-			Position = UDim2.fromOffset(12, 113),
-			Size = UDim2.fromOffset(256, 42),
-			Text = "가격 확인 중",
-			TextSize = 15,
-			TextColor3 = white,
-			Font = Enum.Font.GothamBold,
-			BackgroundColor3 = accent,
-			AutoLocalize = false,
-		}
-	)
+	local button = make("TextButton", card, {
+		Name = "Purchase",
+		Position = UDim2.fromOffset(12, 113),
+		Size = UDim2.fromOffset(256, 42),
+		Text = "가격 확인 중",
+		TextSize = 15,
+		TextColor3 = white,
+		Font = Enum.Font.GothamBold,
+		BackgroundColor3 = accent,
+		AutoLocalize = false,
+	})
 	round(button, 8)
 	cards[p.Id] = { Button = button, Icon = icon, Frame = card }
 	button.Activated:Connect(function()
@@ -354,11 +358,11 @@ RunService.RenderStepped:Connect(function(dt)
 		table.insert(statuses, "덫 보호 1회")
 	end
 	if remaining > 0 and playing() then
-		table.insert(statuses, "영안 " .. remaining .. "초")
+		table.insert(statuses, string.format("영안 %d초", remaining))
 	end
 	local sleep = math.ceil((gs:GetAttribute("ShopSleepUntil") or 0) - now)
 	if sleep > 0 then
-		table.insert(statuses, "귀신 수면 " .. sleep .. "초")
+		table.insert(statuses, string.format("귀신 수면 %d초", sleep))
 	end
 	effectText.Text = table.concat(statuses, " · ")
 	for _, p in catalog do

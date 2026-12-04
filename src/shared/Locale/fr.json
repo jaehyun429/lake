@@ -154,12 +154,70 @@
   "탈출 기록 %s": "Temps d'évasion {1}",
   "내 최고 기록! %s": "Temps d'évasion {1} · Nouveau record personnel !",
   "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "La protection du feu de camp faiblit... Bientôt cet endroit ne sera plus sûr.",
-  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "La protection du feu de camp est épuisée. Cet endroit n'est plus sûr !"
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "La protection du feu de camp est épuisée. Cet endroit n'est plus sûr !",
+  "순위": "Rang",
+  "아이디": "Joueur",
+  "기록 시간": "Temps",
+  "기록을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.": "Impossible de charger les records. Réessayez dans un instant.",
+  "기록을 불러오는 중…": "Chargement des records…",
+  "아직 등록된 기록이 없습니다.": "Aucun record pour l'instant.",
+  "최근 조회 기록 · 갱신을 기다리는 중": "Derniers records chargés · en attente de mise à jour",
+  "최고 탈출 기록 · 분:초.백분의 일초": "Meilleurs temps d'évasion · min:s.centièmes",
+  "자세히 보기": "Voir les détails",
+  "마켓": "Marché",
+  "마켓 M": "Marché M",
+  "호수의 마켓": "Marché du lac",
+  "구매 확인 즉시 적용 · 일회성 상품": "Appliqué dès la confirmation de l'achat · objets à usage unique",
+  "플레이 중 구매 가능": "Disponible pendant la partie",
+  "구매 정보 확인 중": "Vérification de l'achat",
+  "이전 구매 적용 중": "Application d'un achat précédent",
+  "구매 확인 중": "Confirmation de l'achat",
+  "가격 확인 중": "Vérification du prix",
+  "판매 준비 중": "Pas encore en vente",
+  "보호 적용 중": "Protection active",
+  "야간투시 적용 중": "Vision nocturne active",
+  "귀신 수면 중": "Le fantôme dort",
+  "양동이가 가득 참": "Le seau est plein",
+  "연결을 확인하고 다시 시도해 주세요": "Vérifiez votre connexion et réessayez",
+  "구매 창을 열 수 없습니다. 다시 시도해 주세요": "Impossible d'ouvrir la fenêtre d'achat. Réessayez",
+  "구매 확인 중 · 확인 후 자동 적용됩니다": "Confirmation de l'achat · il sera appliqué automatiquement",
+  "덫 보호 1회": "Protection contre les pièges ×1",
+  "구매": "Acheter",
+  "라운드 시작 후 구매할 수 있어요": "Vous pourrez acheter une fois la manche commencée",
+  "결제 도중 사망·종료 시 다음 유효한 플레이에서 자동 적용": "Si vous mourez ou quittez pendant le paiement, il sera appliqué à votre prochaine partie valide",
+  "상품을 확인할 수 없습니다": "Impossible de vérifier l'objet",
+  "살아 있는 플레이 중에 구매할 수 있어요": "Vous pouvez acheter tant que vous êtes en vie dans une partie",
+  "플레이 중에 구매할 수 있어요": "Vous pouvez acheter pendant une partie",
+  "귀신이 이미 잠들었거나 봉인되어 있어요": "Le fantôme dort déjà ou est scellé",
+  "덫 보호가 이미 적용 중이에요": "La protection contre les pièges est déjà active",
+  "야간투시가 적용 중이에요": "La vision nocturne est déjà active",
+  "양동이가 이미 가득 차 있어요": "Votre seau est déjà plein",
+  "진혼 부적: 귀신이 20초 동안 잠듭니다.": "Talisman de requiem : le fantôme dort pendant 20 secondes.",
+  "액막이 버선: 다음 덫 한 번을 막습니다.": "Chaussettes protectrices : bloquent votre prochain piège une fois.",
+  "영안: 야간투시가 20초 동안 적용됩니다.": "Œil spirituel : vision nocturne pendant 20 secondes.",
+  "구매 처리 중입니다. 현재 적용할 수 없다면 다음 플레이에서 자동 적용됩니다.": "Achat en cours de traitement. S'il ne peut pas être appliqué maintenant, il le sera automatiquement à votre prochaine partie.",
+  "잘못된 상품입니다": "Objet non valide",
+  "잠시 후 다시 시도해 주세요": "Réessayez dans un instant",
+  "구매 정보를 불러오는 중입니다": "Chargement des informations d'achat",
+  "이전 구매를 적용하는 중입니다": "Application d'un achat précédent",
+  "액막이 버선이 덫을 막았습니다!": "Les chaussettes protectrices ont bloqué le piège !",
+  "진혼 부적": "Talisman de requiem",
+  "귀신을 20초간 재웁니다\n팀 전체 적용": "Endort le fantôme pendant 20 s\nVaut pour toute l'équipe",
+  "액막이 버선": "Chaussettes protectrices",
+  "구매 즉시 보호\n다음 덫 1회 무시": "Vous protège aussitôt\nIgnore votre prochain piège",
+  "영안": "Œil spirituel",
+  "나에게만 야간투시\n20초 동안 적용": "Vision nocturne pour vous seul\nDure 20 secondes",
+  "샘물 부적": "Talisman de la source",
+  "빈 양동이를 즉시 채움\n항아리까지 직접 운반": "Remplit aussitôt un seau vide\nVous le portez quand même à la jarre",
+  "영안 %d초": "Œil spirituel {1} s",
+  "귀신 수면 %d초": "Fantôme endormi {1} s",
+  "%s R$ · %s": "{1} R$ · {2}",
+  "%s · %s": "{1} · {2}"
  },
  "Notes": [
   {
    "Title": "Mot laissé par quelqu'un",
-   "Body": "À qui lira ceci.\n\nN'emportez pas de lumière près de l'eau, la nuit.\nCette femme se souvient de la lumière.\n\nNous étions venus à quatre. Je suis seul à présent.\nIl y a d'autres vieux papiers autour du lac. Lisez-les. Il faut savoir pour vivre."
+   "Body": "À qui lira ceci.\n\nN'allumez pas de lumière si vous pouvez l'éviter.\nCette femme poursuit toute lumière qu'elle voit.\n\nJe n'ai pas le temps d'en écrire plus.\nIl y a d'anciens écrits autour du lac. Trouvez-les et lisez-les.\n\nVous ne pourrez vous échapper que lorsqu'elle reposera en paix."
   },
   {
    "Title": "Registre du village — La sécheresse",
@@ -167,15 +225,15 @@
   },
   {
    "Title": "Page déchirée — une écriture de femme",
-   "Body": "Les torches emplissaient la cour. Je connaissais chaque visage.\n\nJ'ai couru vers la porte de derrière, l'enfant dans les bras, mais bien des mains m'ont saisie aux chevilles.\nEn me débattant, j'ai entendu l'os se briser.\n\nIls ont pris l'enfant. J'ai rampé derrière eux.\nQuand j'ai atteint l'eau, il n'y avait plus que des rides."
+   "Body": "Les torches ont rempli la cour. Les gens du village viennent prendre mon bébé.\n\nJ'ai couru vers la porte de derrière, l'enfant dans les bras, mais bien des mains m'ont saisi les chevilles.\nEn me débattant, l'os s'est brisé et je n'ai plus pu marcher.\n\nIls ont emmené l'enfant au bord de l'eau. Je les ai suivis en rampant.\nQuand j'ai atteint l'eau, il n'y avait que des rides.\n\nJe dois retrouver mon bébé\n<font color=\"#B82020\">Où es-tu ? Où es-tu ? Où es-tu ? Où es-tu ? Où es-tu ? Où es-tu ?\nOù es-tu ? Où es-tu ? Où es-tu ? Où es-tu ? Où es-tu ? Où es-tu ?</font>"
   },
   {
    "Title": "Papier plié sous une pierre",
-   "Body": "La femme n'a plus jamais marché.\nChaque nuit, elle rampait jusqu'à l'étang et tâtait de ses mains le fond, près du bord.\nNous faisions semblant de ne rien voir.\n\nUn matin, elle flottait sous le saule, au milieu de l'étang.\n\nIl restait une tenue de l'enfant, et nous l'avons enterrée sous le cairn.\nPas une seule fois nous n'avons appelé l'enfant par son nom."
+   "Body": "Un matin, elle flottait sous le saule, au milieu de l'étang.\nElle serrait dans sa main une brassière de nouveau-né.\n\nIl restait un vêtement de l'enfant, et nous l'avons enterré sous le cairn.\nNous n'avons jamais prononcé son nom."
   },
   {
    "Title": "Registre du village — La dernière page",
-   "Body": "À partir de cette année-là, des enfants ont disparu au bord de l'eau.\nChaque enfant que nous en avons retiré portait des marques de mains aux chevilles.\n\nElle cherche son enfant. Quand elle comprend que ce n'est pas le sien, elle ne lâche pas. Elle l'emporte avec elle.\n\nUn moine a dit que si l'on remplit trois jarres avec l'eau de l'étang, elle s'apaise pour un temps.\nElle s'apaise seulement. Pour lui donner le repos, a-t-il dit, il faut rendre ce qui appartenait à l'enfant. Mais personne n'a voulu aller jusqu'au milieu de l'étang."
+   "Body": "Des enfants disparaissent au bord de l'eau.\nChaque enfant repêché avait des marques rouges de mains aux chevilles.\n\nElle cherche son enfant. Elle les emmène dans le lac.\n\nUn moine a dit que si l'on remplit trois jarres avec l'eau de l'étang, elle se calme un moment.\nElle se calme seulement. Pour l'apaiser, il faut lui rendre ce qui appartenait à l'enfant, au milieu de l'étang.\nMais personne n'a voulu aller jusqu'au milieu de l'étang."
   }
  ]
 }

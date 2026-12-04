@@ -19,50 +19,52 @@ local function make(kind, props, parent)
 end
 local shade = make(
 	"TextButton",
-	{ Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, Text = "", Visible = false, AutoButtonColor = false },
+	{
+		Name = "Backdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.35,
+		Text = "",
+		Visible = false,
+		AutoButtonColor = false,
+	},
 	gui
 )
 local panel = make(
 	"Frame",
-	{ Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(720, 480), BackgroundColor3 = Color3.fromRGB(
-		28,
-		26,
-		23
-	) },
+	{
+		Name = "Panel",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(720, 480),
+		BackgroundColor3 = Color3.fromRGB(28, 26, 23),
+	},
 	shade
 )
 make("UICorner", { CornerRadius = UDim.new(0, 12) }, panel)
 local function label(parent, text, pos, size, fontSize)
-	return make(
-		"TextLabel",
-		{
-			BackgroundTransparency = 1,
-			Text = text,
-			Position = pos,
-			Size = size,
-			TextColor3 = Color3.fromRGB(237, 230, 214),
-			Font = Enum.Font.GothamMedium,
-			TextSize = fontSize,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		},
-		parent
-	)
+	return make("TextLabel", {
+		BackgroundTransparency = 1,
+		Text = text,
+		Position = pos,
+		Size = size,
+		TextColor3 = Color3.fromRGB(237, 230, 214),
+		Font = Enum.Font.GothamMedium,
+		TextSize = fontSize,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, parent)
 end
 label(panel, "명예의 전당", UDim2.fromOffset(20, 14), UDim2.new(1, -80, 0, 34), 24)
-local close = make(
-	"TextButton",
-	{
-		Name = "Close",
-		Text = "×",
-		Position = UDim2.new(1, -50, 0, 12),
-		Size = UDim2.fromOffset(36, 36),
-		BackgroundTransparency = 1,
-		TextSize = 30,
-		TextColor3 = Color3.new(1, 1, 1),
-		Modal = true,
-	},
-	panel
-)
+local close = make("TextButton", {
+	Name = "Close",
+	Text = "×",
+	Position = UDim2.new(1, -50, 0, 12),
+	Size = UDim2.fromOffset(36, 36),
+	BackgroundTransparency = 1,
+	TextSize = 30,
+	TextColor3 = Color3.new(1, 1, 1),
+	Modal = true,
+}, panel)
 local tabs = {}
 local names = { Easy = "쉬움", Normal = "중간", Hard = "어려움" }
 local order = { "Easy", "Normal", "Hard" }
@@ -74,20 +76,16 @@ local header = make("Frame", { BackgroundTransparency = 1, Position = UDim2.from
 label(header, "순위", UDim2.fromOffset(0, 0), UDim2.fromOffset(42, 30), 14)
 label(header, "아이디", UDim2.fromOffset(48, 0), UDim2.new(1, -153, 0, 30), 14)
 label(header, "기록 시간", UDim2.new(1, -100, 0, 0), UDim2.fromOffset(100, 30), 14)
-local list = make(
-	"ScrollingFrame",
-	{
-		Name = "Records",
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Position = UDim2.fromOffset(16, 140),
-		Size = UDim2.new(1, -32, 1, -186),
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 4,
-	},
-	panel
-)
+local list = make("ScrollingFrame", {
+	Name = "Records",
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Position = UDim2.fromOffset(16, 140),
+	Size = UDim2.new(1, -32, 1, -186),
+	CanvasSize = UDim2.new(),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ScrollBarThickness = 4,
+}, panel)
 make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 local status = label(panel, "", UDim2.new(0, 16, 1, -36), UDim2.new(1, -32, 0, 24), 12)
 local function render()
@@ -188,20 +186,16 @@ local function show(board)
 	render()
 end
 for i, key in ipairs(order) do
-	local b = make(
-		"TextButton",
-		{
-			Name = key,
-			Text = names[key],
-			Position = UDim2.new((i - 1) / 3, 16, 0, 62),
-			Size = UDim2.new(1 / 3, -22, 0, 34),
-			TextSize = 16,
-			Font = Enum.Font.GothamBold,
-			TextColor3 = Color3.new(1, 1, 1),
-			BackgroundColor3 = Color3.fromRGB(48, 45, 39),
-		},
-		panel
-	)
+	local b = make("TextButton", {
+		Name = key,
+		Text = names[key],
+		Position = UDim2.new((i - 1) / 3, 16, 0, 62),
+		Size = UDim2.new(1 / 3, -22, 0, 34),
+		TextSize = 16,
+		Font = Enum.Font.GothamBold,
+		TextColor3 = Color3.new(1, 1, 1),
+		BackgroundColor3 = Color3.fromRGB(48, 45, 39),
+	}, panel)
 	tabs[key] = b
 	b.Activated:Connect(function()
 		selected = key

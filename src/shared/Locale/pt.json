@@ -154,12 +154,70 @@
   "탈출 기록 %s": "Tempo de fuga {1}",
   "내 최고 기록! %s": "Tempo de fuga {1} · Novo recorde pessoal!",
   "모닥불의 기운이 약해진다... 곧 이곳도 안전하지 않다.": "A proteção da fogueira está enfraquecendo... Logo este lugar não será seguro.",
-  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "A proteção da fogueira acabou. Este lugar não é mais seguro!"
+  "모닥불의 기운이 다했다. 이제 이곳도 안전하지 않다!": "A proteção da fogueira acabou. Este lugar não é mais seguro!",
+  "순위": "Posição",
+  "아이디": "Jogador",
+  "기록 시간": "Tempo",
+  "기록을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.": "Não foi possível carregar os recordes. Verifique de novo em instantes.",
+  "기록을 불러오는 중…": "Carregando recordes…",
+  "아직 등록된 기록이 없습니다.": "Ainda não há recordes.",
+  "최근 조회 기록 · 갱신을 기다리는 중": "Últimos recordes carregados · aguardando atualização",
+  "최고 탈출 기록 · 분:초.백분의 일초": "Melhores tempos de fuga · min:s.centésimos",
+  "자세히 보기": "Ver detalhes",
+  "마켓": "Mercado",
+  "마켓 M": "Mercado M",
+  "호수의 마켓": "Mercado do lago",
+  "구매 확인 즉시 적용 · 일회성 상품": "Aplicado assim que a compra é confirmada · itens de uso único",
+  "플레이 중 구매 가능": "Disponível durante a partida",
+  "구매 정보 확인 중": "Verificando a compra",
+  "이전 구매 적용 중": "Aplicando uma compra anterior",
+  "구매 확인 중": "Confirmando a compra",
+  "가격 확인 중": "Verificando o preço",
+  "판매 준비 중": "Ainda não está à venda",
+  "보호 적용 중": "Proteção ativa",
+  "야간투시 적용 중": "Visão noturna ativa",
+  "귀신 수면 중": "O fantasma está dormindo",
+  "양동이가 가득 참": "O balde está cheio",
+  "연결을 확인하고 다시 시도해 주세요": "Verifique sua conexão e tente de novo",
+  "구매 창을 열 수 없습니다. 다시 시도해 주세요": "Não foi possível abrir a janela de compra. Tente de novo",
+  "구매 확인 중 · 확인 후 자동 적용됩니다": "Confirmando a compra · será aplicada automaticamente",
+  "덫 보호 1회": "Proteção contra armadilha ×1",
+  "구매": "Comprar",
+  "라운드 시작 후 구매할 수 있어요": "Você poderá comprar quando a rodada começar",
+  "결제 도중 사망·종료 시 다음 유효한 플레이에서 자동 적용": "Se você morrer ou sair durante o pagamento, será aplicado na sua próxima partida válida",
+  "상품을 확인할 수 없습니다": "Não foi possível verificar o item",
+  "살아 있는 플레이 중에 구매할 수 있어요": "Você pode comprar enquanto estiver vivo em uma partida",
+  "플레이 중에 구매할 수 있어요": "Você pode comprar durante uma partida",
+  "귀신이 이미 잠들었거나 봉인되어 있어요": "O fantasma já está dormindo ou selado",
+  "덫 보호가 이미 적용 중이에요": "A proteção contra armadilha já está ativa",
+  "야간투시가 적용 중이에요": "A visão noturna já está ativa",
+  "양동이가 이미 가득 차 있어요": "Seu balde já está cheio",
+  "진혼 부적: 귀신이 20초 동안 잠듭니다.": "Talismã de réquiem: o fantasma dorme por 20 segundos.",
+  "액막이 버선: 다음 덫 한 번을 막습니다.": "Meias protetoras: bloqueiam sua próxima armadilha uma vez.",
+  "영안: 야간투시가 20초 동안 적용됩니다.": "Olho espiritual: visão noturna por 20 segundos.",
+  "구매 처리 중입니다. 현재 적용할 수 없다면 다음 플레이에서 자동 적용됩니다.": "Processando sua compra. Se não puder ser aplicada agora, será aplicada automaticamente na sua próxima partida.",
+  "잘못된 상품입니다": "Item inválido",
+  "잠시 후 다시 시도해 주세요": "Tente de novo em instantes",
+  "구매 정보를 불러오는 중입니다": "Carregando informações da compra",
+  "이전 구매를 적용하는 중입니다": "Aplicando uma compra anterior",
+  "액막이 버선이 덫을 막았습니다!": "As meias protetoras bloquearam a armadilha!",
+  "진혼 부적": "Talismã de réquiem",
+  "귀신을 20초간 재웁니다\n팀 전체 적용": "Faz o fantasma dormir por 20 s\nVale para toda a equipe",
+  "액막이 버선": "Meias protetoras",
+  "구매 즉시 보호\n다음 덫 1회 무시": "Protege você na hora\nIgnora sua próxima armadilha",
+  "영안": "Olho espiritual",
+  "나에게만 야간투시\n20초 동안 적용": "Visão noturna só para você\nDura 20 segundos",
+  "샘물 부적": "Talismã da nascente",
+  "빈 양동이를 즉시 채움\n항아리까지 직접 운반": "Enche um balde vazio na hora\nVocê ainda o leva até o jarro",
+  "영안 %d초": "Olho espiritual {1} s",
+  "귀신 수면 %d초": "Fantasma dormindo {1} s",
+  "%s R$ · %s": "{1} R$ · {2}",
+  "%s · %s": "{1} · {2}"
  },
  "Notes": [
   {
    "Title": "Bilhete de alguém",
-   "Body": "A quem ler isto.\n\nNão leve luz até a água à noite.\nAquela mulher se lembra da luz.\n\nViemos em quatro. Agora estou sozinho.\nHá mais papéis velhos ao redor do lago. Leia-os. É preciso saber para viver."
+   "Body": "A quem ler isto.\n\nEvite acender a luz o máximo que puder.\nAquela mulher persegue qualquer luz que vê.\n\nNão há tempo para escrever mais.\nHá registros antigos ao redor do lago. Procure e leia.\n\nVocê só vai escapar quando ela descansar em paz."
   },
   {
    "Title": "Registro da aldeia — A seca",
@@ -167,15 +225,15 @@
   },
   {
    "Title": "Página rasgada — letra de mulher",
-   "Body": "As tochas enchiam o pátio. Eu conhecia cada rosto.\n\nCorri para o portão dos fundos com a criança nos braços, mas muitas mãos agarraram meus tornozelos.\nEnquanto me debatia, ouvi o osso estalar.\n\nLevaram a criança. Rastejei atrás deles.\nQuando cheguei à água, só havia ondulações."
+   "Body": "As tochas encheram o quintal. O povo da aldeia veio levar o meu bebê.\n\nCorri para o portão dos fundos com a criança nos braços, mas muitas mãos agarraram meus tornozelos.\nAo me debater, o osso se partiu e não pude mais andar.\n\nEles levaram a criança para a beira da água. Fui atrás, rastejando.\nQuando cheguei à água, só havia ondulações.\n\nPreciso encontrar o meu bebê\n<font color=\"#B82020\">Onde você está? Onde você está? Onde você está? Onde você está? Onde você está? Onde você está?\nOnde você está? Onde você está? Onde você está? Onde você está? Onde você está? Onde você está?</font>"
   },
   {
    "Title": "Papel dobrado sob uma pedra",
-   "Body": "A mulher nunca mais andou.\nToda noite ela rastejava até a lagoa e tateava com as mãos o fundo raso.\nFingíamos não ver.\n\nCerta manhã, ela boiava sob o salgueiro, no meio da lagoa.\n\nRestava uma muda de roupa da criança, e nós a enterramos sob a torre de pedras.\nNem uma única vez chamamos a criança pelo nome."
+   "Body": "Certa manhã ela estava boiando sob o salgueiro, no meio do lago.\nNa mão, apertava uma camisinha de recém-nascido.\n\nSobrou uma muda de roupa da criança, e nós a enterramos sob o monte de pedras.\nNunca chegamos a chamá-la pelo nome."
   },
   {
    "Title": "Registro da aldeia — A última página",
-   "Body": "A partir daquele ano, crianças passaram a sumir à beira da água.\nToda criança que tiramos de lá tinha marcas de mãos nos tornozelos.\n\nEla procura o filho. Quando percebe que não é o dela, não solta. Leva consigo.\n\nUm monge disse que, se três potes forem enchidos com a água da lagoa, ela se aquieta por algum tempo.\nApenas se aquieta. Para lhe dar paz, disse ele, é preciso devolver o que foi da criança. Mas ninguém quis ir até o meio da lagoa."
+   "Body": "Crianças desaparecem na beira da água.\nCada criança que tiramos tinha marcas vermelhas de mãos nos tornozelos.\n\nEla está procurando o filho. Leva-as para o lago.\n\nUm monge disse que, enchendo três jarros com água do lago, ela se aquieta por um tempo.\nApenas se aquieta. Para acalmá-la é preciso devolver o que era da criança no meio do lago.\nMas ninguém quis ir até o meio do lago."
   }
  ]
 }
