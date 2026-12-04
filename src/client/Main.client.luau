@@ -293,6 +293,7 @@ local function onReviveKey(_: string, state: Enum.UserInputState)
 		if ((player:GetAttribute("ReviveTokens") :: number?) or 0) > 0 then
 			send("Revive")
 		else
+			send("ReviveBuying") -- 결제하는 동안 서버가 부활 제안을 붙잡아 둠
 			MarketplaceService:PromptProductPurchase(player, Config.Revive.ProductId)
 		end
 	end

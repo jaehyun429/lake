@@ -2,6 +2,7 @@
 -- 결제하면 부활권이 적립되고, 그때 쓰러져 있으면 바로 한 장을 씀. 못 쓴 부활권은 남아서 다음에 씀.
 -- Config.Revive.ProductId 가 0 이면 전부 꺼져 있음.
 local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
@@ -17,6 +18,7 @@ local ctx: {
 	revive: (Player) -> (),
 }
 local used: { [Player]: { Run: number, Count: number } } = {}
+local holds: { [Player]: number } = {} -- 이번에 쓰러진 뒤 결제 창 때문에 기다려 준 횟수
 
 function ReviveSystem.enabled(): boolean
 	return V.ProductId > 0
@@ -35,6 +37,7 @@ end
 -- 쓰러졌을 때: 부활 제안 시간을 알림 (클라이언트가 이 시각까지 버튼을 띄움)
 function ReviveSystem.offer(player: Player)
 	if ReviveSystem.canOffer(player) then
+		holds[player] = 0
 		player:SetAttribute("ReviveUntil", workspace:GetServerTimeNow() + V.OfferTime)
 	end
 end
@@ -74,12 +77,43 @@ function ReviveSystem.init(context: typeof(ctx))
 	ctx = context
 	Players.PlayerRemoving:Connect(function(player)
 		used[player] = nil
+		holds[player] = nil
 	end)
 	if not ReviveSystem.enabled() then
 		return
 	end
 	Net.on("Revive", function(player)
 		ReviveSystem.tryUse(player)
+	end)
+	-- 결제 창을 연 사람: 결제가 끝날 때까지 부활 제안(과 전멸 판정)을 붙잡아 둠.
+	-- 전에는 결제하는 사이에 제안 시간이 끝나 판이 끝나 버리면, 돈은 냈는데 부활이 안 되고 부활권만 남았음
+	Net.on("ReviveBuying", function(player)
+		local now = workspace:GetServerTimeNow()
+		local untilTime = (player:GetAttribute("ReviveUntil") :: number?) or 0
+		if not ReviveSystem.canOffer(player) or not ctx.isPlaying() or PlayerState.getStatus(player) ~= "Dead" or untilTime <= now then
+			return
+		end
+		if (holds[player] or 0) >= V.BuyHolds then
+			return
+		end
+		holds[player] = (holds[player] or 0) + 1
+		player:SetAttribute("ReviveUntil", math.max(untilTime, now + V.BuyTime))
+	end)
+	-- 결제 창이 닫혔을 때: 샀으면 영수증이 올 때까지 조금 더 기다리고, 취소했으면 곧 제안을 거둠
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId: number, productId: number, purchased: boolean)
+		if productId ~= V.ProductId then
+			return
+		end
+		local player = Players:GetPlayerByUserId(userId)
+		if not player or PlayerState.getStatus(player) ~= "Dead" or (holds[player] or 0) <= 0 then
+			return
+		end
+		local now = workspace:GetServerTimeNow()
+		local untilTime = (player:GetAttribute("ReviveUntil") :: number?) or 0
+		if untilTime <= now then
+			return
+		end
+		player:SetAttribute("ReviveUntil", now + (if purchased then 20 else 6))
 	end)
 	ReviveSystem.processReceipt = function(info)
 		if info.ProductId ~= V.ProductId then
