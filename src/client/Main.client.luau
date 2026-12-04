@@ -369,9 +369,9 @@ local function showJournal(pos: number)
 	openNoteAt = nil
 	journalPos = pos
 	local hint = if touch
-		then string.format("찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘", pos, #list)
-		else string.format("찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기", pos, #list, #list)
-	HUD.showNote(title or def.Title, body or def.Body, hint)
+		then string.format("찾은 쪽지 %d / %d", pos, #list)
+		else string.format("찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기", pos, #list)
+	HUD.showNote(title or def.Title, body or def.Body, hint, true, pos > 1, pos < #list)
 	playUi(Config.Sounds.Paper, 0.6, 1, 3)
 end
 -- [N]: 열려 있으면 닫고, 닫혀 있으면 가장 최근에 찾은 쪽지를 엶
@@ -390,16 +390,32 @@ local function toggleJournal()
 	end
 	showJournal(table.find(list, newestNote) or #list)
 end
--- 터치 버튼: 누를 때마다 다음 쪽지, 마지막 다음에는 닫힘
-local function nextJournal()
-	if journalPos == 0 then
-		toggleJournal()
-	elseif journalPos >= #foundNotes() then
-		closeNote()
-	else
-		showJournal(journalPos + 1)
+-- 쪽지를 앞뒤로 넘김 (화면의 ‹ › 단추, 방향키)
+local function turnJournal(step: number)
+	if journalPos > 0 then
+		local pos = journalPos + step
+		if pos >= 1 and pos <= #foundNotes() then
+			showJournal(pos)
+		end
 	end
 end
+HUD.setNoteHandlers({
+	Prev = function()
+		turnJournal(-1)
+	end,
+	Next = function()
+		turnJournal(1)
+	end,
+	Close = function()
+		closeNote()
+	end,
+})
+ContextActionService:BindAction("DeadLakeJournalTurn", function(_, state, input)
+	if state == Enum.UserInputState.Begin and journalPos > 0 then
+		turnJournal(if input.KeyCode == Enum.KeyCode.Left then -1 else 1)
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.Left, Enum.KeyCode.Right)
 ContextActionService:BindAction("DeadLakeJournal", function(_, state)
 	if state == Enum.UserInputState.Begin then
 		toggleJournal()
@@ -637,7 +653,7 @@ if touch then
 	end)
 	TouchControls.add("Journal", "쪽지", -2, 0, 1, Color3.fromRGB(70, 58, 40), function(down)
 		if down then
-			nextJournal()
+			toggleJournal()
 		end
 	end)
 	-- 상황에 맞는 버튼만 보임

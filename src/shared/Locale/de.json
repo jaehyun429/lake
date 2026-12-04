@@ -224,8 +224,8 @@
   "쪽지 다시 보기": "Zettel erneut lesen",
   "쪽지": "Zettel",
   "아직 찾은 쪽지가 없습니다.": "Noch keine Zettel gefunden.",
-  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Gefundene Zettel {1} / {2} · [1]~[{3}] wählen · [N] schließen",
-  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Gefundene Zettel {1} / {2} · tippen für den nächsten · schließt nach dem letzten"
+  "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Gefundene Zettel {1} / {2} · [←][→] blättern · [N] schließen",
+  "찾은 쪽지 %d / %d": "Gefundene Zettel {1} / {2}"
  },
  "Notes": [
   {

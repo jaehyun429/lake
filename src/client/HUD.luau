@@ -159,6 +159,11 @@ local resultReason: TextLabel
 local spectateLabel: TextLabel
 local helpLabel: Frame
 local noteHint: TextLabel
+-- 쪽지 다시 보기에서만 보이는 단추: 닫기(×), 앞 쪽지(‹), 다음 쪽지(›)
+local noteClose: TextButton
+local notePrev: TextButton
+local noteNext: TextButton
+local noteHandlers: { Prev: () -> (), Next: () -> (), Close: () -> () }? = nil
 
 -- 왼쪽 아래 쌓기: 조작 안내(키 칸 목록)가 떠 있으면 하트와 쪽지 수를 그 위로 올리고, 없으면 원래 자리로
 local function stackLeft()
@@ -484,6 +489,39 @@ function HUD.init()
 		TextYAlignment = Enum.TextYAlignment.Top,
 		LineHeight = 1.25,
 	})
+	local function noteButton(text: string, pos: UDim2, size: UDim2, onClick: () -> ()): TextButton
+		local b = Instance.new("TextButton")
+		b.Size = size
+		b.Position = pos
+		b.BackgroundColor3 = Color3.fromRGB(92, 78, 52)
+		b.BackgroundTransparency = 0.15
+		b.AutoButtonColor = true
+		b.Text = text
+		b.TextSize = 24
+		b.Font = FONT_BOLD
+		b.TextColor3 = Color3.fromRGB(240, 230, 205)
+		b.Visible = false
+		b.Parent = noteFrame
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+		b.Activated:Connect(onClick)
+		return b
+	end
+	noteClose = noteButton("×", UDim2.new(1, -48, 0, 10), UDim2.fromOffset(38, 38), function()
+		if noteHandlers then
+			noteHandlers.Close()
+		end
+	end)
+	noteClose.Modal = true -- 떠 있는 동안 마우스가 풀려서 단추를 누를 수 있음 (1인칭에서는 평소 마우스가 잠겨 있음)
+	notePrev = noteButton("‹", UDim2.new(0, 24, 1, -46), UDim2.fromOffset(52, 34), function()
+		if noteHandlers then
+			noteHandlers.Prev()
+		end
+	end)
+	noteNext = noteButton("›", UDim2.new(0, 84, 1, -46), UDim2.fromOffset(52, 34), function()
+		if noteHandlers then
+			noteHandlers.Next()
+		end
+	end)
 	noteHint = label(noteFrame, {
 		Size = UDim2.new(1, -56, 0, 20),
 		Position = UDim2.new(0, 28, 1, -38),
@@ -654,8 +692,17 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 end
 
 -- hint = 아래 귀퉁이의 안내 한 줄 (없으면 그 자리에서 읽을 때의 기본 안내)
-function HUD.showNote(title: string, body: string, hint: string?)
+-- 쪽지 다시 보기의 단추들이 눌렸을 때 부를 함수
+function HUD.setNoteHandlers(handlers: typeof(noteHandlers))
+	noteHandlers = handlers
+end
+
+-- paging = 다시 보기로 연 것 (닫기·넘기기 단추를 보임). canPrev/canNext = 앞·다음 쪽지가 있는지
+function HUD.showNote(title: string, body: string, hint: string?, paging: boolean?, canPrev: boolean?, canNext: boolean?)
 	noteHint.Text = hint or "[E] 닫기 · 멀어지면 닫힘"
+	noteClose.Visible = paging == true
+	notePrev.Visible = paging == true and canPrev == true
+	noteNext.Visible = paging == true and canNext == true
 	if not noteBody:FindFirstChildOfClass("UITextSizeConstraint") then
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MinTextSize = 12

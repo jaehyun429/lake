@@ -224,8 +224,8 @@
   "쪽지 다시 보기": "Notları yeniden oku",
   "쪽지": "Notlar",
   "아직 찾은 쪽지가 없습니다.": "Henüz not bulunmadı.",
-  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Bulunan notlar {1} / {2} · [1]~[{3}] seç · [N] kapat",
-  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Bulunan notlar {1} / {2} · sonraki için dokun · sonuncudan sonra kapanır"
+  "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Bulunan notlar {1} / {2} · [←][→] çevir · [N] kapat",
+  "찾은 쪽지 %d / %d": "Bulunan notlar {1} / {2}"
  },
  "Notes": [
   {

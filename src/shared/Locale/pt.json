@@ -224,8 +224,8 @@
   "쪽지 다시 보기": "Reler bilhetes",
   "쪽지": "Bilhetes",
   "아직 찾은 쪽지가 없습니다.": "Nenhum bilhete encontrado ainda.",
-  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Bilhetes encontrados {1} / {2} · [1]~[{3}] escolher · [N] fechar",
-  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Bilhetes encontrados {1} / {2} · toque para o próximo · fecha após o último"
+  "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Bilhetes encontrados {1} / {2} · [←][→] virar · [N] fechar",
+  "찾은 쪽지 %d / %d": "Bilhetes encontrados {1} / {2}"
  },
  "Notes": [
   {
