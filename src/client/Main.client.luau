@@ -433,6 +433,18 @@ ContextActionService:BindAction("DeadLakeJarHitTest", function(_, state)
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.J)
 
+-- 항아리 소리 후보 골라 듣기: 관리자 모드에서 K 를 누를 때마다 다음 후보가 남 (화면에 번호가 뜸)
+local jarChoice = 0
+ContextActionService:BindAction("DeadLakeJarHitChoice", function(_, state)
+	if state == Enum.UserInputState.Begin and player:GetAttribute("Admin") == true then
+		local list = Config.Sounds.JarHitChoices
+		jarChoice = jarChoice % #list + 1
+		HUD.banner(string.format("%d / %d", jarChoice, #list), 2)
+		Effects.jarHit(list[jarChoice])
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.K)
+
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
 	if state == Enum.UserInputState.Begin then

@@ -591,12 +591,13 @@ local function playOnce(id: string, volume: number, pitch: number)
 end
 
 -- 항아리가 가득 찼을 때: 쿵 하는 큰 소리와 낮은 울림, 화면 흔들림
-function Effects.jarHit()
+-- sound = 다른 소리로 들어 볼 때 (관리자 미리 듣기)
+function Effects.jarHit(sound: string?)
 	local S = Config.Scare
 	if S.JarHitShake <= 0 then
 		return
 	end
-	playOnce(Config.Sounds.JarHit, S.JarHitVolume, 1)
+	playOnce(sound or Config.Sounds.JarHit, S.JarHitVolume, 1)
 	playOnce(Config.Sounds.Rumble, S.JarHitVolume * 0.7, 1.1)
 	Effects.shake(S.JarHitTime, S.JarHitShake)
 	Effects.flash(0.55, S.JarHitTime)
