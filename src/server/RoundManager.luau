@@ -40,6 +40,8 @@ local pendingDifficulty = Config.Difficulty.Default
 local runStartClock = 0 -- 판이 시작된 때 (탈출 기록 계산용)
 -- 이번 판에서 탈출한 사람들 (명예의 전당에 같이 적힘). 쓰러진 사람은 들어가지 않음
 local runEscaped: { { UserId: number, Centis: number, Best: boolean } } = {}
+-- 이번 판의 팀 기록: 가장 먼저 탈출한 사람의 시간. 뒤따라 탈출한 팀원도 이 시간으로 올라가 한 줄로 묶임
+local runTeamTime: number? = nil
 local trapMult = 1
 local baseValues: { [string]: number }? = nil -- 난이도를 적용하기 전의 기본 수치
 local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
@@ -459,11 +461,19 @@ local function onEscaped(player: Player)
 	Net.notify(player, "탈출했습니다! 남은 팀원을 기다리는 중...", 4)
 	-- 탈출 기록: 판 시작부터 문을 나서기까지. 명예의 전당에 올림 (관리자 모드를 쓴 판은 제외)
 	local elapsed = os.clock() - runStartClock
+	local counted = player:GetAttribute("AdminUsed") ~= true and player:GetAttribute("RecordVoid") ~= true
+	if counted then
+		-- 팀 기록은 가장 먼저 탈출한 사람의 시간. 뒤따라 나온 팀원도 같은 시간으로 올라감
+		if not runTeamTime then
+			runTeamTime = elapsed
+		end
+		elapsed = runTeamTime :: number
+	end
 	local record = HallOfFame.format(math.floor(elapsed * 100 + 0.5))
 	local escapeRun = runId
 	task.spawn(function()
 		local best = false
-		if player:GetAttribute("AdminUsed") ~= true and player:GetAttribute("RecordVoid") ~= true then
+		if counted then
 			local list = runEscaped
 			local improved, centis = HallOfFame.submit(player, difficulty, elapsed)
 			best = improved
@@ -545,6 +555,7 @@ local function startRun(players: { Player }, difficulty: string)
 	StatsSystem.onRunStart(players)
 	runStartClock = os.clock()
 	runEscaped = {}
+	runTeamTime = nil
 	for _, p in players do
 		p:SetAttribute("AdminUsed", p:GetAttribute("Admin") == true)
 		AntiCheat.resetRun(p)

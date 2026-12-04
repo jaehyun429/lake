@@ -187,8 +187,8 @@ local function fitRow(label: TextLabel, head: string, name: string, tail: string
 end
 
 local function refresh()
-	lookups = 0
 	for _, difficulty in Config.Difficulty.Order do
+		lookups = 0 -- 난이도마다 따로 셈 (앞 난이도가 한도를 다 써서 뒤 난이도 명단을 못 읽는 일이 없게)
 		local labels = rowLabels[difficulty]
 		local ds = storeFor(difficulty)
 		if labels and ds then
@@ -200,11 +200,19 @@ local function refresh()
 				local list = page:GetCurrentPage()
 				local records = {}
 				local seenRun: { [string]: boolean } = {}
+				-- 이미 적힌 줄의 팀원들: 같은 시간으로 올라온 그 사람의 줄은 명단을 읽지 않고도 같은 판으로 묶음
+				local claimed: { [number]: number } = {}
 				for _, entry in ipairs(list) do
 					local userId = tonumber(entry.key) or 0
+					if H.MergeRuns and claimed[userId] == entry.value then
+						continue
+					end
 					local team, run = teamOf(difficulty, userId, entry.value)
 					if not (H.MergeRuns and seenRun[run]) then
 						seenRun[run] = true
+						for _, id in team do
+							claimed[id] = entry.value
+						end
 						local who = {}
 						for _, id in team do
 							table.insert(who, nameOf(id))
