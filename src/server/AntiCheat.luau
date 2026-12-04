@@ -109,7 +109,7 @@ local function check(player: Player, dt: number)
 	local good = t.Good :: CFrame
 	local moved = Vector3.new(root.Position.X - good.Position.X, 0, root.Position.Z - good.Position.Z).Magnitude
 	if moved > t.Budget + C.Slack then
-		strike(player, t, root, good, string.format("속도 %.0f스터드", moved))
+		strike(player, t, root, good, string.format("speed %.0f studs", moved))
 		return
 	end
 	t.Budget = math.max(0, t.Budget - moved)
@@ -121,7 +121,7 @@ local function check(player: Player, dt: number)
 	else
 		t.Air += dt
 		if t.Air >= C.FlyTime and t.Ground then
-			strike(player, t, root, t.Ground :: CFrame, "비행")
+			strike(player, t, root, t.Ground :: CFrame, "fly")
 		end
 	end
 end

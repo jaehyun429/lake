@@ -132,14 +132,7 @@ function ReviveSystem.init(context: typeof(ctx))
 			return Enum.ProductPurchaseDecision.NotProcessedYet
 		end
 		if not ReviveSystem.tryUse(player) then
-			warn(
-				string.format(
-					"[DeadLake] 부활 결제: 바로 쓰지 못해 부활권으로 남김: %s (판 진행 %s, 상태 %s)",
-					player.Name,
-					tostring(ctx.isPlaying()),
-					PlayerState.getStatus(player)
-				)
-			)
+			warn("[DeadLake] 부활 결제: 바로 쓰지 못해 부활권으로 남김:", player.Name, ctx.isPlaying(), PlayerState.getStatus(player))
 			Net.notify(
 				player,
 				string.format("부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.", StatsSystem.tokens(player)),
