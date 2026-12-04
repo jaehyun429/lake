@@ -183,7 +183,7 @@ end
 -- 모닥불이 이 사람을 지켜 주는 중인가: 캠프 안에 있고, 지켜 주는 시간이 남아 있을 때만.
 -- (전에는 캠프에만 있으면 끝없이 안전해서, 한 명이 캠프에서 귀신을 붙잡아 두는 꼼수가 됐음)
 local function protected(player: Player, pos: Vector3): boolean
-	if not inSafe(pos) then
+	if M.SafeTime <= 0 or not inSafe(pos) then
 		return false
 	end
 	local s = states[player]
