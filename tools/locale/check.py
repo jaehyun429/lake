@@ -49,7 +49,7 @@ for t in lits:
         elif t == "귀신: ": continue
         else: t = "서쪽 돌탑" + t
     tests.append(t)
-tests += ["1.  호수에서 물을 길어 사당의 항아리 세 개를 채울 것.", "2 / 3 · 중간", "2 / 3 · 어려움\\n4", "3명"]
+tests += ["1.  물가의 푸르게 빛나는 자리에서 물을 길어, 사당의 항아리 세 개를 채울 것.", "2 / 3 · 중간", "2 / 3 · 어려움\\n4", "3명"]
 def table(d):
     return "{" + ",".join("[" + json.dumps(k, ensure_ascii=False) + "]=" + json.dumps(v, ensure_ascii=False) for k, v in d.items()) + "}"
 engine = (loc / "init.luau").read_text()

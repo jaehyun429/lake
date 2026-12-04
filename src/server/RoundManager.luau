@@ -551,11 +551,11 @@ local function startRun(players: { Player }, difficulty: string)
 	setObjective(string.format("호수에서 물을 길어 항아리 %d개를 채우자", target()))
 	Net.notifyAll(
 		string.format(
-			"[%s] 호수에서 물을 길어 주변 항아리 %d개를 채우세요. 랜턴(F)을 켜면 덫이 보이지만 귀신에게 발각됩니다.",
+			"[%s] 물가에서 푸르게 빛나는 자리를 찾아 물을 긷고, 사당의 항아리 %d개를 채우세요. 랜턴(F)을 켜면 그 여자가 곧바로 찾아옵니다.",
 			Config.Difficulty.Levels[gs:GetAttribute("Difficulty") :: string].Name,
 			target()
 		),
-		8
+		10
 	)
 	-- 처음 안내: 차례로 한 줄씩
 	runId += 1

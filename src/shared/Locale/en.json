@@ -99,7 +99,6 @@
   "탈출했습니다! 남은 팀원을 기다리는 중...": "You escaped! Waiting for the rest of the team...",
   "%s님이 탈출했습니다!": "{1} escaped!",
   "호수에서 물을 길어 항아리 %d개를 채우자": "Carry water from the lake and fill {1} jars",
-  "[%s] 호수에서 물을 길어 주변 항아리 %d개를 채우세요. 랜턴(F)을 켜면 덫이 보이지만 귀신에게 발각됩니다.": "[{1}] Carry water from the lake and fill the {2} jars around it. Your lantern (F) shows traps, but the ghost will notice you.",
   "밤이 이미 시작됐습니다. 캠프에서 합류합니다.": "The night has already begun. You join from the camp.",
   "살목지로 이동합니다...": "Heading to Dead Lake...",
   "서버 이동에 실패해 이 서버에서 시작합니다.": "Could not move to a new server. Starting on this one.",
@@ -117,14 +116,11 @@
   "캠프 양옆의 방(1~4번)에 들어가세요. 먼저 들어간 사람이 인원을 정합니다": "Step into a room (1-4) on either side of the camp. The first one in sets the party size",
   "살목지에서 살아 나가는 법": "How to leave Dead Lake alive",
   "%d.  %s": "{1}.  {2}",
-  "호수에서 물을 길어 사당의 항아리 세 개를 채울 것.": "Carry water from the lake and fill the three shrine jars.",
-  "랜턴을 켜면 덫이 보이지만, 호수의 그것이 알아챈다.": "Your lantern shows the traps, but the thing in the lake will notice.",
   "쫓기면 랜턴을 끄고 달려라. 발목을 잡히면 스페이스바 연타.": "If it chases you, lantern off and run. If it grabs your ankle, mash SPACE.",
   "항아리를 다 채워도 끝이 아니다.\n그 다음은... 떨어진 쪽지들을 읽어라.": "Filling the jars is not the end.\nWhat comes next... read the notes on the ground.",
   "쉬움": "Easy",
   "중간": "Normal",
   "어려움": "Hard",
-  "양동이를 들고 물가에서 물을 길어, 항아리에 부으세요. 항아리 하나를 채우려면 여러 번 날라야 합니다.": "Take your bucket, draw water at the shore and pour it into a jar. One jar takes several trips.",
   "곳곳에 낡은 쪽지가 떨어져 있습니다. 랜턴을 켜고 읽으면 이 호수의 사연을 알 수 있습니다.": "Old notes lie scattered around. Read them by lantern light to learn the story of this lake.",
   "발목을 잡히면 스페이스바를 연타해 뿌리치세요. 스스로 뿌리칠 수 있는 횟수는 정해져 있습니다.": "If it grabs your ankle, mash SPACE to break free. You can only do that a limited number of times.",
   "귀신이 쫓아오면 랜턴을 끄는 것만으로는 숨을 수 없습니다. 랜턴을 끄고 달려서 멀리 떨어져야 놓칩니다.": "Once the ghost is chasing you, turning off the lantern is not enough. Lantern off, then run until you are far away.",
@@ -219,7 +215,12 @@
   "팀원들을 놀래켰습니다!": "You scared your teammates!",
   "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Shows the ghost's face\non every teammate's screen",
   "물 긷기 · 붓기": "Draw · pour water",
-  "양동이 버리기": "Drop bucket"
+  "양동이 버리기": "Drop bucket",
+  "[%s] 물가에서 푸르게 빛나는 자리를 찾아 물을 긷고, 사당의 항아리 %d개를 채우세요. 랜턴(F)을 켜면 그 여자가 곧바로 찾아옵니다.": "[{1}] Find a spot at the water's edge that glows blue, draw water there, and fill {2} shrine jars. Turn on your lantern (F) and that woman comes for you at once.",
+  "물은 아무 데서나 뜰 수 없습니다. 호수 둘레에 푸르게 빛나는 자리가 세 곳 있습니다. 거기서 [E] 를 누르고 가만히 서 있으면 양동이가 찹니다.": "You cannot draw water just anywhere. There are three spots around the lake that glow blue. Press [E] there and stand still until your bucket fills.",
+  "찬 양동이를 사당의 항아리 앞으로 가져가 [E] 를 길게 눌러 부으세요. 항아리 하나를 채우려면 여러 번 날라야 합니다.": "Carry the full bucket to a shrine jar and hold [E] to pour. One jar takes several trips.",
+  "물가의 푸르게 빛나는 자리에서 물을 길어, 사당의 항아리 세 개를 채울 것.": "Draw water at a spot that glows blue by the shore, and fill the three shrine jars.",
+  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "The lantern shows the traps, but that woman comes for you at once."
  },
  "Notes": [
   {

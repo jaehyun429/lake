@@ -36,6 +36,12 @@ end
 
 local function placeOf(place: string, map: any): Vector3?
 	if place == "Camp" then
+		-- 첫 쪽지: 호숫가에서 시작할 때는 출발 자리 바로 앞(호수 쪽으로 몇 걸음)에 둠.
+		-- 전에는 등 뒤의 모닥불 옆에 있어서, 앞으로만 가는 사람들이 못 보고 지나쳤음
+		if Config.Round.StartAtLake then
+			local dir = (M.Stations[1].Direction :: Vector3).Unit
+			return M.LakeCenter + dir * (M.LakeRadius + M.BeachWidth + Config.Round.StartDistance - Config.Round.FirstNoteAhead)
+		end
 		return M.CampCenter + Vector3.new(7, 0, -5)
 	end
 	for _, def in M.Shrines do
