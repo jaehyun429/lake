@@ -225,7 +225,13 @@
   "쪽지": "Biglietti",
   "아직 찾은 쪽지가 없습니다.": "Nessun biglietto trovato finora.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Biglietti trovati {1} / {2} · [←][→] sfoglia · [N] chiudi",
-  "찾은 쪽지 %d / %d": "Biglietti trovati {1} / {2}"
+  "찾은 쪽지 %d / %d": "Biglietti trovati {1} / {2}",
+  "물 긷는 중": "Stai attingendo l'acqua",
+  "움직이면 물이 흔들립니다": "Muovendoti l'acqua si rovescia",
+  "발목을 잡혔다!": "Ti ha afferrato la caviglia!",
+  "연타": "Premi a raffica",
+  "뿌리치기 버튼 연타": "Premi a raffica il pulsante Liberati",
+  "팀원의 구조를 기다리세요": "Aspetta che un compagno ti salvi"
  },
  "Notes": [
   {

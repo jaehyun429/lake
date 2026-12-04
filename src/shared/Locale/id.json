@@ -225,7 +225,13 @@
   "쪽지": "Catatan",
   "아직 찾은 쪽지가 없습니다.": "Belum ada catatan yang ditemukan.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Catatan ditemukan {1} / {2} · [←][→] balik · [N] tutup",
-  "찾은 쪽지 %d / %d": "Catatan ditemukan {1} / {2}"
+  "찾은 쪽지 %d / %d": "Catatan ditemukan {1} / {2}",
+  "물 긷는 중": "Menimba air",
+  "움직이면 물이 흔들립니다": "Bergerak membuat air tumpah",
+  "발목을 잡혔다!": "Dia mencengkeram pergelangan kakimu!",
+  "연타": "Tekan cepat",
+  "뿌리치기 버튼 연타": "Tekan cepat tombol Lepas",
+  "팀원의 구조를 기다리세요": "Tunggu teman menyelamatkanmu"
  },
  "Notes": [
   {

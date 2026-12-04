@@ -757,10 +757,9 @@ local function buildStations(folder: Folder, info: MapInfo)
 			Name = "Marker",
 			Size = Vector3.new(1.6, 0.3, 1.6),
 			Position = markerPos,
-			Color = Color3.fromRGB(90, 130, 160),
-			Material = Enum.Material.Neon,
-			Transparency = 0.6,
+			Transparency = 1, -- 상호작용 자리만 잡는 보이지 않는 판. 눈에 보이는 것은 아래의 빛기둥·반딧불·말뚝
 			CanCollide = false,
+			CanQuery = false,
 			Parent = m,
 		})
 		local prompt = Instance.new("ProximityPrompt")
@@ -772,7 +771,95 @@ local function buildStations(folder: Folder, info: MapInfo)
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = marker
 		-- 이름표는 띄우지 않음. 푸른 빛으로만 물 긷는 곳을 알림 (가까이 가면 E 안내에 이름이 나옴)
-		Util.pointLight(marker, Color3.fromRGB(90, 140, 190), 9, 0.2)
+		local SPOT = Color3.fromRGB(150, 205, 240)
+		Util.pointLight(marker, SPOT, Config.Fill.SpotRange, Config.Fill.SpotLight)
+		-- 위로 가늘어지며 사라지는 옅은 빛기둥: 멀리서도 자리가 보임
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, -0.4, 0)
+		a0.Parent = marker
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, Config.Fill.SpotBeamHeight, 0)
+		a1.Parent = marker
+		local shaft = Instance.new("Beam")
+		shaft.Attachment0 = a0
+		shaft.Attachment1 = a1
+		shaft.FaceCamera = true
+		shaft.Width0 = 1.5
+		shaft.Width1 = 0.15
+		shaft.Color = ColorSequence.new(SPOT)
+		shaft.LightEmission = 1
+		shaft.LightInfluence = 0
+		shaft.Transparency =
+			NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(0.5, 0.88), NumberSequenceKeypoint.new(1, 1) })
+		shaft.Segments = 1
+		shaft.Parent = marker
+		-- 물 위로 천천히 떠오르는 푸른 반딧불
+		local motes = Instance.new("ParticleEmitter")
+		motes.Rate = 4
+		motes.Lifetime = NumberRange.new(2.5, 4.5)
+		motes.Speed = NumberRange.new(0.3, 0.9)
+		motes.SpreadAngle = Vector2.new(70, 70)
+		motes.Acceleration = Vector3.new(0, 0.35, 0)
+		motes.Drag = 0.6
+		motes.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.3, 0.16), NumberSequenceKeypoint.new(1, 0.04) })
+		motes.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.15), NumberSequenceKeypoint.new(1, 1) })
+		motes.Color = ColorSequence.new(Color3.fromRGB(190, 228, 250))
+		motes.LightEmission = 1
+		motes.LightInfluence = 0
+		motes.Parent = marker
+		-- 물가에 박아 둔 낡은 말뚝과, 거기 매달린 표주박·흰 종이 (여기가 물 긷는 자리라는 표시)
+		local ground = markerPos - Vector3.new(0, 0.85, 0)
+		local stakeAt = ground - side * 1.5
+		local stakeCf = CFrame.new(stakeAt + Vector3.new(0, 1.5, 0)) * CFrame.Angles(math.rad(5), rng:NextNumber(0, math.pi), math.rad(-4))
+		Util.part({
+			Name = "Stake",
+			Size = Vector3.new(0.32, 3.6, 0.32),
+			CFrame = stakeCf,
+			Color = Color3.fromRGB(58, 46, 36),
+			Material = Enum.Material.Wood,
+			CanCollide = false,
+			Parent = m,
+		})
+		Util.part({
+			Name = "Peg",
+			Size = Vector3.new(1.1, 0.16, 0.16),
+			CFrame = stakeCf * CFrame.new(0.35, 1.3, 0),
+			Color = Color3.fromRGB(50, 40, 32),
+			Material = Enum.Material.Wood,
+			CanCollide = false,
+			Parent = m,
+		})
+		local hang = (stakeCf * CFrame.new(0.8, 1.3, 0)).Position
+		Util.part({
+			Name = "Cord",
+			Size = Vector3.new(0.06, 0.8, 0.06),
+			Position = hang - Vector3.new(0, 0.4, 0),
+			Color = Color3.fromRGB(128, 108, 66),
+			Material = Enum.Material.Fabric,
+			CanCollide = false,
+			CastShadow = false,
+			Parent = m,
+		})
+		Util.part({
+			Name = "Gourd",
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(0.62, 0.62, 0.62),
+			Position = hang - Vector3.new(0, 1.05, 0),
+			Color = Color3.fromRGB(150, 122, 78),
+			Material = Enum.Material.Wood,
+			CanCollide = false,
+			Parent = m,
+		})
+		Util.part({
+			Name = "Paper",
+			Size = Vector3.new(0.28, 0.7, 0.03),
+			CFrame = stakeCf * CFrame.new(0, 0.9, 0.18),
+			Color = Color3.fromRGB(214, 206, 188),
+			Material = Enum.Material.Fabric,
+			CanCollide = false,
+			CastShadow = false,
+			Parent = m,
+		})
 		-- 물가에 놓인 낡은 양동이 (Bucket 메시가 있을 때만)
 		local prop = Assets.spawn("Bucket", m, { Height = Config.Assets.BucketHeight, CanCollide = false })
 		if prop then

@@ -225,7 +225,13 @@
   "쪽지": "Notlar",
   "아직 찾은 쪽지가 없습니다.": "Henüz not bulunmadı.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Bulunan notlar {1} / {2} · [←][→] çevir · [N] kapat",
-  "찾은 쪽지 %d / %d": "Bulunan notlar {1} / {2}"
+  "찾은 쪽지 %d / %d": "Bulunan notlar {1} / {2}",
+  "물 긷는 중": "Su çekiliyor",
+  "움직이면 물이 흔들립니다": "Hareket edersen su dökülür",
+  "발목을 잡혔다!": "Bileğini yakaladı!",
+  "연타": "Art arda bas",
+  "뿌리치기 버튼 연타": "Kurtul düğmesine art arda bas",
+  "팀원의 구조를 기다리세요": "Takım arkadaşının kurtarmasını bekle"
  },
  "Notes": [
   {

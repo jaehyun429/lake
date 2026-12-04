@@ -131,10 +131,15 @@ local banner: TextLabel
 local gaugeFrame: Frame
 local gaugeFill: Frame
 local gaugeText: TextLabel
+local gaugePercent: TextLabel
+local gaugeHead: Frame
 local mashFrame: Frame
 local mashFill: Frame
 local mashBg: Frame
-local mashLabel: TextLabel
+local mashKey: Frame
+local mashKeyEdge: UIStroke
+local mashKeyHint: TextLabel
+local mashSub: TextLabel
 local hintLabel: TextLabel
 local hintShown = false
 local notesLabel: TextLabel
@@ -396,39 +401,115 @@ function HUD.init()
 		BackgroundTransparency = 1,
 	})
 
-	gaugeFrame = frame(gui, { Size = UDim2.fromOffset(340, 20), Position = UDim2.new(0.5, -170, 0.78, 0), BackgroundTransparency = 0.2, Visible = false })
-	Instance.new("UICorner", gaugeFrame).CornerRadius = UDim.new(0, 6)
-	gaugeFill = frame(gaugeFrame, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(70, 140, 190), BackgroundTransparency = 0 })
-	Instance.new("UICorner", gaugeFill).CornerRadius = UDim.new(0, 6)
-	gaugeText = label(
-		gaugeFrame,
-		{ Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, -26), Text = "물 긷는 중 - 가만히 서 있으세요", TextSize = 16 }
-	)
+	-- 물 긷기 게이지: 얇은 선 하나가 차오르고 끝에 빛나는 점이 따라감. 위에는 짧은 글과 퍼센트만
+	local WATER = Color3.fromRGB(158, 208, 232)
+	gaugeFrame = frame(gui, { Size = UDim2.fromOffset(300, 44), Position = UDim2.new(0.5, -150, 0.78, 0), BackgroundTransparency = 1, Visible = false })
+	gaugeText = label(gaugeFrame, {
+		Size = UDim2.new(1, -60, 0, 20),
+		Position = UDim2.fromOffset(0, 0),
+		Text = "물 긷는 중",
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(226, 232, 236),
+		TextStrokeTransparency = 0.7,
+	})
+	gaugePercent = label(gaugeFrame, {
+		Size = UDim2.fromOffset(60, 20),
+		Position = UDim2.new(1, -60, 0, 0),
+		Text = "0%",
+		TextSize = 15,
+		Font = FONT_BOLD,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextColor3 = WATER,
+		TextStrokeTransparency = 0.7,
+	})
+	local gaugeTrack = frame(gaugeFrame, {
+		Size = UDim2.new(1, 0, 0, 2),
+		Position = UDim2.fromOffset(0, 30),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 0.82,
+	})
+	-- 양 끝의 짧은 눈금
+	for _, x in { 0, 1 } do
+		frame(gaugeFrame, {
+			Size = UDim2.fromOffset(1, 9),
+			Position = UDim2.new(x, -x, 0, 26),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 0.55,
+		})
+	end
+	gaugeFill = frame(gaugeTrack, { Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = WATER, BackgroundTransparency = 0 })
+	local gaugeFade = Instance.new("UIGradient")
+	gaugeFade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(1, 0) })
+	gaugeFade.Parent = gaugeFill
+	-- 선 끝을 따라가는 빛나는 점 (바깥의 옅은 빛 + 안쪽의 밝은 점)
+	gaugeHead = frame(gaugeTrack, {
+		Size = UDim2.fromOffset(18, 18),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		BackgroundColor3 = WATER,
+		BackgroundTransparency = 0.78,
+	})
+	Instance.new("UICorner", gaugeHead).CornerRadius = UDim.new(1, 0)
+	local gaugeDot = frame(gaugeHead, {
+		Size = UDim2.fromOffset(6, 6),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(240, 250, 255),
+		BackgroundTransparency = 0,
+	})
+	Instance.new("UICorner", gaugeDot).CornerRadius = UDim.new(1, 0)
 
-	-- 발목 탈출 연타
-	mashFrame = frame(gui, {
-		Size = UDim2.fromOffset(420, 110),
-		Position = UDim2.new(0.5, -210, 0.6, 0),
-		BackgroundColor3 = Color3.fromRGB(40, 8, 8),
-		BackgroundTransparency = 0.25,
+	-- 발목 탈출 연타: 붉은 한 줄 글 아래 키 모양 칸(누를 때마다 눌리는 듯 움찔함)과 얇은 붉은 선
+	local BLOOD = Color3.fromRGB(226, 62, 52)
+	mashFrame = frame(gui, { Size = UDim2.fromOffset(340, 132), Position = UDim2.new(0.5, -170, 0.58, 0), BackgroundTransparency = 1, Visible = false })
+	label(mashFrame, {
+		Size = UDim2.new(1, 0, 0, 34),
+		Position = UDim2.fromOffset(0, 0),
+		Text = "발목을 잡혔다!",
+		TextSize = 28,
+		Font = FONT_BOLD,
+		TextColor3 = BLOOD,
+		TextStrokeTransparency = 0.35,
+	})
+	mashKey = frame(mashFrame, {
+		Size = UDim2.fromOffset(132, 40),
+		Position = UDim2.new(0.5, -104, 0, 48),
+		BackgroundColor3 = Color3.fromRGB(16, 14, 14),
+		BackgroundTransparency = 0.2,
+	})
+	Instance.new("UICorner", mashKey).CornerRadius = UDim.new(0, 6)
+	mashKeyEdge = Instance.new("UIStroke")
+	mashKeyEdge.Color = Color3.fromRGB(255, 255, 255)
+	mashKeyEdge.Transparency = 0.55
+	mashKeyEdge.Thickness = 1.5
+	mashKeyEdge.Parent = mashKey
+	label(mashKey, { Size = UDim2.fromScale(1, 1), Text = "SPACE", TextSize = 17, Font = FONT_BOLD, TextColor3 = Color3.fromRGB(238, 234, 226) })
+	mashKeyHint = label(mashFrame, {
+		Size = UDim2.fromOffset(90, 40),
+		Position = UDim2.new(0.5, 40, 0, 48),
+		Text = "연타",
+		TextSize = 19,
+		Font = FONT_BOLD,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(238, 234, 226),
+	})
+	-- 키 칸이 없을 때(터치 기기·뿌리칠 힘이 없을 때) 그 자리에 뜨는 한 줄
+	mashSub = label(mashFrame, {
+		Size = UDim2.new(1, 0, 0, 40),
+		Position = UDim2.fromOffset(0, 48),
+		Text = "",
+		TextSize = 19,
+		TextColor3 = Color3.fromRGB(238, 234, 226),
 		Visible = false,
 	})
-	Instance.new("UICorner", mashFrame).CornerRadius = UDim.new(0, 12)
-	mashLabel = label(mashFrame, {
-		Size = UDim2.new(1, 0, 0, 60),
-		Position = UDim2.fromOffset(0, 8),
-		Text = "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!",
-		TextSize = 22,
-		Font = FONT_BOLD,
-		TextColor3 = Color3.fromRGB(255, 120, 110),
+	mashBg = frame(mashFrame, {
+		Size = UDim2.new(1, -60, 0, 2),
+		Position = UDim2.fromOffset(30, 108),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 0.82,
 	})
-	mashBg = frame(
-		mashFrame,
-		{ Size = UDim2.new(1, -40, 0, 16), Position = UDim2.fromOffset(20, 78), BackgroundColor3 = Color3.fromRGB(20, 20, 20), BackgroundTransparency = 0 }
-	)
-	Instance.new("UICorner", mashBg).CornerRadius = UDim.new(0, 6)
-	mashFill = frame(mashBg, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(230, 90, 80), BackgroundTransparency = 0 })
-	Instance.new("UICorner", mashFill).CornerRadius = UDim.new(0, 6)
+	mashFill = frame(mashBg, { Size = UDim2.new(0, 0, 0, 3), Position = UDim2.fromOffset(0, -1), BackgroundColor3 = BLOOD, BackgroundTransparency = 0 })
 
 	livesFrame = frame(gui, { Size = UDim2.fromOffset(360, 46), Position = UDim2.new(0, 20, 1, -184), BackgroundTransparency = 1 })
 	local heartRow = Instance.new("UIListLayout")
@@ -653,15 +734,17 @@ function HUD.banner(text: string, seconds: number)
 end
 
 function HUD.setGauge(visible: boolean, progress: number, paused: boolean)
+	local p = math.clamp(progress, 0, 1)
 	gaugeFrame.Visible = visible
-	gaugeFill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
-	if paused then
-		gaugeText.Text = "움직이면 물이 흔들립니다 - 멈추세요"
-		gaugeFill.BackgroundColor3 = Color3.fromRGB(170, 130, 60)
-	else
-		gaugeText.Text = string.format("물 긷는 중 %d%% - 가만히 서 있으세요", math.floor(progress * 100))
-		gaugeFill.BackgroundColor3 = Color3.fromRGB(70, 140, 190)
-	end
+	gaugeFill.Size = UDim2.new(p, 0, 0, 2)
+	gaugeHead.Position = UDim2.new(p, 0, 0.5, 0)
+	gaugePercent.Text = string.format("%d%%", math.floor(p * 100))
+	-- 움직여서 물이 흔들리는 동안에는 색이 탁해짐
+	local color = if paused then Color3.fromRGB(214, 170, 96) else Color3.fromRGB(158, 208, 232)
+	gaugeText.Text = if paused then "움직이면 물이 흔들립니다" else "물 긷는 중"
+	gaugeFill.BackgroundColor3 = color
+	gaugeHead.BackgroundColor3 = color
+	gaugePercent.TextColor3 = color
 end
 
 -- canMash 가 false 면 뿌리칠 힘이 없어 팀원 구조만 기다림
@@ -681,13 +764,15 @@ end
 function HUD.showMash(visible: boolean, canMash: boolean?)
 	mashFrame.Visible = visible
 	if visible then
-		mashFill.Size = UDim2.fromScale(0, 1)
-		mashBg.Visible = canMash ~= false
-		mashLabel.Text = if canMash ~= false
-			then (if touchMode
-				then "발목을 잡혔다!\n[뿌리치기] 버튼을 연타하세요!"
-				else "발목을 잡혔다!\n[스페이스바] 를 연타해서 뿌리치세요!")
-			else "발목을 잡혔다!\n팀원의 구조를 기다리세요"
+		local can = canMash ~= false
+		mashFill.Size = UDim2.new(0, 0, 0, 3)
+		mashBg.Visible = can
+		-- 키보드로 뿌리칠 수 있을 때만 키 칸을 보임. 그 외에는 한 줄 글
+		local keys = can and not touchMode
+		mashKey.Visible = keys
+		mashKeyHint.Visible = keys
+		mashSub.Visible = not keys
+		mashSub.Text = if can then "뿌리치기 버튼 연타" else "팀원의 구조를 기다리세요"
 	end
 end
 
@@ -762,7 +847,16 @@ function HUD.setLives(lives: number, _max: number)
 end
 
 function HUD.setMash(count: number, required: number)
-	mashFill.Size = UDim2.fromScale(math.clamp(count / required, 0, 1), 1)
+	local p = math.clamp(count / required, 0, 1)
+	TweenService:Create(mashFill, TweenInfo.new(0.08), { Size = UDim2.new(p, 0, 0, 3) }):Play()
+	-- 누를 때마다 키 칸이 눌렸다 올라오고 테두리가 붉게 번쩍임
+	if count > 0 then
+		mashKey.Position = UDim2.new(0.5, -104, 0, 52)
+		mashKeyEdge.Color = Color3.fromRGB(226, 62, 52)
+		mashKeyEdge.Transparency = 0
+		TweenService:Create(mashKey, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, -104, 0, 48) }):Play()
+		TweenService:Create(mashKeyEdge, TweenInfo.new(0.25), { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.55 }):Play()
+	end
 end
 
 function HUD.showResult(win: boolean, reason: string)

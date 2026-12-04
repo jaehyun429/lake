@@ -225,7 +225,13 @@
   "쪽지": "Notes",
   "아직 찾은 쪽지가 없습니다.": "No notes found yet.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Found notes {1} / {2} · [←][→] turn · [N] close",
-  "찾은 쪽지 %d / %d": "Found notes {1} / {2}"
+  "찾은 쪽지 %d / %d": "Found notes {1} / {2}",
+  "물 긷는 중": "Drawing water",
+  "움직이면 물이 흔들립니다": "Moving spills the water",
+  "발목을 잡혔다!": "It grabbed your ankle!",
+  "연타": "Mash",
+  "뿌리치기 버튼 연타": "Mash the Break free button",
+  "팀원의 구조를 기다리세요": "Wait for a teammate to save you"
  },
  "Notes": [
   {

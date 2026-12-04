@@ -225,7 +225,13 @@
   "쪽지": "Notes",
   "아직 찾은 쪽지가 없습니다.": "Aucune note trouvée pour l'instant.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Notes trouvées {1} / {2} · [←][→] tourner · [N] fermer",
-  "찾은 쪽지 %d / %d": "Notes trouvées {1} / {2}"
+  "찾은 쪽지 %d / %d": "Notes trouvées {1} / {2}",
+  "물 긷는 중": "Vous puisez de l'eau",
+  "움직이면 물이 흔들립니다": "Bouger fait déborder l'eau",
+  "발목을 잡혔다!": "Elle vous a saisi la cheville !",
+  "연타": "Martelez",
+  "뿌리치기 버튼 연타": "Martelez le bouton Se dégager",
+  "팀원의 구조를 기다리세요": "Attendez qu'un coéquipier vous sauve"
  },
  "Notes": [
   {

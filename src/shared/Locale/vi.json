@@ -225,7 +225,13 @@
   "쪽지": "Ghi chép",
   "아직 찾은 쪽지가 없습니다.": "Chưa tìm thấy ghi chép nào.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Ghi chép đã tìm {1} / {2} · [←][→] lật · [N] đóng",
-  "찾은 쪽지 %d / %d": "Ghi chép đã tìm {1} / {2}"
+  "찾은 쪽지 %d / %d": "Ghi chép đã tìm {1} / {2}",
+  "물 긷는 중": "Đang múc nước",
+  "움직이면 물이 흔들립니다": "Di chuyển sẽ làm sánh nước",
+  "발목을 잡혔다!": "Nó đã tóm cổ chân bạn!",
+  "연타": "Nhấn liên tục",
+  "뿌리치기 버튼 연타": "Nhấn liên tục nút Vùng thoát",
+  "팀원의 구조를 기다리세요": "Chờ đồng đội cứu bạn"
  },
  "Notes": [
   {

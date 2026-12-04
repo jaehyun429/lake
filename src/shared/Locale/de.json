@@ -225,7 +225,13 @@
   "쪽지": "Zettel",
   "아직 찾은 쪽지가 없습니다.": "Noch keine Zettel gefunden.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Gefundene Zettel {1} / {2} · [←][→] blättern · [N] schließen",
-  "찾은 쪽지 %d / %d": "Gefundene Zettel {1} / {2}"
+  "찾은 쪽지 %d / %d": "Gefundene Zettel {1} / {2}",
+  "물 긷는 중": "Wasser wird geschöpft",
+  "움직이면 물이 흔들립니다": "Bewegung verschüttet das Wasser",
+  "발목을 잡혔다!": "Sie hat deinen Knöchel gepackt!",
+  "연타": "Hämmern",
+  "뿌리치기 버튼 연타": "Hämmere auf die Losreißen-Taste",
+  "팀원의 구조를 기다리세요": "Warte, bis ein Mitspieler dich rettet"
  },
  "Notes": [
   {

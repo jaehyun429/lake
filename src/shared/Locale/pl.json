@@ -225,7 +225,13 @@
   "쪽지": "Notatki",
   "아직 찾은 쪽지가 없습니다.": "Nie znaleziono jeszcze żadnej notatki.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Znalezione notatki {1} / {2} · [←][→] przewiń · [N] zamknij",
-  "찾은 쪽지 %d / %d": "Znalezione notatki {1} / {2}"
+  "찾은 쪽지 %d / %d": "Znalezione notatki {1} / {2}",
+  "물 긷는 중": "Nabierasz wodę",
+  "움직이면 물이 흔들립니다": "Ruch rozlewa wodę",
+  "발목을 잡혔다!": "Złapała cię za kostkę!",
+  "연타": "Naciskaj szybko",
+  "뿌리치기 버튼 연타": "Naciskaj szybko przycisk Wyrwij się",
+  "팀원의 구조를 기다리세요": "Czekaj, aż ktoś z drużyny cię uratuje"
  },
  "Notes": [
   {
