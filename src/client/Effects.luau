@@ -572,12 +572,33 @@ function Effects.killFace(seconds: number)
 end
 
 -- 놀래키기: 팀원이 건 장난. 귀신 얼굴이 화면 가득 확 다가왔다 사라짐 (같은 얼굴 장면을 더 가깝고 짧게)
+-- 내 귀에만 들리는 효과음 한 번
+local function playOnce(id: string, volume: number, pitch: number)
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.Volume = volume
+	sound.PlaybackSpeed = pitch
+	sound.Parent = SoundService
+	sound:Play()
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	task.delay(8, function()
+		if sound.Parent then
+			sound:Destroy()
+		end
+	end)
+end
+
 function Effects.prankFace(seconds: number, feet: number?)
 	-- 진짜로 붙잡혀 있거나 마지막 장면 중이면 건드리지 않음
 	if grabShot or os.clock() < killFaceUntil then
 		return
 	end
 	local P = Config.Prank
+	-- 소리: 붙잡힐 때와 같은 으르렁 + 비명 (당한 사람에게만 들림)
+	playOnce(Config.Sounds.Grab, P.GrabVolume, 1)
+	playOnce(Config.Sounds.Scream, P.ScreamVolume, 1.05)
 	-- 릴스에 나온 그 장면: 귀신을 내 발치에 엎드려 세우고(내 화면에서만) 붙잡힘 장면과 같은 자리에서 봄
 	local S = Config.Scare
 	local char = player.Character
