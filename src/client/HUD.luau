@@ -138,7 +138,6 @@ local roomButtons: { TextButton } = {}
 local roomHint: TextLabel
 local roomCountdown: TextLabel
 local touchMode = false
-local lobbyMode = false
 local reviveLabel: TextLabel
 local diffButtons: { [string]: TextButton } = {}
 local roomConfirm: TextButton
@@ -760,7 +759,6 @@ function HUD.setLobby(inLobby: boolean)
 	bucketLabel.Visible = not inLobby
 	notesLabel.Visible = not inLobby
 	livesFrame.Visible = not inLobby
-	lobbyMode = inLobby
 	-- 터치 기기에서는 글자를 줄이려고 왼쪽 위 칸을 아예 띄우지 않음 (랜턴 상태는 버튼 색으로 보임)
 	leftPanel.Visible = false
 end
