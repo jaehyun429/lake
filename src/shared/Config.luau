@@ -262,7 +262,7 @@ Config.Sounds = {
 	TrapSnap = id(9116723292), -- 덫 쇳소리
 	Click = id(9114480271), -- 랜턴 딸깍
 	Gate = id(9120877884), -- 출구 문 삐걱
-	JarHit = id(9120016256), -- 항아리가 가득 찼을 때: 가까이서 번개가 내리치는 소리 (Thunder Cracks Big Rumbling Blasts Booming 3)
+	JarHit = id(9126082854), -- 항아리가 가득 찼을 때: 날카롭게 터지는 번개 소리 (Synth Thunder Cracks Individual Explosion, 후보 4번)
 	-- 골라 들어 볼 후보들 (관리자 모드에서 K 를 누를 때마다 다음 것이 남). 마음에 드는 번호의 ID 를 위 JarHit 에 넣으면 됨
 	JarHitChoices = {
 		id(9120016256), -- 1: 큰 번개 3
