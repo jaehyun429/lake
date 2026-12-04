@@ -1,6 +1,5 @@
--- 놀래키기: 같은 판의 살아 있는 팀원 전원의 화면에 귀신 얼굴을 갑자기 띄움 (붙잡혔을 때 보는 그 얼굴).
--- 실제 귀신과는 상관없는 장난이라 잡히거나 하트가 줄지는 않음. 한 판에 쓸 수 있는 횟수와 쉬는 시간이 있음.
--- 쓰러졌거나 이미 탈출한 사람도 쓸 수 있음 (남은 팀원 놀래키기). 다른 기능(상점 등)에서는 PrankSystem.trigger 를 부르면 됨.
+-- 놀래키기 (마켓 상품): 같은 판의 살아 있는 팀원 전원의 화면에 귀신 얼굴을 갑자기 띄움 (붙잡혔을 때 보는 그 얼굴).
+-- 실제 귀신과는 상관없는 장난이라 잡히거나 하트가 줄지는 않음. 구매가 확인되면 ShopSystem 이 PrankSystem.trigger 를 부름.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,47 +10,31 @@ local Util = require(script.Parent.Util)
 
 local P = Config.Prank
 
-type Use = { Run: number, Count: number, Last: number }
-
 local PrankSystem = {}
-local ctx: { isPlaying: () -> boolean, runId: () -> number }
-local uses: { [Player]: Use } = {}
 
--- 팀원들을 놀래킴. free = true 면 횟수·쉬는 시간을 따지지 않음 (상점 등에서 부를 때). 놀래킨 사람이 있으면 true
-function PrankSystem.trigger(player: Player, free: boolean?): boolean
-	if not P.Enabled or not ctx.isPlaying() or PlayerState.getStatus(player) == "Lobby" then
-		return false
-	end
-	local run = ctx.runId()
-	local u = uses[player]
-	if not u or u.Run ~= run then
-		u = { Run = run, Count = 0, Last = -math.huge }
-		uses[player] = u
-	end
-	if not free then
-		if u.Count >= P.PerRun then
-			Net.notify(player, string.format("놀래키기는 한 판에 %d번까지입니다.", P.PerRun), 3)
-			return false
-		end
-		local wait = P.Cooldown - (os.clock() - u.Last)
-		if wait > 0 then
-			Net.notify(player, string.format("아직 놀래킬 수 없습니다. (%d초 뒤)", math.ceil(wait)), 3)
-			return false
-		end
-	end
-	local targets = {}
+-- 놀래킬 수 있는 팀원 (나 말고 살아 있는 사람)
+local function targetsOf(player: Player): { Player }
+	local list = {}
 	for _, other in Players:GetPlayers() do
 		if other ~= player and PlayerState.getStatus(other) == "Alive" then
-			table.insert(targets, other)
+			table.insert(list, other)
 		end
 	end
-	if #targets == 0 then
-		Net.notify(player, "놀래킬 팀원이 없습니다.", 3)
+	return list
+end
+
+function PrankSystem.hasTargets(player: Player): boolean
+	return #targetsOf(player) > 0
+end
+
+-- 팀원들을 놀래킴. 놀래킨 사람이 있으면 true (없으면 아무 일도 하지 않고 false → 결제가 적용되지 않은 것으로 남음)
+function PrankSystem.trigger(player: Player): boolean
+	if not P.Enabled then
 		return false
 	end
-	if not free then
-		u.Count += 1
-		u.Last = os.clock()
+	local targets = targetsOf(player)
+	if #targets == 0 then
+		return false
 	end
 	for _, other in targets do
 		Net.send(other, "Prank", { Time = P.FaceTime })
@@ -66,18 +49,8 @@ function PrankSystem.trigger(player: Player, free: boolean?): boolean
 			end
 		end)
 	end
-	Net.notify(player, string.format("팀원들을 놀래켰습니다! (남은 횟수 %d)", P.PerRun - u.Count), 3)
+	Net.notify(player, "팀원들을 놀래켰습니다!", 3)
 	return true
-end
-
-function PrankSystem.init(context: typeof(ctx))
-	ctx = context
-	Net.on("Prank", function(player: Player)
-		PrankSystem.trigger(player)
-	end)
-	Players.PlayerRemoving:Connect(function(player)
-		uses[player] = nil
-	end)
 end
 
 return PrankSystem

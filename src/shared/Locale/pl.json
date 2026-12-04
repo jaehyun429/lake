@@ -214,12 +214,10 @@
   "%s R$ · %s": "{1} R$ · {2}",
   "%s · %s": "{1} · {2}",
   "놀래키기": "Przestrasz",
-  "놀래키기는 한 판에 %d번까지입니다.": "Możesz straszyć tylko {1} razy na rozgrywkę.",
-  "아직 놀래킬 수 없습니다. (%d초 뒤)": "Jeszcze nie możesz straszyć. (za {1} s)",
   "놀래킬 팀원이 없습니다.": "Nie ma kogo przestraszyć.",
   "%s님이 당신을 놀래켰습니다!": "{1} cię przestraszył!",
-  "팀원들을 놀래켰습니다! (남은 횟수 %d)": "Przestraszyłeś drużynę! (zostało {1})",
-  "팀원이 있다면 [T] 로 놀래킬 수 있습니다. 팀원 모두의 화면에 그 얼굴이 뜹니다.": "Jeśli masz drużynę, naciśnij [T], żeby ją przestraszyć. Ta twarz pojawi się na ekranie każdego."
+  "팀원들을 놀래켰습니다!": "Przestraszyłeś drużynę!",
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Pokazuje twarz ducha\nna ekranie całej drużyny"
  },
  "Notes": [
   {

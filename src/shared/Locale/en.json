@@ -214,12 +214,10 @@
   "%s R$ · %s": "{1} R$ · {2}",
   "%s · %s": "{1} · {2}",
   "놀래키기": "Scare",
-  "놀래키기는 한 판에 %d번까지입니다.": "You can scare only {1} times per run.",
-  "아직 놀래킬 수 없습니다. (%d초 뒤)": "You cannot scare yet. ({1}s left)",
   "놀래킬 팀원이 없습니다.": "There is no teammate to scare.",
   "%s님이 당신을 놀래켰습니다!": "{1} scared you!",
-  "팀원들을 놀래켰습니다! (남은 횟수 %d)": "You scared your teammates! ({1} left)",
-  "팀원이 있다면 [T] 로 놀래킬 수 있습니다. 팀원 모두의 화면에 그 얼굴이 뜹니다.": "If you have teammates, press [T] to scare them. That face appears on every teammate's screen."
+  "팀원들을 놀래켰습니다!": "You scared your teammates!",
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Shows the ghost's face\non every teammate's screen"
  },
  "Notes": [
   {

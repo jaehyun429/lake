@@ -414,14 +414,6 @@ ContextActionService:BindAction("DeadLakeSprint", function(_, state)
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonL3)
 
--- 놀래키기: T. 팀원 전원의 화면에 귀신 얼굴을 띄움 (횟수·쉬는 시간은 서버가 따짐)
-ContextActionService:BindAction("DeadLakePrank", function(_, state)
-	if state == Enum.UserInputState.Begin and Config.Prank.Enabled then
-		send("Prank")
-	end
-	return Enum.ContextActionResult.Pass
-end, false, Enum.KeyCode.T)
-
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
 	if state == Enum.UserInputState.Begin then
@@ -484,11 +476,6 @@ if touch then
 			onReviveKey("", Enum.UserInputState.Begin)
 		end
 	end)
-	TouchControls.add("Prank", "놀래키기", -2, 0, 1, Color3.fromRGB(70, 30, 60), function(down)
-		if down then
-			send("Prank")
-		end
-	end)
 	-- 상황에 맞는 버튼만 보임
 	task.spawn(function()
 		while true do
@@ -501,7 +488,6 @@ if touch then
 			TouchControls.show("Mash", grabbed)
 			TouchControls.show("Room", status == "Lobby" and roomKeyBound)
 			TouchControls.show("Revive", reviveBound)
-			TouchControls.show("Prank", Config.Prank.Enabled and status ~= "Lobby" and status ~= nil and not grabbed and gs:GetAttribute("Phase") ~= "Waiting")
 			task.wait(0.15)
 		end
 	end)

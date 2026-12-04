@@ -214,12 +214,10 @@
   "%s R$ · %s": "{1} R$ · {2}",
   "%s · %s": "{1} · {2}",
   "놀래키기": "Assustar",
-  "놀래키기는 한 판에 %d번까지입니다.": "Você só pode assustar {1} vezes por partida.",
-  "아직 놀래킬 수 없습니다. (%d초 뒤)": "Ainda não dá para assustar. (faltam {1} s)",
   "놀래킬 팀원이 없습니다.": "Não há colegas para assustar.",
   "%s님이 당신을 놀래켰습니다!": "{1} assustou você!",
-  "팀원들을 놀래켰습니다! (남은 횟수 %d)": "Você assustou seus colegas! (restam {1})",
-  "팀원이 있다면 [T] 로 놀래킬 수 있습니다. 팀원 모두의 화면에 그 얼굴이 뜹니다.": "Se tiver colegas, aperte [T] para assustá-los. Aquele rosto aparece na tela de todos eles."
+  "팀원들을 놀래켰습니다!": "Você assustou seus colegas!",
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Mostra o rosto do fantasma\nna tela de todos os colegas"
  },
  "Notes": [
   {

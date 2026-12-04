@@ -9,6 +9,7 @@ local Round = require(script.Parent.RoundManager)
 local Ghost = require(script.Parent.GhostSystem)
 local Water = require(script.Parent.WaterSystem)
 local Net = require(script.Parent.Net)
+local Prank = require(script.Parent.PrankSystem)
 local Shop = {}
 local byId = {}
 for _, p in Catalog do
@@ -57,6 +58,9 @@ function Shop.canApply(player, productId)
 	if not hum or hum.Health <= 0 then
 		return false, "플레이 중에 구매할 수 있어요"
 	end
+	if p.Key == "Prank" and not Prank.hasTargets(player) then
+		return false, "놀래킬 팀원이 없습니다."
+	end
 	if p.Key == "Sleep" and not Ghost.canShopSleep() then
 		return false, "귀신이 이미 잠들었거나 봉인되어 있어요"
 	end
@@ -89,6 +93,10 @@ function Shop.apply(player, id)
 		Net.notify(player, "영안: 야간투시가 20초 동안 적용됩니다.", 4)
 	elseif p.Key == "Refill" then
 		Water.shopRefill(player)
+	elseif p.Key == "Prank" then
+		if not Prank.trigger(player) then
+			return false
+		end
 	end
 	return true
 end

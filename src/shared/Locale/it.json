@@ -214,12 +214,10 @@
   "%s R$ · %s": "{1} R$ · {2}",
   "%s · %s": "{1} · {2}",
   "놀래키기": "Spaventa",
-  "놀래키기는 한 판에 %d번까지입니다.": "Puoi spaventare solo {1} volte a partita.",
-  "아직 놀래킬 수 없습니다. (%d초 뒤)": "Non puoi ancora spaventare. (ancora {1} s)",
   "놀래킬 팀원이 없습니다.": "Non ci sono compagni da spaventare.",
   "%s님이 당신을 놀래켰습니다!": "{1} ti ha spaventato!",
-  "팀원들을 놀래켰습니다! (남은 횟수 %d)": "Hai spaventato i tuoi compagni! (rimasti {1})",
-  "팀원이 있다면 [T] 로 놀래킬 수 있습니다. 팀원 모두의 화면에 그 얼굴이 뜹니다.": "Se hai dei compagni, premi [T] per spaventarli. Quel volto appare sullo schermo di tutti."
+  "팀원들을 놀래켰습니다!": "Hai spaventato i tuoi compagni!",
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Mostra il volto del fantasma\nsullo schermo di tutti i compagni"
  },
  "Notes": [
   {
