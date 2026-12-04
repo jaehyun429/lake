@@ -267,7 +267,7 @@ local function endRun(win: boolean, reason: string)
 	Relic.resetAll()
 	setObjective("")
 	if win then
-		Net.notifyAll("탈출 성공! " .. reason, R.EndingTime)
+		Net.notifyAll("탈출 성공! " .. reason, R.WinEndingTime)
 	end
 	task.spawn(StatsSystem.saveAll)
 end
@@ -707,7 +707,7 @@ function RoundManager.start()
 				end
 				checkEnd()
 			end
-			task.wait(R.EndingTime)
+			task.wait(if gs:GetAttribute("Result") == "Win" then R.WinEndingTime else R.EndingTime)
 			if isMatch then
 				-- 판이 끝나면 전원 로비 서버로 돌려보냄
 				local all = Players:GetPlayers()
