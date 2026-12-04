@@ -127,7 +127,10 @@ local function playing()
 	return phase == "Playing" or phase == "Sealing" or phase == "Escape"
 end
 local function available(p)
-	if not playing() or player:GetAttribute("Status") ~= "Alive" then
+	-- 놀래키기는 쓰러졌거나 탈출한 뒤 관전하면서도 살 수 있음
+	local status = player:GetAttribute("Status")
+	local watching = p.Key == "Prank" and (status == "Dead" or status == "Escaped")
+	if not playing() or (status ~= "Alive" and not watching) then
 		return false, "플레이 중 구매 가능"
 	end
 	if player:GetAttribute("ShopDataReady") ~= true then

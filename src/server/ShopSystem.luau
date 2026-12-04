@@ -50,6 +50,17 @@ function Shop.canApply(player, productId)
 	if not p or not player or player.Parent ~= Players then
 		return false, "상품을 확인할 수 없습니다"
 	end
+	-- 놀래키기만은 쓰러졌거나 탈출한 뒤 관전하면서도 살 수 있음 (살아 있는 팀원이 있어야 함)
+	if p.Key == "Prank" then
+		local status = player:GetAttribute("Status")
+		if not Round.isPlaying() or (status ~= "Alive" and status ~= "Dead" and status ~= "Escaped") then
+			return false, "플레이 중에 구매할 수 있어요"
+		end
+		if not Prank.hasTargets(player) then
+			return false, "놀래킬 팀원이 없습니다."
+		end
+		return true, ""
+	end
 	if not Round.isPlaying() or player:GetAttribute("Status") ~= "Alive" then
 		return false, "살아 있는 플레이 중에 구매할 수 있어요"
 	end
@@ -57,9 +68,6 @@ function Shop.canApply(player, productId)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then
 		return false, "플레이 중에 구매할 수 있어요"
-	end
-	if p.Key == "Prank" and not Prank.hasTargets(player) then
-		return false, "놀래킬 팀원이 없습니다."
 	end
 	if p.Key == "Sleep" and not Ghost.canShopSleep() then
 		return false, "귀신이 이미 잠들었거나 봉인되어 있어요"
