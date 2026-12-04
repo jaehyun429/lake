@@ -342,7 +342,7 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		-- (Test = 관리자 미리 보기: 로비에서도 뜸)
 		if not grabbed and (data.Test == true or player:GetAttribute("Status") == "Alive") then
 			closeNote()
-			Effects.prankFace(data.Time or Config.Prank.FaceTime)
+			Effects.prankFace(data.Time or Config.Prank.FaceTime, data.Feet)
 		end
 	elseif kind == "MashProgress" then
 		HUD.setMash(data.Count, data.Required)

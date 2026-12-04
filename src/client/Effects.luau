@@ -48,6 +48,12 @@ local killFaceStart = 0
 local killFaceUntil = 0
 -- 얼굴 장면의 카메라 값 (마지막 순간과 놀래키기가 같은 장면을 다른 값으로 씀)
 local faceFrom, faceTo, faceFov, faceBright = 0, 0, 0, 0
+-- 놀래키기 장면 (붙잡힘 장면과 같은 구도): 카메라 자리, 귀신에서 나를 향하는 방향
+local prankStart = 0
+local prankUntil = 0
+local prankCam = Vector3.zero
+local prankAway = Vector3.zAxis
+local prankGround = Vector3.zero
 local introStart = 0
 local introUntil = 0
 
@@ -267,6 +273,34 @@ function Effects.init()
 					if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
 						d.LocalTransparencyModifier = 0
 					end
+				end
+			end
+		end
+		-- 놀래키기 장면: 붙잡혔을 때와 같은 구도로, 내 발치에서 손을 뻗은 귀신 얼굴을 봄
+		if prankUntil > 0 then
+			if os.clock() < prankUntil and not grabShot then
+				local S, P = Config.Scare, Config.Prank
+				local t = os.clock() - prankStart
+				local face = WraithAnimator.facePosition() or (prankGround + Vector3.new(0, S.GrabFaceHeight, 0))
+				local push = math.min(1, t / math.max(0.1, prankUntil - prankStart)) * P.PushIn
+				cam.CFrame = CFrame.lookAt(prankCam - prankAway * push, face)
+				cam.FieldOfView = baseFov - S.GrabZoom * math.min(1, t / 0.12)
+				faceLightPart.Position = face + prankAway * 2 + Vector3.new(0, 1.5, 0)
+				faceLight.Brightness = P.Light
+				faceLight.Enabled = true
+				local char = player.Character
+				if char then
+					for _, d in char:GetDescendants() do
+						if d:IsA("BasePart") then
+							d.LocalTransparencyModifier = 1
+						end
+					end
+				end
+			else
+				prankUntil = 0
+				if not grabShot then
+					faceLight.Enabled = false
+					cam.FieldOfView = baseFov
 				end
 			end
 		end
@@ -538,12 +572,39 @@ function Effects.killFace(seconds: number)
 end
 
 -- 놀래키기: 팀원이 건 장난. 귀신 얼굴이 화면 가득 확 다가왔다 사라짐 (같은 얼굴 장면을 더 가깝고 짧게)
-function Effects.prankFace(seconds: number)
+function Effects.prankFace(seconds: number, feet: number?)
 	-- 진짜로 붙잡혀 있거나 마지막 장면 중이면 건드리지 않음
 	if grabShot or os.clock() < killFaceUntil then
 		return
 	end
 	local P = Config.Prank
+	-- 릴스에 나온 그 장면: 귀신을 내 발치에 엎드려 세우고(내 화면에서만) 붙잡힘 장면과 같은 자리에서 봄
+	local S = Config.Scare
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local cam = workspace.CurrentCamera or camera
+	if hrp and hrp:IsA("BasePart") then
+		local look = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+		look = if look.Magnitude > 0.1 then look.Unit else Vector3.zAxis
+		local away = -look -- 귀신에서 나를 향하는 방향
+		local ground = hrp.Position - Vector3.new(0, 3, 0)
+		local dist = S.HoldForward + S.ShotBack
+		local gPos = ground + look * dist
+		local torso = gPos + Vector3.new(0, feet or 3, 0)
+		local pivot = CFrame.lookAt(torso, Vector3.new(ground.X, torso.Y, ground.Z))
+		local ankles = gPos + away * (S.HoldForward - 2.7) + Vector3.new(0, S.HoldHeight, 0)
+		if WraithAnimator.prank(pivot, ankles, seconds) then
+			prankGround = gPos
+			prankAway = away
+			prankCam = gPos + away * dist + away:Cross(Vector3.yAxis) * S.ShotSide + Vector3.new(0, S.HoldHeight + S.ShotUp, 0)
+			prankStart = os.clock()
+			prankUntil = prankStart + seconds
+			Effects.shake(seconds, P.Shake)
+			Effects.flash(0.35, seconds)
+			return
+		end
+	end
+	-- 리그 귀신이 없으면: 귀신이 있는 자리로 가서 얼굴을 가까이 보는 장면으로 대신함
 	faceFrom, faceTo, faceFov, faceBright = P.Distance, P.Close, P.Fov, P.Light
 	killFaceStart = os.clock()
 	killFaceUntil = killFaceStart + seconds

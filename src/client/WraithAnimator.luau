@@ -43,6 +43,11 @@ local lastPos: Vector3? = nil
 local lastMoved = 0
 local weight = 0
 local holdWeight = 0 -- 붙잡는 자세 (양팔을 뻗음)
+-- 놀래키기: 잠깐 동안 내 화면에서만 귀신을 내 발치로 옮겨 발목을 잡는 자세로 세움 (서버의 진짜 귀신은 그대로)
+local prankPivot: CFrame? = nil
+local prankAnkles: Vector3? = nil
+local prankRestore: CFrame? = nil
+local prankUntil = 0
 local Gait = Config.Gait
 local rng = Random.new()
 local nextTwitch = 0
@@ -527,6 +532,33 @@ local function step(dt: number)
 	end
 	local r = rig :: Rig
 
+	-- 놀래키기 장면: 내 화면에서만 귀신을 정해 둔 자리에 발목 잡는 자세로 세움
+	if prankPivot then
+		local here = r.Ghost:GetPivot()
+		if (here.Position - prankPivot.Position).Magnitude > 0.05 then
+			prankRestore = here -- 그사이 서버가 진짜 귀신을 옮김: 끝나면 그 자리로 돌려놓음
+		end
+		if now >= prankUntil then
+			if prankRestore then
+				r.Ghost:PivotTo(prankRestore)
+			end
+			prankPivot, prankAnkles, prankRestore = nil, nil, nil
+			for _, limb in r.Limbs do
+				limb.Plant = nil
+				limb.Stepping = false
+			end
+			lastPos = nil
+			weight = 0
+			holdWeight = 0
+		else
+			r.Ghost:PivotTo(prankPivot)
+			weight = 1
+			holdWeight = 1
+			crawl(r, 1, now, prankPivot, prankAnkles, nil)
+			return
+		end
+	end
+
 	-- 서버가 귀신을 옮기고 있으면(수평 이동) 움직이는 중
 	local pivotCf = r.Ghost:GetPivot()
 	local pos = pivotCf.Position
@@ -615,6 +647,30 @@ function WraithAnimator.facePosition(): Vector3?
 		return r.Head.TransformedWorldCFrame.Position
 	end
 	return nil
+end
+
+-- 놀래키기 장면 시작. pivot = 귀신을 세울 자리(몸통 중심, 나를 바라봄), ankles = 두 손이 뻗어 쥘 지점.
+-- 리그 귀신이 없거나 지금 누군가를 붙잡고 있는 중이면 아무것도 하지 않고 false
+function WraithAnimator.prank(pivot: CFrame, ankles: Vector3, seconds: number): boolean
+	local r = rig
+	if not r or Config.Assets.WraithAnimation ~= "Baked" then
+		return false
+	end
+	local state = r.Ghost:GetAttribute("State")
+	if state == "Holding" or r.Ghost:GetAttribute("Kill") == true then
+		return false
+	end
+	if not prankPivot then
+		prankRestore = r.Ghost:GetPivot()
+	end
+	prankPivot = pivot
+	prankAnkles = ankles
+	prankUntil = os.clock() + seconds
+	for _, limb in r.Limbs do
+		limb.Plant = nil
+		limb.Stepping = false
+	end
+	return true
 end
 
 function WraithAnimator.init()

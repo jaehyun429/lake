@@ -37,7 +37,7 @@ function AdminSystem.init()
 	-- 놀래키기 미리 보기: 관리자 모드를 켠 사람이 T 를 누르면 자기 화면에만 그 얼굴이 뜸 (혼자서 연출을 확인하는 용도)
 	Net.on("PrankTest", function(player)
 		if player:GetAttribute("Admin") == true and AdminSystem.isAdmin(player) then
-			Net.send(player, "Prank", { Time = Config.Prank.FaceTime, Test = true })
+			Net.send(player, "Prank", { Time = Config.Prank.FaceTime, Test = true, Feet = require(script.Parent.GhostBuilder).FEET })
 		end
 	end)
 	Net.on("Admin", function(player)

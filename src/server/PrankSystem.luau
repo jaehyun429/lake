@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local Util = require(script.Parent.Util)
+local GhostBuilder = require(script.Parent.GhostBuilder)
 
 local P = Config.Prank
 
@@ -37,7 +38,7 @@ function PrankSystem.trigger(player: Player): boolean
 		return false
 	end
 	for _, other in targets do
-		Net.send(other, "Prank", { Time = P.FaceTime })
+		Net.send(other, "Prank", { Time = P.FaceTime, Feet = GhostBuilder.FEET })
 		local root = PlayerState.getRoot(other)
 		if root then
 			Util.playAt(root.Position, Config.Sounds.Scream, 1, 1.05)
