@@ -409,6 +409,8 @@ function RoundManager.onDelivered(player: Player, shrine: any): boolean
 		filledCount += 1
 		publishProgress()
 		Net.notifyAll(string.format("%s님이 %s을(를) 채웠습니다. (%d / %d)", player.DisplayName, shrine.Name, filledCount, target()), 3)
+		-- 항아리가 찰 때마다 모두의 화면이 쿵 울리며 흔들림 (호수가 알아챈 느낌)
+		Net.broadcast("JarFull", { Count = filledCount })
 		if filledCount >= target() then
 			beginSearch()
 		end

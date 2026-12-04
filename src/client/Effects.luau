@@ -590,6 +590,18 @@ local function playOnce(id: string, volume: number, pitch: number)
 	end)
 end
 
+-- 항아리가 가득 찼을 때: 쿵 하는 큰 소리와 낮은 울림, 화면 흔들림
+function Effects.jarHit()
+	local S = Config.Scare
+	if S.JarHitShake <= 0 then
+		return
+	end
+	playOnce(Config.Sounds.JarHit, S.JarHitVolume, 1)
+	playOnce(Config.Sounds.Rumble, S.JarHitVolume * 0.7, 1.1)
+	Effects.shake(S.JarHitTime, S.JarHitShake)
+	Effects.flash(0.55, S.JarHitTime)
+end
+
 function Effects.prankFace(seconds: number, feet: number?)
 	-- 진짜로 붙잡혀 있거나 마지막 장면 중이면 건드리지 않음
 	if grabShot or os.clock() < killFaceUntil then

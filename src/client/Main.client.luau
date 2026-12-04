@@ -337,6 +337,8 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		Effects.setGrabShot(true)
 		Effects.shake(0.9, 5)
 		Effects.flash(0.4, 0.5)
+	elseif kind == "JarFull" then
+		Effects.jarHit()
 	elseif kind == "Prank" then
 		-- 팀원의 장난: 귀신 얼굴이 화면에 확 뜸 (붙잡힌 것은 아님)
 		-- (Test = 관리자 미리 보기: 로비에서도 뜸)
