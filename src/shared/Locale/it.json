@@ -217,7 +217,9 @@
   "놀래킬 팀원이 없습니다.": "Non ci sono compagni da spaventare.",
   "%s님이 당신을 놀래켰습니다!": "{1} ti ha spaventato!",
   "팀원들을 놀래켰습니다!": "Hai spaventato i tuoi compagni!",
-  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Mostra il volto del fantasma\nsullo schermo di tutti i compagni"
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Mostra il volto del fantasma\nsullo schermo di tutti i compagni",
+  "물 긷기 · 붓기": "Attingere · versare acqua",
+  "양동이 버리기": "Lascia il secchio"
  },
  "Notes": [
   {

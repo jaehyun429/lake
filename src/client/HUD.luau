@@ -157,7 +157,7 @@ local resultFrame: Frame
 local resultTitle: TextLabel
 local resultReason: TextLabel
 local spectateLabel: TextLabel
-local helpLabel: TextLabel
+local helpLabel: Frame
 local adminLabel: TextLabel
 local lanternLabel: TextLabel
 local awareFrame: Frame
@@ -518,16 +518,38 @@ function HUD.init()
 	-- 관전 / 도움말
 	spectateLabel =
 		label(gui, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -80), Text = "", TextSize = 18, TextColor3 = Color3.fromRGB(200, 200, 190) })
-	helpLabel = label(gui, {
-		Size = UDim2.new(0, 620, 0, 112),
-		Position = UDim2.new(0, 20, 1, -130),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Bottom,
-		TextSize = 18,
-		TextWrapped = true,
-		TextColor3 = Color3.fromRGB(205, 205, 195),
-		Text = "[F] 랜턴 켜기/끄기 - 켜면 덫이 보이지만 귀신에게 발각됩니다\n[E] 물가에서 물 긷기 / 항아리 앞에서 길게 눌러 붓기\n[Shift] 달리기(소음)   [G] 양동이 버리기(귀신에게 쫓길 때)\n[스페이스바] 발목을 잡히면 연타해서 뿌리치기",
+	-- 조작 안내: 글 대신 키 모양 칸과 짧은 이름을 한 줄씩 (왼쪽 아래)
+	local KEYS = {
+		{ "F", "랜턴" },
+		{ "E", "물 긷기 · 붓기" },
+		{ "Shift", "달리기" },
+		{ "G", "양동이 버리기" },
+		{ "Space", "뿌리치기" },
+		{ "M", "마켓" },
+	}
+	local ROW = 32
+	helpLabel = frame(gui, {
+		Size = UDim2.fromOffset(260, #KEYS * ROW),
+		Position = UDim2.new(0, 20, 1, -(#KEYS * ROW) - 22),
+		BackgroundTransparency = 1,
 	})
+	for i, entry in KEYS do
+		local cap = frame(helpLabel, {
+			Size = UDim2.fromOffset(66, ROW - 5),
+			Position = UDim2.fromOffset(0, (i - 1) * ROW),
+			BackgroundColor3 = Color3.fromRGB(16, 16, 18),
+			BackgroundTransparency = 0.3,
+		})
+		label(cap, { Size = UDim2.fromScale(1, 1), Text = entry[1], TextSize = 15, Font = FONT_BOLD, TextColor3 = Color3.fromRGB(235, 232, 222) })
+		label(helpLabel, {
+			Size = UDim2.fromOffset(180, ROW - 5),
+			Position = UDim2.fromOffset(78, (i - 1) * ROW),
+			Text = entry[2],
+			TextSize = 16,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = Color3.fromRGB(205, 205, 195),
+		})
+	end
 end
 
 -- 타이머는 탈출 제한시간이 있을 때만 숫자를 보임. 그 외에는 밤 표시
@@ -558,21 +580,11 @@ function HUD.setBuckets(n: number, target: number)
 	bucketLabel.Text = string.format("항아리 %d / %d", n, target)
 end
 
-local helpToken = 0
 function HUD.setPhase(phase: string)
 	-- 단계 문구는 바로 아래 목표 한 줄과 겹쳐서 띄우지 않음
 	phaseLabel.Text = ""
-	-- 도움말: 대기 중이거나 시작 후 15초 동안
-	helpToken += 1
-	local token = helpToken
-	helpLabel.Visible = not touchMode and (phase == "Waiting" or phase == "Playing")
-	if phase == "Playing" then
-		task.delay(15, function()
-			if token == helpToken then
-				helpLabel.Visible = false
-			end
-		end)
-	end
+	-- 조작 안내: 키 칸 몇 줄뿐이라 판이 끝날 때까지 계속 띄워 둠 (터치 기기에서는 화면 버튼이 대신함)
+	helpLabel.Visible = not touchMode and phase ~= "Ended"
 	if phase ~= "Ended" then
 		resultFrame.Visible = false
 	end

@@ -217,7 +217,9 @@
   "놀래킬 팀원이 없습니다.": "There is no teammate to scare.",
   "%s님이 당신을 놀래켰습니다!": "{1} scared you!",
   "팀원들을 놀래켰습니다!": "You scared your teammates!",
-  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Shows the ghost's face\non every teammate's screen"
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Shows the ghost's face\non every teammate's screen",
+  "물 긷기 · 붓기": "Draw · pour water",
+  "양동이 버리기": "Drop bucket"
  },
  "Notes": [
   {

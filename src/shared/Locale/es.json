@@ -217,7 +217,9 @@
   "놀래킬 팀원이 없습니다.": "No hay compañeros a quienes asustar.",
   "%s님이 당신을 놀래켰습니다!": "¡{1} te ha asustado!",
   "팀원들을 놀래켰습니다!": "¡Has asustado a tus compañeros!",
-  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Muestra la cara del fantasma\nen la pantalla de todos"
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Muestra la cara del fantasma\nen la pantalla de todos",
+  "물 긷기 · 붓기": "Sacar · verter agua",
+  "양동이 버리기": "Soltar el cubo"
  },
  "Notes": [
   {

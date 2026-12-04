@@ -217,7 +217,9 @@
   "놀래킬 팀원이 없습니다.": "Es gibt keine Mitspieler zum Erschrecken.",
   "%s님이 당신을 놀래켰습니다!": "{1} hat dich erschreckt!",
   "팀원들을 놀래켰습니다!": "Du hast deine Mitspieler erschreckt!",
-  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Zeigt das Gesicht des Geistes\nauf dem Bildschirm aller Mitspieler"
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Zeigt das Gesicht des Geistes\nauf dem Bildschirm aller Mitspieler",
+  "물 긷기 · 붓기": "Wasser schöpfen · gießen",
+  "양동이 버리기": "Eimer fallen lassen"
  },
  "Notes": [
   {

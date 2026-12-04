@@ -217,7 +217,9 @@
   "놀래킬 팀원이 없습니다.": "Aucun coéquipier à effrayer.",
   "%s님이 당신을 놀래켰습니다!": "{1} vous a fait peur !",
   "팀원들을 놀래켰습니다!": "Vous avez effrayé vos coéquipiers !",
-  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Affiche le visage du fantôme\nsur l'écran de chaque coéquipier"
+  "팀원 모두의 화면에\n귀신 얼굴을 띄웁니다": "Affiche le visage du fantôme\nsur l'écran de chaque coéquipier",
+  "물 긷기 · 붓기": "Puiser · verser l'eau",
+  "양동이 버리기": "Lâcher le seau"
  },
  "Notes": [
   {
