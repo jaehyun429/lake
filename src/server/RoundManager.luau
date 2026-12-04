@@ -320,7 +320,8 @@ local function sealGhost()
 		end
 		Util.tween(shrine.Water, 1.5, { Color = Color3.fromRGB(120, 180, 255), Transparency = 0 })
 	end
-	task.delay(3.5, function()
+	-- 소멸 장면이 끝난 뒤에 문이 열림
+	task.delay(Config.Ending.SealTime, function()
 		if phase == "Sealing" then
 			beginEscape()
 		end

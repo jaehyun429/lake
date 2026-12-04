@@ -49,6 +49,13 @@ local killFaceUntil = 0
 -- 얼굴 장면의 카메라 값 (마지막 순간과 놀래키기가 같은 장면을 다른 값으로 씀)
 local faceFrom, faceTo, faceFov, faceBright = 0, 0, 0, 0
 -- 놀래키기 장면 (붙잡힘 장면과 같은 구도): 카메라 자리, 귀신에서 나를 향하는 방향
+-- 소멸 장면 (봉인 직후): 그 여자를 바라보는 카메라, 몸에서 번지는 빛과 흩날리는 재, 흐려지는 몸
+local sealStart = 0
+local sealUntil = 0
+local sealEmitter: ParticleEmitter? = nil
+local sealGlow: PointLight? = nil
+local sealSobbed = false
+local ghostFaded = false
 local prankStart = 0
 local prankUntil = 0
 local prankCam = Vector3.zero
@@ -70,6 +77,64 @@ local function edge(parent: Instance, pos: UDim2, size: UDim2, rotation: number,
 	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
 	g.Parent = f
 	return f
+end
+
+-- 내 귀에만 들리는 효과음 한 번
+local function playOnce(id: string, volume: number, pitch: number)
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.Volume = volume
+	sound.PlaybackSpeed = pitch
+	sound.Parent = SoundService
+	sound:Play()
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	task.delay(8, function()
+		if sound.Parent then
+			sound:Destroy()
+		end
+	end)
+end
+
+-- 소멸 장면 시작 (봉인 직후, 모두에게)
+function Effects.sealScene()
+	local E = Config.Ending
+	local map = workspace:FindFirstChild("DeadLake")
+	local ghost = map and map:FindFirstChild("Ghost")
+	if not (ghost and ghost:IsA("Model")) or grabShot then
+		return
+	end
+	local root = ghost.PrimaryPart or ghost:FindFirstChildWhichIsA("BasePart", true)
+	if root then
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Enabled = false
+		emitter.Rate = 70
+		emitter.Lifetime = NumberRange.new(2, 3.6)
+		emitter.Speed = NumberRange.new(1.5, 4.5)
+		emitter.SpreadAngle = Vector2.new(180, 180)
+		emitter.Acceleration = Vector3.new(0, 2.6, 0)
+		emitter.Drag = 0.8
+		emitter.Rotation = NumberRange.new(0, 360)
+		emitter.RotSpeed = NumberRange.new(-60, 60)
+		emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.04) })
+		emitter.Transparency =
+			NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.15), NumberSequenceKeypoint.new(1, 1) })
+		emitter.Color = ColorSequence.new(Color3.fromRGB(236, 240, 246), Color3.fromRGB(150, 190, 226))
+		emitter.LightEmission = 0.8
+		emitter.LightInfluence = 0
+		emitter.Parent = root
+		local glow = Instance.new("PointLight")
+		glow.Color = Color3.fromRGB(170, 210, 255)
+		glow.Range = 34
+		glow.Brightness = 0
+		glow.Shadows = false
+		glow.Parent = root
+		sealEmitter, sealGlow = emitter, glow
+	end
+	sealSobbed = false
+	sealStart = os.clock()
+	sealUntil = sealStart + E.DissolveStart + E.DissolveTime + 1.1
 end
 
 function Effects.init()
@@ -273,6 +338,66 @@ function Effects.init()
 					if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
 						d.LocalTransparencyModifier = 0
 					end
+				end
+			end
+		end
+		-- 소멸 장면: 그 여자가 호수 가운데로 끌려가며 빛 속에서 재처럼 흩어져 사라짐
+		if sealUntil > 0 then
+			local E = Config.Ending
+			local map = workspace:FindFirstChild("DeadLake")
+			local ghost = map and map:FindFirstChild("Ghost")
+			if os.clock() < sealUntil and ghost and ghost:IsA("Model") then
+				local t = os.clock() - sealStart
+				local pivot = ghost:GetPivot()
+				local face = WraithAnimator.facePosition() or (pivot.Position + Vector3.new(0, 4, 0))
+				local look = Vector3.new(pivot.LookVector.X, 0, pivot.LookVector.Z)
+				look = if look.Magnitude > 0.1 then look.Unit else Vector3.zAxis
+				-- 정면 조금 옆에서 바라보며 아주 천천히 돌고 물러남
+				local dir = (CFrame.Angles(0, -0.45 + t * 0.09, 0) * look) :: Vector3
+				cam.CFrame = CFrame.lookAt(face + dir * (E.CamDistance + t * 0.7) + Vector3.new(0, 1.2 + t * 0.45, 0), face + Vector3.new(0, -1.2, 0))
+				cam.FieldOfView = E.CamFov
+				-- 몸이 서서히 흐려짐
+				local fade = math.clamp((t - E.DissolveStart) / E.DissolveTime, 0, 1)
+				for _, d in ghost:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.LocalTransparencyModifier = fade
+					end
+				end
+				ghostFaded = true
+				-- 빛: 차올랐다가 몸과 함께 잦아듦
+				local span = E.DissolveStart + E.DissolveTime
+				if sealGlow then
+					sealGlow.Brightness = E.Light * math.sin(math.pi * math.clamp(t / span, 0, 1))
+				end
+				if sealEmitter then
+					sealEmitter.Enabled = t > 0.6 and t < span
+				end
+				-- 흐려지기 시작할 때 흐느끼는 소리 한 번
+				if not sealSobbed and t >= E.DissolveStart then
+					sealSobbed = true
+					playOnce(Config.Sounds.Stinger, 0.9, 0.75)
+				end
+				local char = player.Character
+				if char then
+					for _, d in char:GetDescendants() do
+						if d:IsA("BasePart") then
+							d.LocalTransparencyModifier = 1
+						end
+					end
+				end
+			else
+				sealUntil = 0
+				cam.FieldOfView = baseFov
+				local emitter, glow = sealEmitter, sealGlow
+				sealEmitter, sealGlow = nil, nil
+				if emitter then
+					emitter.Enabled = false
+					task.delay(5, function()
+						emitter:Destroy()
+					end)
+				end
+				if glow then
+					glow:Destroy()
 				end
 			end
 		end
@@ -602,22 +727,21 @@ local function animateRipples()
 end
 task.spawn(animateRipples)
 
--- 내 귀에만 들리는 효과음 한 번
-local function playOnce(id: string, volume: number, pitch: number)
-	local sound = Instance.new("Sound")
-	sound.SoundId = id
-	sound.Volume = volume
-	sound.PlaybackSpeed = pitch
-	sound.Parent = SoundService
-	sound:Play()
-	sound.Ended:Once(function()
-		sound:Destroy()
-	end)
-	task.delay(8, function()
-		if sound.Parent then
-			sound:Destroy()
+-- 새 판이 시작되면 사라졌던 그 여자를 다시 보이게 함 (흐려짐은 내 화면에서만 건 것이라 직접 되돌려야 함)
+function Effects.restoreGhost()
+	if not ghostFaded or sealUntil > 0 then
+		return
+	end
+	ghostFaded = false
+	local map = workspace:FindFirstChild("DeadLake")
+	local ghost = map and map:FindFirstChild("Ghost")
+	if ghost then
+		for _, d in ghost:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.LocalTransparencyModifier = 0
+			end
 		end
-	end)
+	end
 end
 
 -- 항아리가 가득 찼을 때: 쿵 하는 큰 소리와 낮은 울림, 화면 흔들림

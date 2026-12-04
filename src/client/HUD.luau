@@ -163,6 +163,7 @@ local noteBody: TextLabel
 local resultFrame: Frame
 local resultTitle: TextLabel
 local resultReason: TextLabel
+local resultNote: Frame -- 탈출에 성공했을 때 결과 화면에 뜨는 후일담 쪽지
 local spectateLabel: TextLabel
 local helpLabel: Frame
 local noteHint: TextLabel
@@ -229,29 +230,37 @@ function HUD.init()
 	roomFrame = frame(gui, {
 		Size = UDim2.fromOffset(460, 268),
 		Position = UDim2.new(0.5, -230, 0.5, -60),
-		BackgroundTransparency = 0.2,
+		BackgroundColor3 = Color3.fromRGB(22, 22, 24),
+		BackgroundTransparency = 0.06,
 		Visible = false,
 	})
-	Instance.new("UICorner", roomFrame).CornerRadius = UDim.new(0, 12)
+	Instance.new("UICorner", roomFrame).CornerRadius = UDim.new(0, 10)
+	local roomEdge = Instance.new("UIStroke")
+	roomEdge.Color = Color3.fromRGB(255, 255, 255)
+	roomEdge.Transparency = 0.86
+	roomEdge.Thickness = 1
+	roomEdge.Parent = roomFrame
 	label(roomFrame, {
 		Size = UDim2.new(1, 0, 0, 34),
 		Position = UDim2.fromOffset(0, 8),
 		Text = "몇 명이서, 어떤 난이도로 할까요?",
-		TextSize = 21,
+		TextSize = 19,
 		Font = FONT_BOLD,
+		TextColor3 = Color3.fromRGB(240, 240, 240),
+		TextStrokeTransparency = 1,
 	})
 	local function button(text: string, pos: UDim2, size: UDim2, onClick: () -> ()): TextButton
 		local b = Instance.new("TextButton")
 		b.Size = size
 		b.Position = pos
-		b.BackgroundColor3 = Color3.fromRGB(60, 52, 40)
+		b.BackgroundColor3 = Color3.fromRGB(44, 44, 48)
 		b.AutoButtonColor = true
 		b.Text = text
-		b.TextSize = 22
+		b.TextSize = 20
 		b.Font = FONT_BOLD
-		b.TextColor3 = Color3.fromRGB(235, 225, 200)
+		b.TextColor3 = Color3.fromRGB(236, 236, 236)
 		b.Parent = roomFrame
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
 		b.Activated:Connect(onClick)
 		return b
 	end
@@ -275,7 +284,8 @@ function HUD.init()
 			roomHandlers.Confirm()
 		end
 	end)
-	roomConfirm.BackgroundColor3 = Color3.fromRGB(96, 46, 40)
+	roomConfirm.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
+	roomConfirm.TextColor3 = Color3.fromRGB(18, 18, 20)
 	roomHint = label(gui, {
 		Size = UDim2.new(1, 0, 0, 24),
 		Position = UDim2.new(0, 0, 0.74, 0),
@@ -639,6 +649,45 @@ function HUD.init()
 	resultFrame = frame(gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 0.45, Visible = false })
 	resultTitle = label(resultFrame, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.new(0, 0, 0.36, 0), Text = "", TextSize = 56, Font = FONT_BOLD })
 	resultReason = label(resultFrame, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0.36, 90), Text = "", TextSize = 22 })
+	resultNote = frame(resultFrame, {
+		Size = UDim2.fromOffset(500, 300),
+		Position = UDim2.new(0.5, -250, 0.5, -90),
+		BackgroundColor3 = Color3.fromRGB(196, 180, 142),
+		BackgroundTransparency = 0.04,
+		Rotation = 1.2,
+		Visible = false,
+	})
+	Instance.new("UICorner", resultNote).CornerRadius = UDim.new(0, 4)
+	local resultNoteEdge = Instance.new("UIStroke")
+	resultNoteEdge.Color = Color3.fromRGB(92, 78, 52)
+	resultNoteEdge.Thickness = 2
+	resultNoteEdge.Parent = resultNote
+	label(resultNote, {
+		Size = UDim2.new(1, -56, 0, 30),
+		Position = UDim2.fromOffset(28, 20),
+		Text = Config.Ending.EpilogueTitle,
+		TextSize = 24,
+		Font = FONT_BOLD,
+		TextStrokeTransparency = 1,
+		TextColor3 = Color3.fromRGB(44, 34, 26),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local epilogue = label(resultNote, {
+		Size = UDim2.new(1, -56, 1, -84),
+		Position = UDim2.fromOffset(28, 62),
+		Text = Config.Ending.EpilogueBody,
+		TextScaled = true,
+		TextStrokeTransparency = 1,
+		TextColor3 = Color3.fromRGB(44, 34, 26),
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		LineHeight = 1.25,
+	})
+	local epilogueSize = Instance.new("UITextSizeConstraint")
+	epilogueSize.MinTextSize = 11
+	epilogueSize.MaxTextSize = 18
+	epilogueSize.Parent = epilogue
 
 	-- 관리자 모드 표시 (우측 상단)
 	adminLabel = label(gui, {
@@ -830,13 +879,17 @@ end
 function HUD.showRoomPicker(visible: boolean, max: number, size: number, difficulty: string, handlers: typeof(roomHandlers))
 	roomFrame.Visible = visible
 	roomHandlers = handlers
-	local on, off = Color3.fromRGB(150, 110, 50), Color3.fromRGB(60, 52, 40)
+	-- 고른 것은 흰 바탕에 검은 글씨, 나머지는 짙은 회색 바탕에 흰 글씨
+	local on, off = Color3.fromRGB(240, 240, 240), Color3.fromRGB(44, 44, 48)
+	local onText, offText = Color3.fromRGB(18, 18, 20), Color3.fromRGB(236, 236, 236)
 	for i, b in roomButtons do
 		b.Visible = i <= max
 		b.BackgroundColor3 = if i == size then on else off
+		b.TextColor3 = if i == size then onText else offText
 	end
 	for key, b in diffButtons do
 		b.BackgroundColor3 = if key == difficulty then on else off
+		b.TextColor3 = if key == difficulty then onText else offText
 	end
 end
 
@@ -886,6 +939,10 @@ function HUD.showResult(win: boolean, reason: string)
 	resultTitle.Text = if win then "살아서 돌아왔다" else "살목지에 삼켜졌다"
 	resultTitle.TextColor3 = if win then Color3.fromRGB(190, 230, 200) else Color3.fromRGB(220, 70, 60)
 	resultReason.Text = reason
+	-- 탈출에 성공하면 제목을 위로 올리고 그 아래에 후일담 쪽지를 펼침
+	resultNote.Visible = win
+	resultTitle.Position = if win then UDim2.new(0, 0, 0.08, 0) else UDim2.new(0, 0, 0.36, 0)
+	resultReason.Position = if win then UDim2.new(0, 0, 0.08, 84) else UDim2.new(0, 0, 0.36, 90)
 end
 
 -- 달리기 스태미나: 인벤토리(핫바) 바로 위, 반투명 흰 줄이 양쪽 끝에서 가운데로 줄어듦. 가득 차면 서서히 사라짐

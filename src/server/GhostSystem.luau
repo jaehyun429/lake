@@ -60,6 +60,7 @@ local sinkAmount = 0 -- 0 수면, 1 완전 잠수
 local bodyTime = 0
 local nextSubmerge = 0
 local shopSleepUntil = 0
+local sealedAt = 0 -- 봉인된 때 (소멸 장면 동안에는 물에 가라앉지 않고 떠 있음)
 local sealed = false
 local mood = "Normal" -- Normal | Calm(항아리를 다 채운 뒤 느려짐) | Frenzy(배냇저고리를 파낸 뒤 폭주: 랜턴을 꺼도 쫓아옴)
 
@@ -459,6 +460,7 @@ end
 ---------------------------------------------------------------- 봉인
 function GhostSystem.seal()
 	sealed = true
+	sealedAt = os.clock()
 	gState = "Sealed"
 	gTarget = nil
 	for player, s in states do
@@ -679,9 +681,10 @@ function GhostSystem.update(dt: number)
 	-- 귀신 상태 머신
 	if gState == "Lurking" or gState == "Sealed" then
 		if gState == "Sealed" then
-			local d = moveToward(M.LakeCenter, 30, dt)
-			if d < 4 then
-				sinkAmount = math.min(1, sinkAmount + dt * 0.5)
+			-- 호수 가운데로 끌려가며, 각자의 화면에서 스러져 사라짐 (Effects 의 소멸 장면). 다 사라진 뒤에 물속으로 치움
+			moveToward(M.LakeCenter, Config.Ending.DragSpeed, dt)
+			if os.clock() - sealedAt > Config.Ending.DissolveStart + Config.Ending.DissolveTime + 0.5 then
+				sinkAmount = 1
 			end
 		else
 			updateLurking(dt)

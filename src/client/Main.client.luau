@@ -62,6 +62,9 @@ local function refreshState()
 		end
 	end
 	Effects.setResultActive(phase == "Ended")
+	if phase == "Playing" or phase == "Waiting" then
+		Effects.restoreGhost()
+	end
 	HUD.setPhase(phase)
 	HUD.setTimer((gs:GetAttribute("TimeLeft") :: number?) or 0)
 	HUD.setBuckets((gs:GetAttribute("Buckets") :: number?) or 0, (gs:GetAttribute("Target") :: number?) or 0)
@@ -588,6 +591,8 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 			playUi(Config.Sounds.Bell, 1, 0.8)
 			playUi(Config.Sounds.Rumble, 0.8, 1, 6)
 			Effects.shake(2.5, 4)
+			closeNote()
+			Effects.sealScene()
 		end
 	end
 end)
