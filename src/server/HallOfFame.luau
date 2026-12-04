@@ -5,6 +5,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
@@ -164,6 +165,27 @@ local function teamOf(difficulty: string, userId: number, centis: number): ({ nu
 	return team, run
 end
 
+-- 판의 한 줄에 들어가게 이름을 글자 단위로 줄임. 자동 줄임은 낱말 단위라 이름이 길면 통째로 사라지기 때문
+local function fitRow(label: TextLabel, head: string, name: string, tail: string): string
+	local width = if label.AbsoluteSize.X > 0 then label.AbsoluteSize.X else 180
+	local function fits(str: string): boolean
+		local ok, size = pcall(function()
+			return TextService:GetTextSize(str, label.TextSize, label.Font, Vector2.new(10000, 100))
+		end)
+		return not ok or size.X <= width - 4
+	end
+	if fits(head .. name .. tail) then
+		return head .. name .. tail
+	end
+	for n = #name - 1, 1, -1 do
+		local str = head .. string.sub(name, 1, n) .. "…" .. tail
+		if fits(str) then
+			return str
+		end
+	end
+	return head .. "…" .. tail
+end
+
 local function refresh()
 	lookups = 0
 	for _, difficulty in Config.Difficulty.Order do
@@ -191,6 +213,8 @@ local function refresh()
 							Rank = #records + 1,
 							UserId = userId,
 							Username = table.concat(who, ", "),
+							First = who[1],
+							Others = #who - 1,
 							Centis = entry.value,
 						})
 						if #records >= H.DetailRows then
@@ -208,8 +232,10 @@ local function refresh()
 				for i, label in labels do
 					local record = records[i]
 					if record then
-						-- 시간을 앞에 둠: 이름이 길어 잘려도 기록은 보이게
-						label.Text = string.format("%d.  %s  %s", i, HallOfFame.format(record.Centis), record.Username)
+						-- 시간을 앞에 둠. 판에는 첫 사람 이름과 "+같이 탈출한 수"만 적음 (전체 명단은 자세히 보기)
+						local head = string.format("%d.  %s  ", i, HallOfFame.format(record.Centis))
+						local tail = if record.Others > 0 then string.format(" +%d", record.Others) else ""
+						label.Text = fitRow(label, head, record.First, tail)
 					else
 						label.Text = string.format("%d.  -", i)
 					end
