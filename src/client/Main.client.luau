@@ -425,6 +425,14 @@ ContextActionService:BindAction("DeadLakePrankTest", function(_, state)
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.T)
 
+-- 항아리 효과 미리 듣기: 관리자 모드(P)를 켠 상태에서 J. 내 화면에서만 소리와 흔들림이 남
+ContextActionService:BindAction("DeadLakeJarHitTest", function(_, state)
+	if state == Enum.UserInputState.Begin and player:GetAttribute("Admin") == true then
+		Effects.jarHit()
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.J)
+
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
 	if state == Enum.UserInputState.Begin then
