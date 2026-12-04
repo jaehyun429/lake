@@ -519,8 +519,8 @@ Config.Chase = {
 -- 놀래키기 (마켓 유료 상품): 팀원 전원의 화면에 귀신 얼굴을 갑자기 띄우는 장난 (잡히거나 하트가 줄지는 않음)
 Config.Prank = {
 	Enabled = true,
-	ProductId = 0, -- Creator Hub 에서 만든 개발자 상품 ID. 0 이면 마켓에 올라가지 않음
-	Price = 19, -- 가격을 불러오기 전에 잠깐 보이는 값 (실제 가격은 로블록스에 등록한 값)
+	ProductId = 3739303197, -- Creator Hub 에서 만든 개발자 상품 ID. 0 이면 마켓에 올라가지 않음
+	Price = 15, -- 가격을 불러오기 전에 잠깐 보이는 값 (실제 가격은 로블록스에 등록한 값)
 	FaceTime = 1.1, -- 장면이 이어지는 시간 (초)
 	GrabVolume = 1, -- 으르렁 소리 크기 (붙잡힐 때 나는 소리)
 	ScreamVolume = 1, -- 비명 소리 크기
