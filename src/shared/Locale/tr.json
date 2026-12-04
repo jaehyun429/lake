@@ -237,10 +237,13 @@
   "그날 밤 이후, 살목지에서는 더 이상 아이가 사라지지 않았다.\n\n못 한가운데 버드나무에는 누군가 묶어 둔 낡은 배냇저고리가 아직 걸려 있다.\n비가 오는 밤이면 물가에서 자장가 같은 소리가 들린다고 한다.\n\n그 여자는 마침내 아이를 찾았다.\n그러니 부디, 그 옷은 풀지 말 것.": "O geceden sonra Dead Lake'te bir daha çocuk kaybolmadı.\n\nBirinin bağladığı eski bir bebek zıbını, göletin ortasındaki söğütte hâlâ asılı duruyor.\nYağmurlu gecelerde su kıyısından ninniye benzer bir ses geldiği söylenir.\n\nKadın sonunda çocuğunu buldu.\nO yüzden lütfen, o giysiyi asla çözmeyin.",
   "뿌리쳤다! 랜턴을 끄고 도망치세요. (남은 부적 %d장)": "Kurtuldun! Feneri söndür ve kaç. (Kalan muska: {1})",
   "로비로 이동": "Lobiye dön",
-  "한 번 더 누르면 로비로 이동": "Lobiye dönmek için tekrar bas",
   "로비로 이동합니다...": "Lobiye dönülüyor...",
   "이 서버에서는 판이 끝나면 로비로 돌아갑니다.": "Bu sunucuda tur bitince lobiye dönersin.",
-  "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.": "Lobiye dönülemedi. Lütfen birazdan tekrar dene."
+  "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.": "Lobiye dönülemedi. Lütfen birazdan tekrar dene.",
+  "로비로 나가시겠습니까?": "Lobiye dönülsün mü?",
+  "이 판에는 다시 들어올 수 없습니다.": "Bu tura tekrar katılamazsın.",
+  "확인": "Onayla",
+  "취소": "İptal"
  },
  "Notes": [
   {

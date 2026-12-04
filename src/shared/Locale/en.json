@@ -237,10 +237,13 @@
   "그날 밤 이후, 살목지에서는 더 이상 아이가 사라지지 않았다.\n\n못 한가운데 버드나무에는 누군가 묶어 둔 낡은 배냇저고리가 아직 걸려 있다.\n비가 오는 밤이면 물가에서 자장가 같은 소리가 들린다고 한다.\n\n그 여자는 마침내 아이를 찾았다.\n그러니 부디, 그 옷은 풀지 말 것.": "After that night, no more children vanished at Dead Lake.\n\nAn old swaddling jacket, tied there by someone, still hangs on the willow in the middle of the pond.\nOn rainy nights, they say, something like a lullaby drifts from the water's edge.\n\nThe woman found her child at last.\nSo please, never untie that garment.",
   "뿌리쳤다! 랜턴을 끄고 도망치세요. (남은 부적 %d장)": "You broke free! Lantern off and run. (Talismans left: {1})",
   "로비로 이동": "Return to Lobby",
-  "한 번 더 누르면 로비로 이동": "Press again to return to the lobby",
   "로비로 이동합니다...": "Returning to the lobby...",
   "이 서버에서는 판이 끝나면 로비로 돌아갑니다.": "On this server you return to the lobby when the round ends.",
-  "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.": "Couldn't return to the lobby. Please try again in a moment."
+  "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.": "Couldn't return to the lobby. Please try again in a moment.",
+  "로비로 나가시겠습니까?": "Return to the lobby?",
+  "이 판에는 다시 들어올 수 없습니다.": "You can't rejoin this round.",
+  "확인": "Confirm",
+  "취소": "Cancel"
  },
  "Notes": [
   {

@@ -152,7 +152,7 @@ local resultReason: TextLabel
 local resultNote: Frame -- 탈출에 성공했을 때 결과 화면에 뜨는 후일담 쪽지
 local spectateLabel: TextLabel
 local lobbyButton: TextButton
-local lobbyArmedAt = 0
+local lobbyConfirm: Frame
 local lobbyHandler: (() -> ())? = nil
 local helpLabel: Frame
 local noteHint: TextLabel
@@ -707,7 +707,7 @@ function HUD.init()
 	-- 관전 / 도움말
 	spectateLabel =
 		label(gui, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -80), Text = "", TextSize = 18, TextColor3 = Color3.fromRGB(200, 200, 190) })
-	-- 관전 중에 먼저 로비로 돌아가는 단추. 잘못 누르는 일이 없게 두 번 눌러야 이동함
+	-- 관전 중에 먼저 로비로 돌아가는 단추
 	lobbyButton = Instance.new("TextButton")
 	lobbyButton.Name = "ToLobby"
 	lobbyButton.AnchorPoint = Vector2.new(0.5, 1)
@@ -728,24 +728,69 @@ function HUD.init()
 	lobbyStroke.Transparency = 0.55
 	lobbyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	lobbyStroke.Parent = lobbyButton
-	lobbyButton.Activated:Connect(function()
-		if os.clock() - lobbyArmedAt < 4 then
-			lobbyArmedAt = 0
-			lobbyButton.Text = "로비로 이동합니다..."
-			if lobbyHandler then
-				lobbyHandler()
-			end
-			return
+	-- 누르면 바로 나가지 않고 확인 창을 띄움
+	lobbyConfirm = Instance.new("Frame")
+	lobbyConfirm.Name = "ToLobbyConfirm"
+	lobbyConfirm.AnchorPoint = Vector2.new(0.5, 0.5)
+	lobbyConfirm.Position = UDim2.fromScale(0.5, 0.5)
+	lobbyConfirm.Size = UDim2.fromOffset(380, 176)
+	lobbyConfirm.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+	lobbyConfirm.BackgroundTransparency = 0.04
+	lobbyConfirm.BorderSizePixel = 0
+	lobbyConfirm.Visible = false
+	lobbyConfirm.ZIndex = 40
+	lobbyConfirm.Parent = gui
+	Instance.new("UICorner", lobbyConfirm).CornerRadius = UDim.new(0, 8)
+	local confirmStroke = Instance.new("UIStroke")
+	confirmStroke.Color = Color3.fromRGB(200, 200, 200)
+	confirmStroke.Transparency = 0.6
+	confirmStroke.Parent = lobbyConfirm
+	label(lobbyConfirm, {
+		Size = UDim2.new(1, -32, 0, 34),
+		Position = UDim2.fromOffset(16, 22),
+		Text = "로비로 나가시겠습니까?",
+		TextSize = 22,
+		Font = FONT_BOLD,
+		TextColor3 = Color3.fromRGB(240, 240, 240),
+		TextStrokeTransparency = 1,
+		ZIndex = 41,
+	})
+	label(lobbyConfirm, {
+		Size = UDim2.new(1, -32, 0, 26),
+		Position = UDim2.fromOffset(16, 60),
+		Text = "이 판에는 다시 들어올 수 없습니다.",
+		TextSize = 16,
+		TextColor3 = Color3.fromRGB(170, 170, 170),
+		TextStrokeTransparency = 1,
+		ZIndex = 41,
+	})
+	local function confirmButton(text: string, x: number, color: Color3, onClick: () -> ())
+		local b = Instance.new("TextButton")
+		b.Position = UDim2.fromOffset(x, 108)
+		b.Size = UDim2.fromOffset(162, 48)
+		b.BackgroundColor3 = color
+		b.AutoButtonColor = true
+		b.Text = text
+		b.TextSize = 20
+		b.Font = FONT_BOLD
+		b.TextColor3 = Color3.fromRGB(240, 240, 240)
+		b.ZIndex = 41
+		b.Parent = lobbyConfirm
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+		b.Activated:Connect(onClick)
+	end
+	confirmButton("확인", 20, Color3.fromRGB(150, 36, 30), function()
+		lobbyConfirm.Visible = false
+		lobbyButton.Text = "로비로 이동합니다..."
+		if lobbyHandler then
+			lobbyHandler()
 		end
-		local at = os.clock()
-		lobbyArmedAt = at
-		lobbyButton.Text = "한 번 더 누르면 로비로 이동"
-		task.delay(4, function()
-			if lobbyArmedAt == at then
-				lobbyArmedAt = 0
-				lobbyButton.Text = "로비로 이동"
-			end
-		end)
+	end)
+	confirmButton("취소", 198, Color3.fromRGB(58, 58, 62), function()
+		lobbyConfirm.Visible = false
+	end)
+	lobbyButton.Activated:Connect(function()
+		lobbyConfirm.Visible = true
 	end)
 
 	-- 조작 안내: 글 대신 키 모양 칸과 짧은 이름을 한 줄씩 (왼쪽 아래)
@@ -1084,13 +1129,13 @@ function HUD.setRevive(text: string)
 	reviveLabel.Visible = text ~= ""
 end
 
--- 관전 중일 때만 보이는 "로비로 이동" 단추. onClick = 두 번 눌러 확정했을 때
+-- 관전 중일 때만 보이는 "로비로 이동" 단추. onClick = 확인 창에서 확인을 눌렀을 때
 function HUD.setLobbyButton(visible: boolean, onClick: (() -> ())?)
 	if onClick then
 		lobbyHandler = onClick
 	end
 	if visible ~= lobbyButton.Visible then
-		lobbyArmedAt = 0
+		lobbyConfirm.Visible = false
 		lobbyButton.Text = "로비로 이동"
 		lobbyButton.Visible = visible
 	end

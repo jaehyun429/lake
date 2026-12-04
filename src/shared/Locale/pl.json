@@ -237,10 +237,13 @@
   "그날 밤 이후, 살목지에서는 더 이상 아이가 사라지지 않았다.\n\n못 한가운데 버드나무에는 누군가 묶어 둔 낡은 배냇저고리가 아직 걸려 있다.\n비가 오는 밤이면 물가에서 자장가 같은 소리가 들린다고 한다.\n\n그 여자는 마침내 아이를 찾았다.\n그러니 부디, 그 옷은 풀지 말 것.": "Po tamtej nocy nad Dead Lake nie zaginęło już żadne dziecko.\n\nStary niemowlęcy kaftanik, przywiązany przez kogoś, wciąż wisi na wierzbie pośrodku stawu.\nPodobno w deszczowe noce znad wody dobiega coś na kształt kołysanki.\n\nKobieta w końcu odnalazła swoje dziecko.\nDlatego, proszę, nigdy nie odwiązuj tego ubranka.",
   "뿌리쳤다! 랜턴을 끄고 도망치세요. (남은 부적 %d장)": "Wyrwałeś się! Zgaś latarnię i uciekaj. (Pozostałe talizmany: {1})",
   "로비로 이동": "Wróć do lobby",
-  "한 번 더 누르면 로비로 이동": "Naciśnij ponownie, aby wrócić do lobby",
   "로비로 이동합니다...": "Powrót do lobby...",
   "이 서버에서는 판이 끝나면 로비로 돌아갑니다.": "Na tym serwerze wracasz do lobby po zakończeniu rundy.",
-  "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.": "Nie udało się wrócić do lobby. Spróbuj ponownie za chwilę."
+  "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.": "Nie udało się wrócić do lobby. Spróbuj ponownie za chwilę.",
+  "로비로 나가시겠습니까?": "Wrócić do lobby?",
+  "이 판에는 다시 들어올 수 없습니다.": "Nie będzie można wrócić do tej rundy.",
+  "확인": "Potwierdź",
+  "취소": "Anuluj"
  },
  "Notes": [
   {
