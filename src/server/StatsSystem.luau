@@ -5,6 +5,7 @@ local BadgeService = game:GetService("BadgeService")
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 
@@ -15,7 +16,8 @@ type Record = {
 	Tokens: number, -- 부활권
 	Receipts: { string }, -- 처리한 결제 영수증 (중복 지급 방지, 최근 것만)
 }
-type Entry = { Data: Record, Loaded: boolean, Dirty: boolean }
+-- Local = 저장소 없이 이 접속 동안만 기억함 (Studio 에서 API 접근이 꺼져 있을 때). 저장은 건너뛰고 성공으로 침
+type Entry = { Data: Record, Loaded: boolean, Dirty: boolean, Local: boolean? }
 
 local StatsSystem = {}
 local entries: { [Player]: Entry } = {}
@@ -38,6 +40,33 @@ local function publish(player: Player, e: Entry)
 	end
 end
 
+-- 저장소에서 기록을 읽어 옴. 성공하면 Loaded. Studio 에서 저장소를 못 쓰면 이 접속 동안만 기억하는 것으로 둠
+local function fetch(player: Player, e: Entry)
+	local ds = store
+	local ok, saved = false, nil :: any
+	if ds then
+		ok, saved = pcall(function()
+			return ds:GetAsync(key(player))
+		end)
+	end
+	if ok then
+		e.Loaded = true
+		if type(saved) == "table" then
+			local d = e.Data
+			d.Escapes = tonumber(saved.Escapes) or 0
+			d.Runs = tonumber(saved.Runs) or 0
+			d.Tokens = (tonumber(saved.Tokens) or 0) + d.Tokens
+			d.ByDifficulty = if type(saved.ByDifficulty) == "table" then saved.ByDifficulty else {}
+			d.Receipts = if type(saved.Receipts) == "table" then saved.Receipts else {}
+		end
+	elseif RunService:IsStudio() then
+		e.Loaded = true
+		e.Local = true
+	else
+		warn("[DeadLake] 기록을 불러오지 못함:", player.Name, saved)
+	end
+end
+
 local function load(player: Player)
 	local e: Entry = { Data = blank(), Loaded = false, Dirty = false }
 	entries[player] = e
@@ -47,25 +76,7 @@ local function load(player: Player)
 	value.Name = "탈출"
 	value.Parent = board
 	board.Parent = player
-	local ds = store
-	if ds then
-		local ok, saved = pcall(function()
-			return ds:GetAsync(key(player))
-		end)
-		if ok then
-			e.Loaded = true
-			if type(saved) == "table" then
-				local d = e.Data
-				d.Escapes = tonumber(saved.Escapes) or 0
-				d.Runs = tonumber(saved.Runs) or 0
-				d.Tokens = tonumber(saved.Tokens) or 0
-				d.ByDifficulty = if type(saved.ByDifficulty) == "table" then saved.ByDifficulty else {}
-				d.Receipts = if type(saved.Receipts) == "table" then saved.Receipts else {}
-			end
-		else
-			warn("[DeadLake] 기록을 불러오지 못함:", player.Name, saved)
-		end
-	end
+	fetch(player, e)
 	if player.Parent then
 		publish(player, e)
 	end
@@ -74,6 +85,10 @@ end
 -- 저장. 성공했는지 돌려줌 (저장소가 없거나 불러오기에 실패했으면 false)
 local function save(player: Player): boolean
 	local e = entries[player]
+	if e and e.Local then
+		e.Dirty = false
+		return true
+	end
 	local ds = store
 	if not e or not ds or not e.Loaded then
 		return false
@@ -161,8 +176,15 @@ end
 -- 결제로 부활권 1장 적립. 저장까지 성공해야 true (실패하면 적립을 되돌림 → 로블록스가 결제를 다시 알려 줌)
 function StatsSystem.addToken(player: Player, receipt: string): boolean
 	local e = entries[player]
-	if not e or not e.Loaded then
+	if not e then
 		return false
+	end
+	if not e.Loaded then
+		-- 들어올 때 기록을 못 읽은 사람: 한 번 더 읽어 봄 (그대로 두면 결제가 끝없이 처리되지 않음)
+		fetch(player, e)
+		if not e.Loaded then
+			return false
+		end
 	end
 	local d = e.Data
 	d.Tokens += 1

@@ -245,7 +245,8 @@
   "확인": "Potwierdź",
   "취소": "Anuluj",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} ratuje {2}! (Pozostałe ratunki: {3})",
-  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} został złapany! Ratunki się skończyły – nie da się już pomóc."
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} został złapany! Ratunki się skończyły – nie da się już pomóc.",
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Przetwarzanie zakupu. Poczekaj chwilę."
  },
  "Notes": [
   {

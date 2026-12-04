@@ -245,7 +245,8 @@
   "확인": "Confirmar",
   "취소": "Cancelar",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} resgatou {2}! (Resgates restantes: {3})",
-  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} foi agarrado! Os resgates acabaram e não dá mais para salvar."
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} foi agarrado! Os resgates acabaram e não dá mais para salvar.",
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Processando sua compra. Aguarde um momento."
  },
  "Notes": [
   {

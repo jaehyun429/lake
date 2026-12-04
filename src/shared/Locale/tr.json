@@ -245,7 +245,8 @@
   "확인": "Onayla",
   "취소": "İptal",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1}, {2} adlı oyuncuyu kurtardı! (Kalan kurtarma: {3})",
-  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} yakalandı! Kurtarma hakkı bitti, artık kurtarılamaz."
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} yakalandı! Kurtarma hakkı bitti, artık kurtarılamaz.",
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Satın alma işleniyor. Lütfen biraz bekle."
  },
  "Notes": [
   {
