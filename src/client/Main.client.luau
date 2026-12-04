@@ -635,6 +635,28 @@ ContextActionService:BindAction("DeadLakeJarHitChoice", function(_, state)
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.K)
 
+-- 엔딩 미리 보기: 관리자 모드(P)를 켠 상태에서 L = 소멸 장면, O = 후일담 쪽지가 뜨는 결과 화면. 내 화면에서만 나옴
+ContextActionService:BindAction("DeadLakeEndingTest", function(_, state, input)
+	if state == Enum.UserInputState.Begin and player:GetAttribute("Admin") == true then
+		if input.KeyCode == Enum.KeyCode.L then
+			playUi(Config.Sounds.Bell, 1, 0.8)
+			playUi(Config.Sounds.Rumble, 0.8, 1, 6)
+			Effects.shake(2.5, 4)
+			Effects.sealScene()
+			-- 미리 보기가 끝나면 사라졌던 그 여자를 다시 보이게 함
+			task.delay(Config.Ending.DissolveStart + Config.Ending.DissolveTime + 2, function()
+				Effects.restoreGhost()
+			end)
+		else
+			HUD.showResult(true, "1명이 살아서 돌아왔습니다.")
+			task.delay(8, function()
+				HUD.setPhase((gs:GetAttribute("Phase") :: string?) or "Waiting")
+			end)
+		end
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.L, Enum.KeyCode.O)
+
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
 	if state == Enum.UserInputState.Begin then
