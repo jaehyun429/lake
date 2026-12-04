@@ -243,7 +243,9 @@
   "로비로 나가시겠습니까?": "Return to the lobby?",
   "이 판에는 다시 들어올 수 없습니다.": "You can't rejoin this round.",
   "확인": "Confirm",
-  "취소": "Cancel"
+  "취소": "Cancel",
+  "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} rescued {2}! (Rescues left: {3})",
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} has been grabbed! They are out of rescues and can't be saved."
  },
  "Notes": [
   {

@@ -243,7 +243,9 @@
   "로비로 나가시겠습니까?": "Tornare alla lobby?",
   "이 판에는 다시 들어올 수 없습니다.": "Non potrai rientrare in questa partita.",
   "확인": "Conferma",
-  "취소": "Annulla"
+  "취소": "Annulla",
+  "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} ha salvato {2}! (Salvataggi rimasti: {3})",
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} è stato afferrato! Ha finito i salvataggi e non può più essere salvato."
  },
  "Notes": [
   {

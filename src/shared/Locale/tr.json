@@ -243,7 +243,9 @@
   "로비로 나가시겠습니까?": "Lobiye dönülsün mü?",
   "이 판에는 다시 들어올 수 없습니다.": "Bu tura tekrar katılamazsın.",
   "확인": "Onayla",
-  "취소": "İptal"
+  "취소": "İptal",
+  "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1}, {2} adlı oyuncuyu kurtardı! (Kalan kurtarma: {3})",
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} yakalandı! Kurtarma hakkı bitti, artık kurtarılamaz."
  },
  "Notes": [
   {

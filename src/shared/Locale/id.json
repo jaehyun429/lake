@@ -243,7 +243,9 @@
   "로비로 나가시겠습니까?": "Kembali ke lobi?",
   "이 판에는 다시 들어올 수 없습니다.": "Kamu tidak bisa masuk lagi ke ronde ini.",
   "확인": "Konfirmasi",
-  "취소": "Batal"
+  "취소": "Batal",
+  "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} menyelamatkan {2}! (Sisa penyelamatan: {3})",
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} tertangkap! Jatah penyelamatan habis, tidak bisa diselamatkan lagi."
  },
  "Notes": [
   {

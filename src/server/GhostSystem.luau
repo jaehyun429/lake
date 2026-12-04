@@ -25,6 +25,7 @@ type PState = {
 	LastMash: number,
 	RescuePrompt: ProximityPrompt?,
 	Rescuers: { [Player]: boolean }?, -- 지금 구조하려고 E 를 누르고 있는 팀원들. 누르는 동안에는 끌려가는 시간이 멈춤
+	Rescued: number?, -- 이번 판에 구조받은 횟수 (Config.Ghost.RescueMax 까지)
 	Paused: number?, -- 이번에 붙잡힌 뒤 그렇게 멈춰 있던 시간의 합 (한도가 있음)
 	Grace: number?, -- 막 시작한 직후: 남은 시간 동안 귀신이 알아채지 못함
 	SafeLeft: number?, -- 모닥불이 이 사람을 지켜 줄 수 있는 남은 시간 (초). 캠프에 머물면 줄고, 떠나 있으면 다시 참
@@ -310,7 +311,13 @@ local function release(player: Player, s: PState, reason: string, rescuer: Playe
 	PlayerState.setStatus(player, "Alive")
 	Net.send(player, "Released", { Reason = reason })
 	if reason == "Rescued" and rescuer then
-		Net.notifyAll(string.format("%s님이 %s님을 구조했습니다!", rescuer.DisplayName, player.DisplayName), 3)
+		s.Rescued = (s.Rescued or 0) + 1
+		if G.RescueMax > 0 then
+			local left = math.max(0, G.RescueMax - (s.Rescued :: number))
+			Net.notifyAll(string.format("%s님이 %s님을 구조했습니다! (남은 구조 %d번)", rescuer.DisplayName, player.DisplayName, left), 4)
+		else
+			Net.notifyAll(string.format("%s님이 %s님을 구조했습니다!", rescuer.DisplayName, player.DisplayName), 3)
+		end
 	elseif reason == "Escaped" then
 		-- 스스로 뿌리치면 힘을 하나 씀
 		local lives = math.max(0, ((player:GetAttribute("Lives") :: number?) or G.Lives) - 1)
@@ -414,7 +421,9 @@ local function grab(player: Player, s: PState, root: BasePart, hum: Humanoid)
 	s.Phase = "Grabbed"
 	-- 스스로 못 뿌리치는 사람(부적 없음)은 팀원이 올 수 있게 조금 더 버팀
 	local hasLives = ((player:GetAttribute("Lives") :: number?) or G.Lives) > 0
-	s.Timer = G.GrabEscapeTime + (if hasLives then 0 else G.NoLivesExtraTime)
+	-- 구조받을 수 있는 횟수를 다 쓴 사람에게는 구조 단추가 생기지 않음
+	local canRescue = G.RescueMax <= 0 or (s.Rescued or 0) < G.RescueMax
+	s.Timer = G.GrabEscapeTime + (if hasLives or not canRescue then 0 else G.NoLivesExtraTime)
 	s.Mash = 0
 	s.Rescuers = {}
 	s.Paused = 0
@@ -437,35 +446,45 @@ local function grab(player: Player, s: PState, root: BasePart, hum: Humanoid)
 	Util.playAt(root.Position, Config.Sounds.Grab, 1, 1)
 	Util.playAt(root.Position, Config.Sounds.Scream, 0.8, 1)
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "구조하기"
-	prompt.ObjectText = player.DisplayName
-	prompt.HoldDuration = G.RescueHoldTime
-	prompt.MaxActivationDistance = G.RescueRange
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = root
-	-- 팀원이 누르고 있는 동안에는 끌려가는 시간이 멈춤 (다 왔는데 한끗 차이로 놓치지 않게)
-	prompt.PromptButtonHoldBegan:Connect(function(rescuer: Player)
-		if rescuer ~= player and PlayerState.isAlive(rescuer) and s.Rescuers then
-			s.Rescuers[rescuer] = true
-		end
-	end)
-	prompt.PromptButtonHoldEnded:Connect(function(rescuer: Player)
-		if s.Rescuers then
-			s.Rescuers[rescuer] = nil
-		end
-	end)
-	prompt.Triggered:Connect(function(rescuer: Player)
-		if rescuer ~= player and PlayerState.isAlive(rescuer) then
-			release(player, s, "Rescued", rescuer)
-		end
-	end)
-	s.RescuePrompt = prompt
+	if canRescue then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "구조하기"
+		prompt.ObjectText = player.DisplayName
+		prompt.HoldDuration = G.RescueHoldTime
+		prompt.MaxActivationDistance = G.RescueRange
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = root
+		-- 팀원이 누르고 있는 동안에는 끌려가는 시간이 멈춤 (다 왔는데 한끗 차이로 놓치지 않게)
+		prompt.PromptButtonHoldBegan:Connect(function(rescuer: Player)
+			if rescuer ~= player and PlayerState.isAlive(rescuer) and s.Rescuers then
+				s.Rescuers[rescuer] = true
+			end
+		end)
+		prompt.PromptButtonHoldEnded:Connect(function(rescuer: Player)
+			if s.Rescuers then
+				s.Rescuers[rescuer] = nil
+			end
+		end)
+		prompt.Triggered:Connect(function(rescuer: Player)
+			if rescuer ~= player and PlayerState.isAlive(rescuer) then
+				release(player, s, "Rescued", rescuer)
+			end
+		end)
+		s.RescuePrompt = prompt
+	end
 	local canMash = ((player:GetAttribute("Lives") :: number?) or G.Lives) > 0
 	Net.send(player, "Grabbed", { Time = s.Timer, Mash = G.MashRequired, CanMash = canMash })
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			Net.notify(other, string.format("%s님이 붙잡혔습니다! 가까이 가서 구조하세요.", player.DisplayName), 4)
+			if canRescue then
+				Net.notify(other, string.format("%s님이 붙잡혔습니다! 가까이 가서 구조하세요.", player.DisplayName), 4)
+			else
+				Net.notify(
+					other,
+					string.format("%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.", player.DisplayName),
+					4
+				)
+			end
 		end
 	end
 end
@@ -512,6 +531,7 @@ function GhostSystem.resetAll()
 		end
 		s.Awareness = 0
 		s.Phase = "Idle"
+		s.Rescued = 0
 		player:SetAttribute("Awareness", 0)
 		player:SetAttribute("Threat", 0)
 	end

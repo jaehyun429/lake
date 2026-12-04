@@ -243,7 +243,9 @@
   "로비로 나가시겠습니까?": "¿Volver a la sala?",
   "이 판에는 다시 들어올 수 없습니다.": "No podrás volver a esta partida.",
   "확인": "Confirmar",
-  "취소": "Cancelar"
+  "취소": "Cancelar",
+  "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "¡{1} rescató a {2}! (Rescates restantes: {3})",
+  "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "¡{1} ha sido atrapado! Ya no le quedan rescates y no se le puede salvar."
  },
  "Notes": [
   {
