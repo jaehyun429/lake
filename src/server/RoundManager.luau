@@ -768,6 +768,33 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 		task.spawn(onPlayer, p)
 	end
 
+	-- 쓰러졌거나 탈출해서 관전 중인 사람이 판이 끝나기를 기다리지 않고 먼저 로비로 돌아감
+	local leaving: { [Player]: boolean } = {}
+	Players.PlayerRemoving:Connect(function(p)
+		leaving[p] = nil
+	end)
+	Net.on("ToLobby", function(player)
+		local status = PlayerState.getStatus(player)
+		if leaving[player] or not RoundManager.isPlaying() or (status ~= "Dead" and status ~= "Escaped") then
+			return
+		end
+		if not isMatch then
+			-- 로비와 같은 서버에서 도는 판(Studio 시험 등)에서는 옮길 곳이 없음
+			Net.notify(player, "이 서버에서는 판이 끝나면 로비로 돌아갑니다.", 4)
+			return
+		end
+		leaving[player] = true
+		Net.notify(player, "로비로 이동합니다...", 6)
+		local ok, err = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, { player })
+		end)
+		if not ok then
+			warn("[DeadLake] 로비 이동 실패:", player.Name, err)
+			leaving[player] = nil
+			Net.notify(player, "로비로 이동하지 못했습니다. 잠시 후 다시 눌러 주세요.", 4)
+		end
+	end)
+
 	Net.on("Sprint", function(player, on)
 		player:SetAttribute("Sprinting", on == true and StaminaSystem.canSprint(player))
 		PlayerState.applySpeed(player)

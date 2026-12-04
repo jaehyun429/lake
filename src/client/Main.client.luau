@@ -86,6 +86,9 @@ local function refreshState()
 	local status = (player:GetAttribute("Status") :: string?) or "Lobby"
 	local spectating = (phase == "Playing" or phase == "Sealing" or phase == "Escape") and (status == "Dead" or status == "Escaped")
 	Spectate.setActive(spectating)
+	HUD.setLobbyButton(spectating, function()
+		send("ToLobby")
+	end)
 end
 for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal", "Objective" } do
 	gs:GetAttributeChangedSignal(name):Connect(refreshState)

@@ -151,6 +151,9 @@ local resultTitle: TextLabel
 local resultReason: TextLabel
 local resultNote: Frame -- 탈출에 성공했을 때 결과 화면에 뜨는 후일담 쪽지
 local spectateLabel: TextLabel
+local lobbyButton: TextButton
+local lobbyArmedAt = 0
+local lobbyHandler: (() -> ())? = nil
 local helpLabel: Frame
 local noteHint: TextLabel
 -- 쪽지 다시 보기에서만 보이는 단추: 닫기(×), 앞 쪽지(‹), 다음 쪽지(›)
@@ -704,6 +707,47 @@ function HUD.init()
 	-- 관전 / 도움말
 	spectateLabel =
 		label(gui, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -80), Text = "", TextSize = 18, TextColor3 = Color3.fromRGB(200, 200, 190) })
+	-- 관전 중에 먼저 로비로 돌아가는 단추. 잘못 누르는 일이 없게 두 번 눌러야 이동함
+	lobbyButton = Instance.new("TextButton")
+	lobbyButton.Name = "ToLobby"
+	lobbyButton.AnchorPoint = Vector2.new(0.5, 1)
+	lobbyButton.Position = UDim2.new(0.5, 0, 1, -136)
+	lobbyButton.Size = UDim2.fromOffset(250, 44)
+	lobbyButton.BackgroundColor3 = Color3.fromRGB(34, 34, 38)
+	lobbyButton.BackgroundTransparency = 0.15
+	lobbyButton.AutoButtonColor = true
+	lobbyButton.Text = "로비로 이동"
+	lobbyButton.TextSize = 20
+	lobbyButton.Font = FONT_BOLD
+	lobbyButton.TextColor3 = Color3.fromRGB(236, 236, 236)
+	lobbyButton.Visible = false
+	lobbyButton.Parent = gui
+	Instance.new("UICorner", lobbyButton).CornerRadius = UDim.new(0, 6)
+	local lobbyStroke = Instance.new("UIStroke")
+	lobbyStroke.Color = Color3.fromRGB(200, 200, 200)
+	lobbyStroke.Transparency = 0.55
+	lobbyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	lobbyStroke.Parent = lobbyButton
+	lobbyButton.Activated:Connect(function()
+		if os.clock() - lobbyArmedAt < 4 then
+			lobbyArmedAt = 0
+			lobbyButton.Text = "로비로 이동합니다..."
+			if lobbyHandler then
+				lobbyHandler()
+			end
+			return
+		end
+		local at = os.clock()
+		lobbyArmedAt = at
+		lobbyButton.Text = "한 번 더 누르면 로비로 이동"
+		task.delay(4, function()
+			if lobbyArmedAt == at then
+				lobbyArmedAt = 0
+				lobbyButton.Text = "로비로 이동"
+			end
+		end)
+	end)
+
 	-- 조작 안내: 글 대신 키 모양 칸과 짧은 이름을 한 줄씩 (왼쪽 아래)
 	local KEYS = {
 		{ "F", "랜턴" },
@@ -1038,6 +1082,18 @@ end
 function HUD.setRevive(text: string)
 	reviveLabel.Text = text
 	reviveLabel.Visible = text ~= ""
+end
+
+-- 관전 중일 때만 보이는 "로비로 이동" 단추. onClick = 두 번 눌러 확정했을 때
+function HUD.setLobbyButton(visible: boolean, onClick: (() -> ())?)
+	if onClick then
+		lobbyHandler = onClick
+	end
+	if visible ~= lobbyButton.Visible then
+		lobbyArmedAt = 0
+		lobbyButton.Text = "로비로 이동"
+		lobbyButton.Visible = visible
+	end
 end
 
 function HUD.setSpectate(text: string)
