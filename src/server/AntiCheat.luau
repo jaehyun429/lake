@@ -65,6 +65,13 @@ end
 
 -- 발밑 가까이에 땅이나 물, 구조물이 있는가
 local function nearGround(player: Player, root: BasePart): boolean
+	-- 호수에서 헤엄치는 중: 물속에서는 바닥이 멀 수 있으므로 수면 높이 근처면 땅에 있는 것으로 침
+	local M = Config.Map
+	local p = root.Position
+	local fromLake = Vector3.new(p.X - M.LakeCenter.X, 0, p.Z - M.LakeCenter.Z).Magnitude
+	if p.Y <= M.WaterLevel + 5 and fromLake <= M.LakeRadius + M.BeachWidth + 6 then
+		return true
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { player.Character :: Instance }
