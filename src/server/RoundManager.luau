@@ -264,7 +264,9 @@ local function endRun(win: boolean, reason: string)
 	Notes.resetAll()
 	Relic.resetAll()
 	setObjective("")
-	Net.notifyAll(if win then "탈출 성공! " .. reason else "실패... " .. reason, R.EndingTime)
+	if win then
+		Net.notifyAll("탈출 성공! " .. reason, R.EndingTime)
+	end
 	task.spawn(StatsSystem.saveAll)
 end
 

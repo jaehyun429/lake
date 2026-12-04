@@ -1,7 +1,6 @@
 -- 부활: 끌려가 쓰러진 사람이 부활권(로벅스 상품)으로 한 판에 정해진 횟수만큼 되살아남.
 -- 결제하면 부활권이 적립되고, 그때 쓰러져 있으면 바로 한 장을 씀. 못 쓴 부활권은 남아서 다음에 씀.
 -- Config.Revive.ProductId 가 0 이면 전부 꺼져 있음.
-local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -82,7 +81,7 @@ function ReviveSystem.init(context: typeof(ctx))
 	Net.on("Revive", function(player)
 		ReviveSystem.tryUse(player)
 	end)
-	MarketplaceService.ProcessReceipt = function(info)
+	ReviveSystem.processReceipt = function(info)
 		if info.ProductId ~= V.ProductId then
 			return Enum.ProductPurchaseDecision.NotProcessedYet
 		end

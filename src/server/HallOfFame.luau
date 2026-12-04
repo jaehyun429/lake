@@ -16,6 +16,8 @@ local INK = Color3.fromRGB(20, 14, 10)
 local HallOfFame = {}
 local stores: { [string]: OrderedDataStore } = {}
 local names: { [number]: string } = {}
+local detailFolder: Folder? = nil
+local HttpService = game:GetService("HttpService")
 local rowLabels: { [string]: { TextLabel } } = {}
 
 -- 100분의 1초 단위 정수 → "3:07.4"
@@ -90,6 +92,17 @@ local function refresh()
 			end)
 			if ok then
 				local list = page:GetCurrentPage()
+				local records = {}
+				for rank, entry in ipairs(list) do
+					table.insert(records, { Rank = rank, UserId = tonumber(entry.key) or 0, Username = nameOf(tonumber(entry.key) or 0), Centis = entry.value })
+				end
+				if detailFolder then
+					local value = detailFolder:FindFirstChild(difficulty)
+					if value then
+						value.Value = HttpService:JSONEncode(records)
+						value:SetAttribute("Status", "Ready")
+					end
+				end
 				for i, label in labels do
 					local entry = list[i]
 					if entry then
@@ -99,6 +112,12 @@ local function refresh()
 					end
 				end
 			else
+				if detailFolder then
+					local value = detailFolder:FindFirstChild(difficulty)
+					if value then
+						value:SetAttribute("Status", if value.Value == "[]" then "Error" else "Stale")
+					end
+				end
 				warn("[DeadLake] 명예의 전당을 읽지 못함:", difficulty, page)
 			end
 		end
@@ -113,6 +132,16 @@ function HallOfFame.build(parent: Instance, frame: CFrame)
 	local model = Instance.new("Model")
 	model.Name = "HallOfFame"
 	model.Parent = parent
+	detailFolder = Instance.new("Folder")
+	detailFolder.Name = "HallDetails"
+	detailFolder.Parent = model
+	for _, key in ipairs(Config.Difficulty.Order) do
+		local value = Instance.new("StringValue")
+		value.Name = key
+		value.Value = "[]"
+		value:SetAttribute("Status", "Loading")
+		value.Parent = detailFolder
+	end
 	local function part(props: { [string]: any }): Part
 		props.Parent = model
 		return Util.part(props)
@@ -139,6 +168,21 @@ function HallOfFame.build(parent: Instance, frame: CFrame)
 		CastShadow = false,
 	})
 	Util.pointLight(lamp, Color3.fromRGB(255, 200, 135), 22, 1.8)
+
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "DetailsAnchor"
+	anchor.Position = Vector3.new(0, -2, -0.4)
+	anchor.Parent = board
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "HallDetailsPrompt"
+	prompt.ActionText = "자세히 보기"
+	prompt.ObjectText = "명예의 전당"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 14
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = anchor
 
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Front

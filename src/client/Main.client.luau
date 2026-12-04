@@ -61,6 +61,7 @@ local function refreshState()
 			Ambience.play(Config.Sounds.Win, 0.7, 1)
 		end
 	end
+	Effects.setResultActive(phase == "Ended")
 	HUD.setPhase(phase)
 	HUD.setTimer((gs:GetAttribute("TimeLeft") :: number?) or 0)
 	HUD.setBuckets((gs:GetAttribute("Buckets") :: number?) or 0, (gs:GetAttribute("Target") :: number?) or 0)

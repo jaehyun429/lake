@@ -462,18 +462,23 @@ function HUD.init()
 		TextColor3 = Color3.fromRGB(58, 40, 26),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	noteBody = label(noteFrame, {
-		Size = UDim2.new(1, -56, 1, -116),
-		Position = UDim2.fromOffset(28, 68),
-		Text = "",
-		TextStrokeTransparency = 1,
-		TextSize = 19,
-		TextColor3 = Color3.fromRGB(44, 34, 26),
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		LineHeight = 1.25,
-	})
+	noteBody = label(
+		noteFrame,
+		{
+			RichText = true,
+			TextScaled = true,
+			Size = UDim2.new(1, -56, 1, -116),
+			Position = UDim2.fromOffset(28, 68),
+			Text = "",
+			TextStrokeTransparency = 1,
+			TextSize = 19,
+			TextColor3 = Color3.fromRGB(44, 34, 26),
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			LineHeight = 1.25,
+		}
+	)
 	label(noteFrame, {
 		Size = UDim2.new(1, -56, 0, 20),
 		Position = UDim2.new(0, 28, 1, -38),
@@ -628,6 +633,12 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 end
 
 function HUD.showNote(title: string, body: string)
+	if not noteBody:FindFirstChildOfClass("UITextSizeConstraint") then
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MinTextSize = 12
+		limit.MaxTextSize = 19
+		limit.Parent = noteBody
+	end
 	noteTitle.Text = title
 	noteBody.Text = body
 	noteFrame.Visible = true

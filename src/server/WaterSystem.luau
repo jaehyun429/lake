@@ -270,4 +270,11 @@ function WaterSystem.init(mapInfo: any, context: typeof(ctx))
 	end)
 end
 
+function WaterSystem.shopRefill(player)
+	local f = fills[player]
+	stopFilling(player, f)
+	fills[player] = nil
+	player:SetAttribute("Fill", 0)
+	WaterSystem.giveBucket(player)
+end
 return WaterSystem

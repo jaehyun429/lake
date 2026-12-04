@@ -59,6 +59,7 @@ local gKnock = 0 -- 뿌리쳐졌을 때 뒤로 튕겨나가는 속도
 local sinkAmount = 0 -- 0 수면, 1 완전 잠수
 local bodyTime = 0
 local nextSubmerge = 0
+local shopSleepUntil = 0
 local sealed = false
 local mood = "Normal" -- Normal | Calm(항아리를 다 채운 뒤 느려짐) | Frenzy(배냇저고리를 파낸 뒤 폭주: 랜턴을 꺼도 쫓아옴)
 
@@ -194,7 +195,7 @@ local function emergeEffects()
 end
 
 local function startHunt(player: Player, pos: Vector3)
-	if sealed then
+	if sealed or workspace:GetServerTimeNow() < shopSleepUntil then
 		return
 	end
 	local wasLurking = gState == "Lurking"
@@ -234,7 +235,7 @@ end
 
 -- 덫 등 외부 경보
 function GhostSystem.alert(player: Player, pos: Vector3)
-	if sealed or not ctx.isPlaying() or PlayerState.isAdmin(player) or (getState(player).Grace or 0) > 0 then
+	if workspace:GetServerTimeNow() < shopSleepUntil or sealed or not ctx.isPlaying() or PlayerState.isAdmin(player) or (getState(player).Grace or 0) > 0 then
 		return
 	end
 	getState(player).Awareness = 1
@@ -486,6 +487,8 @@ function GhostSystem.setMood(m: string)
 end
 
 function GhostSystem.resetAll()
+	shopSleepUntil = 0
+	ReplicatedStorage.DeadLake.GameState:SetAttribute("ShopSleepUntil", 0)
 	mood = "Normal"
 	body:SetAttribute("Kill", false)
 	for player, s in states do
@@ -548,6 +551,15 @@ local function updateLurking(dt: number)
 end
 
 function GhostSystem.update(dt: number)
+	if workspace:GetServerTimeNow() < shopSleepUntil then
+		GhostBuilder.setMoving(body, false)
+		body:SetAttribute("State", "Stunned")
+		for _, p in Players:GetPlayers() do
+			p:SetAttribute("Awareness", 0)
+			p:SetAttribute("Threat", 0)
+		end
+		return
+	end
 	bodyTime += dt
 	local playing = ctx.isPlaying()
 
@@ -851,4 +863,35 @@ function GhostSystem.init(mapInfo: any, context: typeof(ctx))
 	end)
 end
 
+function GhostSystem.canShopSleep()
+	if sealed or not ctx.isPlaying() or workspace:GetServerTimeNow() < shopSleepUntil then
+		return false
+	end
+	for _, s in states do
+		if s.Phase == "Dragging" then
+			return false
+		end
+	end
+	return true
+end
+function GhostSystem.shopSleep(seconds)
+	if not GhostSystem.canShopSleep() then
+		return false
+	end
+	for p, s in states do
+		if s.Phase == "Grabbed" then
+			release(p, s, "Reset")
+		end
+		s.Awareness = 0
+	end
+	shopSleepUntil = workspace:GetServerTimeNow() + seconds
+	ReplicatedStorage.DeadLake.GameState:SetAttribute("ShopSleepUntil", shopSleepUntil)
+	gState = "Stunned"
+	gTimer = 0.1
+	gKnock = 0
+	gTarget = nil
+	gLastKnown = gPos
+	Net.broadcast("Hunt", { State = "Stunned" })
+	return true
+end
 return GhostSystem

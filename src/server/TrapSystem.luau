@@ -122,6 +122,17 @@ local function trigger(trap: any, player: Player)
 		return
 	end
 	trap.Armed = false
+	if player:GetAttribute("ShopTrapWard") == true then
+		player:SetAttribute("ShopTrapWard", false)
+		Net.notify(player, "액막이 버선이 덫을 막았습니다!", 3)
+		task.delay(T.RearmTime, function()
+			if trap.Model.Parent then
+				trap.Armed = true
+				setJaws(trap, false)
+			end
+		end)
+		return
+	end
 	setJaws(trap, true)
 	Util.playAt(trap.Position, Config.Sounds.TrapSnap, 1, 1)
 	local _, hum = PlayerState.getRoot(player)

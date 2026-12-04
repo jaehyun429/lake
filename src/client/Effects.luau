@@ -586,4 +586,9 @@ function Effects.flash(transparency: number, seconds: number)
 	TweenService:Create(redFlash, TweenInfo.new(seconds), { BackgroundTransparency = 1 }):Play()
 end
 
+function Effects.setResultActive(active: boolean)
+	if blackoutText then
+		blackoutText.Visible = not active
+	end
+end
 return Effects

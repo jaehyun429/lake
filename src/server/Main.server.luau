@@ -81,5 +81,6 @@ RunService.Heartbeat:Connect(function(dt)
 	StaminaSystem.update(dt)
 end)
 
+require(script.Parent.ShopSystem).init()
 RoundManager.start()
 print("[DeadLake] 서버 시작: 맵 생성 완료, 라운드 루프 가동")
