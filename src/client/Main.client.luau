@@ -317,6 +317,13 @@ end
 -- 누를 때마다 다음 쪽지로 넘어가고, 마지막 다음에는 닫힘
 local function foundNotes(): { number }
 	local list = {}
+	-- 관리자 모드: 확인하기 쉽게 모든 쪽지를 찾은 것으로 침 (내 화면의 다시 보기에서만. 팀의 진행이나 기록에는 영향 없음)
+	if player:GetAttribute("Admin") == true then
+		for i = 1, #Config.Notes do
+			table.insert(list, i)
+		end
+		return list
+	end
 	for part in string.gmatch((gs:GetAttribute("NotesRead") :: string?) or "", "%d+") do
 		local i = tonumber(part)
 		if i and Config.Notes[i] then
