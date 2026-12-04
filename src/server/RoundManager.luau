@@ -37,7 +37,8 @@ local Relic: any
 local isMatch = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 local pendingDifficulty = Config.Difficulty.Default
 local runStartClock = 0 -- 판이 시작된 때 (탈출 기록 계산용)
-local runParty: { number } = {} -- 이번 판을 같이 한 사람들의 UserId (명예의 전당에 팀으로 적힘)
+-- 이번 판에서 탈출한 사람들 (명예의 전당에 같이 적힘). 쓰러진 사람은 들어가지 않음
+local runEscaped: { { UserId: number, Centis: number, Best: boolean } } = {}
 local trapMult = 1
 local baseValues: { [string]: number }? = nil -- 난이도를 적용하기 전의 기본 수치
 local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
@@ -454,9 +455,29 @@ local function onEscaped(player: Player)
 	-- 탈출 기록: 판 시작부터 문을 나서기까지. 명예의 전당에 올림 (관리자 모드를 쓴 판은 제외)
 	local elapsed = os.clock() - runStartClock
 	local record = HallOfFame.format(math.floor(elapsed * 100 + 0.5))
+	local escapeRun = runId
 	task.spawn(function()
-		local best = player:GetAttribute("AdminUsed") ~= true
-			and HallOfFame.submit(player, difficulty, elapsed, table.clone(runParty), game.JobId .. ":" .. runId)
+		local best = false
+		if player:GetAttribute("AdminUsed") ~= true then
+			local list = runEscaped
+			local improved, centis = HallOfFame.submit(player, difficulty, elapsed)
+			best = improved
+			-- 다른 판이 이미 시작됐으면(목록이 바뀜) 명단은 건드리지 않음
+			if list == runEscaped then
+				table.insert(list, { UserId = player.UserId, Centis = centis, Best = improved })
+				-- 탈출한 사람이 늘 때마다, 이번 판에서 최고 기록을 세운 사람들의 명단을 지금까지 탈출한 사람 전원으로 다시 적음
+				local ids = {}
+				for _, e in list do
+					table.insert(ids, e.UserId)
+				end
+				local runKey = game.JobId .. ":" .. escapeRun
+				for _, e in list do
+					if e.Best then
+						HallOfFame.saveTeam(e.UserId, difficulty, e.Centis, ids, runKey)
+					end
+				end
+			end
+		end
 		task.wait(4)
 		if player.Parent then
 			Net.notify(player, string.format(if best then "내 최고 기록! %s" else "탈출 기록 %s", record), 6)
@@ -518,9 +539,8 @@ local function startRun(players: { Player }, difficulty: string)
 	runSize = #players
 	StatsSystem.onRunStart(players)
 	runStartClock = os.clock()
-	table.clear(runParty)
+	runEscaped = {}
 	for _, p in players do
-		table.insert(runParty, p.UserId)
 		p:SetAttribute("AdminUsed", p:GetAttribute("Admin") == true)
 		p:SetAttribute("ReviveUntil", 0)
 		PlayerState.setStatus(p, "Alive")
@@ -551,9 +571,6 @@ end
 
 -- 진행 중인 판에 합류 (늦게 도착한 팀원 등)
 local function joinRun(player: Player)
-	if not table.find(runParty, player.UserId) then
-		table.insert(runParty, player.UserId)
-	end
 	PlayerState.setStatus(player, "Alive")
 	task.spawn(spawnPlayer, player)
 	Net.notify(player, "밤이 이미 시작됐습니다. 캠프에서 합류합니다.", 4)
