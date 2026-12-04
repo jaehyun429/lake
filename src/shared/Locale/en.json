@@ -107,6 +107,7 @@
   "덫을 밟았다! 쇳소리가 호수까지 울려 퍼졌다...": "You stepped on a trap! The clang of iron rings out across the lake...",
   "양동이를 채웠습니다. 제단으로 가져가세요. (느려짐 · G 로 버리기)": "Bucket filled. Carry it to a shrine. (slower · G to drop)",
   "물을 쏟았습니다.": "You spilled the water.",
+  "물 긷기를 중단했습니다. 게이지가 서서히 줄어듭니다.": "You stopped drawing water. The gauge slowly drains.",
   "이미 양동이를 들고 있습니다. 제단에 먼저 부으세요.": "You are already carrying a bucket. Pour it at a shrine first.",
   "%s에서 물을 긷는 중... 가만히 서 있으세요": "Drawing water at {1}... stand still",
   "들고 있는 양동이가 없습니다.": "You are not carrying a bucket.",
@@ -224,8 +225,7 @@
   "쪽지": "Notes",
   "아직 찾은 쪽지가 없습니다.": "No notes found yet.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Found notes {1} / {2} · [←][→] turn · [N] close",
-  "찾은 쪽지 %d / %d": "Found notes {1} / {2}",
-  "물 긷기를 중단했습니다.": "You stopped drawing water."
+  "찾은 쪽지 %d / %d": "Found notes {1} / {2}"
  },
  "Notes": [
   {
