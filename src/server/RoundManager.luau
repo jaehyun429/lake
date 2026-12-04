@@ -37,6 +37,7 @@ local Relic: any
 local isMatch = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 local pendingDifficulty = Config.Difficulty.Default
 local runStartClock = 0 -- 판이 시작된 때 (탈출 기록 계산용)
+local runParty: { number } = {} -- 이번 판을 같이 한 사람들의 UserId (명예의 전당에 팀으로 적힘)
 local trapMult = 1
 local baseValues: { [string]: number }? = nil -- 난이도를 적용하기 전의 기본 수치
 local pendingStart: { Player }? = nil -- (이 서버에서 시작할 때) 방에서 출발한 팀
@@ -454,7 +455,8 @@ local function onEscaped(player: Player)
 	local elapsed = os.clock() - runStartClock
 	local record = HallOfFame.format(math.floor(elapsed * 100 + 0.5))
 	task.spawn(function()
-		local best = player:GetAttribute("AdminUsed") ~= true and HallOfFame.submit(player, difficulty, elapsed)
+		local best = player:GetAttribute("AdminUsed") ~= true
+			and HallOfFame.submit(player, difficulty, elapsed, table.clone(runParty), game.JobId .. ":" .. runId)
 		task.wait(4)
 		if player.Parent then
 			Net.notify(player, string.format(if best then "내 최고 기록! %s" else "탈출 기록 %s", record), 6)
@@ -516,7 +518,9 @@ local function startRun(players: { Player }, difficulty: string)
 	runSize = #players
 	StatsSystem.onRunStart(players)
 	runStartClock = os.clock()
+	table.clear(runParty)
 	for _, p in players do
+		table.insert(runParty, p.UserId)
 		p:SetAttribute("AdminUsed", p:GetAttribute("Admin") == true)
 		p:SetAttribute("ReviveUntil", 0)
 		PlayerState.setStatus(p, "Alive")
@@ -547,6 +551,9 @@ end
 
 -- 진행 중인 판에 합류 (늦게 도착한 팀원 등)
 local function joinRun(player: Player)
+	if not table.find(runParty, player.UserId) then
+		table.insert(runParty, player.UserId)
+	end
 	PlayerState.setStatus(player, "Alive")
 	task.spawn(spawnPlayer, player)
 	Net.notify(player, "밤이 이미 시작됐습니다. 캠프에서 합류합니다.", 4)

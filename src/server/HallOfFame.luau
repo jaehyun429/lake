@@ -15,6 +15,9 @@ local INK = Color3.fromRGB(20, 14, 10)
 
 local HallOfFame = {}
 local stores: { [string]: OrderedDataStore } = {}
+local teamStores: { [string]: DataStore } = {}
+-- 읽어 온 팀 명단 (난이도 → UserId → 명단). 기록 시간이 그대로면 다시 읽지 않음
+local teamCache: { [string]: { [number]: { Centis: number, Team: { number }, Run: string } } } = {}
 local names: { [number]: string } = {}
 local detailFolder: Folder? = nil
 local HttpService = game:GetService("HttpService")
@@ -40,8 +43,24 @@ local function storeFor(difficulty: string): OrderedDataStore?
 	return nil
 end
 
--- 탈출 기록을 올림. 그 사람의 이전 기록보다 빠를 때만 바뀜. 새 최고 기록이면 true
-function HallOfFame.submit(player: Player, difficulty: string, seconds: number): boolean
+-- 기록마다 같이 탈출한 팀 명단을 따로 적어 둠 (순위 저장소는 숫자만 담을 수 있어서)
+local function teamStoreFor(difficulty: string): DataStore?
+	if teamStores[difficulty] then
+		return teamStores[difficulty]
+	end
+	local ok, ds = pcall(function()
+		return DataStoreService:GetDataStore("DeadLakeBestTeam_v1_" .. difficulty)
+	end)
+	if ok then
+		teamStores[difficulty] = ds
+		return ds
+	end
+	return nil
+end
+
+-- 탈출 기록을 올림. 그 사람의 이전 기록보다 빠를 때만 바뀜. 새 최고 기록이면 true.
+-- team = 그 판을 같이 한 사람들의 UserId, runKey = 그 판을 가리키는 글자 (같은 판의 기록을 한 줄로 묶는 데 씀)
+function HallOfFame.submit(player: Player, difficulty: string, seconds: number, team: { number }?, runKey: string?): boolean
 	if not H.Enabled or RunService:IsStudio() or seconds < H.MinTime then
 		return false
 	end
@@ -65,6 +84,16 @@ function HallOfFame.submit(player: Player, difficulty: string, seconds: number):
 		warn("[DeadLake] 탈출 기록 저장 실패:", player.Name, err)
 		return false
 	end
+	-- 새 최고 기록이면 팀 명단도 같이 남김 (실패해도 기록 자체는 남고, 명단 없이 혼자 이름으로 보임)
+	local ts = teamStoreFor(difficulty)
+	if improved and ts and team and #team > 0 then
+		local saved, saveErr = pcall(function()
+			ts:SetAsync(tostring(player.UserId), { Team = team, Run = runKey or "", Centis = value })
+		end)
+		if not saved then
+			warn("[DeadLake] 팀 명단 저장 실패:", player.Name, saveErr)
+		end
+	end
 	return improved
 end
 
@@ -82,19 +111,83 @@ local function nameOf(userId: number): string
 	return result
 end
 
+local lookups = 0 -- 이번 차례에 팀 명단을 읽은 횟수
+
+-- 한 기록의 팀 명단. 명단이 없거나 그 뒤로 기록이 바뀌었으면 본인 혼자로 침 (명단 기능이 생기기 전의 기록도 그대로 남음)
+local function teamOf(difficulty: string, userId: number, centis: number): ({ number }, string)
+	local cache = teamCache[difficulty]
+	if not cache then
+		cache = {}
+		teamCache[difficulty] = cache
+	end
+	local hit = cache[userId]
+	if hit and hit.Centis == centis then
+		return hit.Team, hit.Run
+	end
+	local team, run = { userId }, "u" .. userId
+	local ts = teamStoreFor(difficulty)
+	local readOk = false
+	-- 한 번에 읽는 양을 제한함 (저장소 요청 한도). 못 읽은 것은 일단 혼자 이름으로 두고 다음 차례에 마저 읽음
+	if ts and lookups < H.LookupsPerRefresh then
+		lookups += 1
+		local ok, saved = pcall(function()
+			return ts:GetAsync(tostring(userId))
+		end)
+		readOk = ok
+		if ok and type(saved) == "table" and saved.Centis == centis and type(saved.Team) == "table" and #saved.Team > 0 then
+			team = {}
+			for _, id in saved.Team do
+				if type(id) == "number" then
+					table.insert(team, id)
+				end
+			end
+			if not table.find(team, userId) then
+				table.insert(team, 1, userId)
+			end
+			if type(saved.Run) == "string" and saved.Run ~= "" then
+				run = saved.Run
+			end
+		end
+	end
+	if readOk then
+		cache[userId] = { Centis = centis, Team = team, Run = run }
+	end
+	return team, run
+end
+
 local function refresh()
+	lookups = 0
 	for _, difficulty in Config.Difficulty.Order do
 		local labels = rowLabels[difficulty]
 		local ds = storeFor(difficulty)
 		if labels and ds then
 			local ok, page = pcall(function()
-				return ds:GetSortedAsync(true, H.Rows)
+				-- 같은 판의 팀원들이 각자 한 줄씩 올라오므로 넉넉히 읽어서 판마다 한 줄로 묶음
+				return ds:GetSortedAsync(true, math.min(100, H.DetailRows * 4))
 			end)
 			if ok then
 				local list = page:GetCurrentPage()
 				local records = {}
-				for rank, entry in ipairs(list) do
-					table.insert(records, { Rank = rank, UserId = tonumber(entry.key) or 0, Username = nameOf(tonumber(entry.key) or 0), Centis = entry.value })
+				local seenRun: { [string]: boolean } = {}
+				for _, entry in ipairs(list) do
+					local userId = tonumber(entry.key) or 0
+					local team, run = teamOf(difficulty, userId, entry.value)
+					if not seenRun[run] then
+						seenRun[run] = true
+						local who = {}
+						for _, id in team do
+							table.insert(who, nameOf(id))
+						end
+						table.insert(records, {
+							Rank = #records + 1,
+							UserId = userId,
+							Username = table.concat(who, ", "),
+							Centis = entry.value,
+						})
+						if #records >= H.DetailRows then
+							break
+						end
+					end
 				end
 				if detailFolder then
 					local value = detailFolder:FindFirstChild(difficulty)
@@ -104,9 +197,10 @@ local function refresh()
 					end
 				end
 				for i, label in labels do
-					local entry = list[i]
-					if entry then
-						label.Text = string.format("%d.  %s   %s", i, nameOf(tonumber(entry.key) or 0), HallOfFame.format(entry.value))
+					local record = records[i]
+					if record then
+						-- 시간을 앞에 둠: 이름이 길어 잘려도 기록은 보이게
+						label.Text = string.format("%d.  %s  %s", i, HallOfFame.format(record.Centis), record.Username)
 					else
 						label.Text = string.format("%d.  -", i)
 					end

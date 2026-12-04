@@ -102,10 +102,24 @@ local function render()
 	for i, entry in ipairs(rows) do
 		local row = make("Frame", { Name = "Row" .. i, Size = UDim2.new(1, -8, 0, 48), BackgroundColor3 = Color3.fromRGB(39, 37, 32), LayoutOrder = i }, list)
 		label(row, tostring(entry.Rank or i), UDim2.fromOffset(4, 0), UDim2.fromOffset(38, 48), 16)
-		local user = label(row, tostring(entry.Username or entry.UserId or "?"), UDim2.fromOffset(48, 0), UDim2.new(1, -153, 0, 48), 18)
+		-- 아이디 칸: 팀원이 여럿이라 길면 줄을 늘리지 않고 이 칸 안에서만 옆으로 넘겨 봄 (표의 한 칸처럼)
+		local cell = make("ScrollingFrame", {
+			Name = "UsernameCell",
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Position = UDim2.fromOffset(48, 0),
+			Size = UDim2.new(1, -153, 0, 48),
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.X,
+			ScrollingDirection = Enum.ScrollingDirection.X,
+			ScrollBarThickness = 3,
+			ClipsDescendants = true,
+		}, row)
+		local user = label(cell, tostring(entry.Username or entry.UserId or "?"), UDim2.fromOffset(0, 0), UDim2.fromOffset(0, 44), 18)
 		user.Name = "Username"
-		user.TextScaled = true
-		make("UITextSizeConstraint", { MinTextSize = 10, MaxTextSize = 18 }, user)
+		user.AutomaticSize = Enum.AutomaticSize.X
+		user.TextWrapped = false
+		user.TextXAlignment = Enum.TextXAlignment.Left
 		local centis = tonumber(entry.Centis) or 0
 		local seconds = centis / 100
 		local time = label(row, string.format("%d:%05.2f", math.floor(seconds / 60), seconds % 60), UDim2.new(1, -100, 0, 0), UDim2.fromOffset(96, 48), 17)
