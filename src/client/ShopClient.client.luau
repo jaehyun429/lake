@@ -72,19 +72,15 @@ stroke(handle, white)
 text(launch, if UIS.TouchEnabled then "마켓" else "마켓 M", UDim2.fromOffset(0, 38), UDim2.fromOffset(52, 14), 10, muted)
 local effectText = text(gui, "", UDim2.new(0, 78, 0.43, 0), UDim2.fromOffset(180, 58), 12, muted)
 effectText.TextXAlignment = Enum.TextXAlignment.Left
-local shade = make(
-	"TextButton",
-	gui,
-	{
-		Name = "Backdrop",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.35,
-		Text = "",
-		Visible = false,
-		AutoButtonColor = false,
-	}
-)
+local shade = make("TextButton", gui, {
+	Name = "Backdrop",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 0.35,
+	Text = "",
+	Visible = false,
+	AutoButtonColor = false,
+})
 local panel = make("Frame", shade, {
 	Name = "MarketPanel",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -101,20 +97,16 @@ heading.TextXAlignment = Enum.TextXAlignment.Left
 heading.Font = Enum.Font.GothamBold
 local subtitle = text(panel, "구매 확인 즉시 적용 · 일회성 상품", UDim2.fromOffset(24, 40), UDim2.fromOffset(530, 22), 13, muted)
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
-local close = make(
-	"TextButton",
-	panel,
-	{
-		Name = "Close",
-		Position = UDim2.new(1, -49, 0, 16),
-		Size = UDim2.fromOffset(32, 32),
-		Text = "×",
-		TextSize = 28,
-		TextColor3 = white,
-		BackgroundTransparency = 1,
-		Modal = true,
-	}
-)
+local close = make("TextButton", panel, {
+	Name = "Close",
+	Position = UDim2.new(1, -49, 0, 16),
+	Size = UDim2.fromOffset(32, 32),
+	Text = "×",
+	TextSize = 28,
+	TextColor3 = white,
+	BackgroundTransparency = 1,
+	Modal = true,
+})
 local notice = text(panel, "", UDim2.fromOffset(24, 454), UDim2.fromOffset(572, 40), 13, muted)
 local content = make("ScrollingFrame", panel, {
 	Name = "Products",
@@ -192,18 +184,14 @@ for i, p in catalog do
 	)
 	round(card, 11)
 	stroke(card)
-	local icon = make(
-		"ImageLabel",
-		card,
-		{
-			Name = "Icon",
-			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(9, 12),
-			Size = UDim2.fromOffset(84, 84),
-			ScaleType = Enum.ScaleType.Fit,
-			Image = "",
-		}
-	)
+	local icon = make("ImageLabel", card, {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(9, 12),
+		Size = UDim2.fromOffset(84, 84),
+		ScaleType = Enum.ScaleType.Fit,
+		Image = "",
+	})
 	local title = text(card, p.Name, UDim2.fromOffset(99, 16), UDim2.fromOffset(171, 23), 18)
 	title.Font = Enum.Font.GothamBold
 	title.TextXAlignment = Enum.TextXAlignment.Left

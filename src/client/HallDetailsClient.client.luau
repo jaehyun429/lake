@@ -17,30 +17,22 @@ local function make(kind, props, parent)
 	o.Parent = parent
 	return o
 end
-local shade = make(
-	"TextButton",
-	{
-		Name = "Backdrop",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.35,
-		Text = "",
-		Visible = false,
-		AutoButtonColor = false,
-	},
-	gui
-)
-local panel = make(
-	"Frame",
-	{
-		Name = "Panel",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(720, 480),
-		BackgroundColor3 = Color3.fromRGB(28, 26, 23),
-	},
-	shade
-)
+local shade = make("TextButton", {
+	Name = "Backdrop",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 0.35,
+	Text = "",
+	Visible = false,
+	AutoButtonColor = false,
+}, gui)
+local panel = make("Frame", {
+	Name = "Panel",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(720, 480),
+	BackgroundColor3 = Color3.fromRGB(28, 26, 23),
+}, shade)
 make("UICorner", { CornerRadius = UDim.new(0, 12) }, panel)
 local function label(parent, text, pos, size, fontSize)
 	return make("TextLabel", {

@@ -46,6 +46,8 @@ local ghostGlow: PointLight
 local fovTouched = false
 local killFaceStart = 0
 local killFaceUntil = 0
+-- 얼굴 장면의 카메라 값 (마지막 순간과 놀래키기가 같은 장면을 다른 값으로 씀)
+local faceFrom, faceTo, faceFov, faceBright = 0, 0, 0, 0
 local introStart = 0
 local introUntil = 0
 
@@ -298,11 +300,11 @@ function Effects.init()
 				look = if look.Magnitude > 0.1 then look.Unit else Vector3.zAxis
 				-- 흔들림 없이 지긋이, 아주 천천히 다가옴
 				local t = math.clamp((os.clock() - killFaceStart) / math.max(0.1, killFaceUntil - killFaceStart), 0, 1)
-				local dist = S.KillFaceDistance + (S.KillFaceClose - S.KillFaceDistance) * t
+				local dist = faceFrom + (faceTo - faceFrom) * t
 				cam.CFrame = CFrame.lookAt(face + look * dist, face)
-				cam.FieldOfView = S.KillFaceFov
+				cam.FieldOfView = faceFov
 				faceLightPart.Position = face + look * 1.5 + Vector3.new(0, 0.8, 0)
-				faceLight.Brightness = S.KillFaceLight
+				faceLight.Brightness = faceBright
 				faceLight.Enabled = true
 				-- 내 몸이 얼굴을 가리지 않게
 				local char = player.Character
@@ -529,8 +531,24 @@ end
 
 -- 끌려가기 직전 귀신 얼굴을 화면 가득 보여줌
 function Effects.killFace(seconds: number)
+	local S = Config.Scare
+	faceFrom, faceTo, faceFov, faceBright = S.KillFaceDistance, S.KillFaceClose, S.KillFaceFov, S.KillFaceLight
 	killFaceStart = os.clock()
 	killFaceUntil = killFaceStart + seconds
+end
+
+-- 놀래키기: 팀원이 건 장난. 귀신 얼굴이 화면 가득 확 다가왔다 사라짐 (같은 얼굴 장면을 더 가깝고 짧게)
+function Effects.prankFace(seconds: number)
+	-- 진짜로 붙잡혀 있거나 마지막 장면 중이면 건드리지 않음
+	if grabShot or os.clock() < killFaceUntil then
+		return
+	end
+	local P = Config.Prank
+	faceFrom, faceTo, faceFov, faceBright = P.Distance, P.Close, P.Fov, P.Light
+	killFaceStart = os.clock()
+	killFaceUntil = killFaceStart + seconds
+	Effects.shake(seconds, P.Shake)
+	Effects.flash(0.35, seconds)
 end
 
 -- 처음 들어왔을 때: 밤 호수를 천천히 훑는 화면 위에 제목을 띄웠다가, 암전을 거쳐 내 시점으로 넘어감.

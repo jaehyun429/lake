@@ -212,7 +212,14 @@
   "영안 %d초": "Ruh Gözü {1} sn",
   "귀신 수면 %d초": "Hayalet uyuyor {1} sn",
   "%s R$ · %s": "{1} R$ · {2}",
-  "%s · %s": "{1} · {2}"
+  "%s · %s": "{1} · {2}",
+  "놀래키기": "Korkut",
+  "놀래키기는 한 판에 %d번까지입니다.": "Bir oyunda yalnızca {1} kez korkutabilirsiniz.",
+  "아직 놀래킬 수 없습니다. (%d초 뒤)": "Henüz korkutamazsınız. ({1} sn sonra)",
+  "놀래킬 팀원이 없습니다.": "Korkutacak takım arkadaşı yok.",
+  "%s님이 당신을 놀래켰습니다!": "{1} sizi korkuttu!",
+  "팀원들을 놀래켰습니다! (남은 횟수 %d)": "Takım arkadaşlarınızı korkuttunuz! (kalan {1})",
+  "팀원이 있다면 [T] 로 놀래킬 수 있습니다. 팀원 모두의 화면에 그 얼굴이 뜹니다.": "Takım arkadaşınız varsa [T] ile onları korkutabilirsiniz. O yüz herkesin ekranında belirir."
  },
  "Notes": [
   {
