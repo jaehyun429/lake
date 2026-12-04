@@ -753,15 +753,43 @@ local function buildStations(folder: Folder, info: MapInfo)
 		end
 
 		-- 상호작용 마커 + 프롬프트 + 이름표
+		-- 물 긷는 자리: 둥글고 얇은 물웅덩이. 다른 물보다 밝게 빛나고, 그 위로 물결이 둥글게 퍼져 나감
 		local marker = Util.part({
 			Name = "Marker",
-			Size = Vector3.new(1.6, 0.3, 1.6),
-			Position = markerPos,
-			Transparency = 1, -- 상호작용 자리만 잡는 보이지 않는 판. 눈에 보이는 것은 아래의 빛기둥·반딧불·말뚝
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.14, Config.Fill.SpotSize, Config.Fill.SpotSize),
+			CFrame = CFrame.new(markerPos) * CFrame.Angles(0, 0, math.rad(90)), -- 원통을 눕혀 둥근 면이 위를 봄
+			Color = Color3.fromRGB(150, 212, 240),
+			Material = Enum.Material.Neon,
+			Transparency = 0.45,
 			CanCollide = false,
 			CanQuery = false,
+			CastShadow = false,
 			Parent = m,
 		})
+		-- 물결: 둥근 면에 고리 셋. 퍼져 나가는 움직임은 각자의 화면에서 돌림 (Effects 의 물결)
+		local ripple = Instance.new("SurfaceGui")
+		ripple.Name = "Ripple"
+		ripple.Face = Enum.NormalId.Right
+		ripple.CanvasSize = Vector2.new(256, 256)
+		ripple.LightInfluence = 0
+		ripple.Brightness = 1.6
+		ripple.Parent = marker
+		for i = 1, 3 do
+			local ring = Instance.new("Frame")
+			ring.Name = "Ring" .. i
+			ring.AnchorPoint = Vector2.new(0.5, 0.5)
+			ring.Position = UDim2.fromScale(0.5, 0.5)
+			ring.Size = UDim2.fromScale(i / 3 * 0.9, i / 3 * 0.9)
+			ring.BackgroundTransparency = 1
+			ring.Parent = ripple
+			Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
+			local edge = Instance.new("UIStroke")
+			edge.Color = Color3.fromRGB(235, 248, 255)
+			edge.Thickness = 5
+			edge.Transparency = 0.2 + i * 0.2
+			edge.Parent = ring
+		end
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "물 긷기 / 중단"
 		prompt.ObjectText = def.Name
@@ -771,95 +799,7 @@ local function buildStations(folder: Folder, info: MapInfo)
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = marker
 		-- 이름표는 띄우지 않음. 푸른 빛으로만 물 긷는 곳을 알림 (가까이 가면 E 안내에 이름이 나옴)
-		local SPOT = Color3.fromRGB(150, 205, 240)
-		Util.pointLight(marker, SPOT, Config.Fill.SpotRange, Config.Fill.SpotLight)
-		-- 위로 가늘어지며 사라지는 옅은 빛기둥: 멀리서도 자리가 보임
-		local a0 = Instance.new("Attachment")
-		a0.Position = Vector3.new(0, -0.4, 0)
-		a0.Parent = marker
-		local a1 = Instance.new("Attachment")
-		a1.Position = Vector3.new(0, Config.Fill.SpotBeamHeight, 0)
-		a1.Parent = marker
-		local shaft = Instance.new("Beam")
-		shaft.Attachment0 = a0
-		shaft.Attachment1 = a1
-		shaft.FaceCamera = true
-		shaft.Width0 = 1.5
-		shaft.Width1 = 0.15
-		shaft.Color = ColorSequence.new(SPOT)
-		shaft.LightEmission = 1
-		shaft.LightInfluence = 0
-		shaft.Transparency =
-			NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(0.5, 0.88), NumberSequenceKeypoint.new(1, 1) })
-		shaft.Segments = 1
-		shaft.Parent = marker
-		-- 물 위로 천천히 떠오르는 푸른 반딧불
-		local motes = Instance.new("ParticleEmitter")
-		motes.Rate = 4
-		motes.Lifetime = NumberRange.new(2.5, 4.5)
-		motes.Speed = NumberRange.new(0.3, 0.9)
-		motes.SpreadAngle = Vector2.new(70, 70)
-		motes.Acceleration = Vector3.new(0, 0.35, 0)
-		motes.Drag = 0.6
-		motes.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.3, 0.16), NumberSequenceKeypoint.new(1, 0.04) })
-		motes.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.15), NumberSequenceKeypoint.new(1, 1) })
-		motes.Color = ColorSequence.new(Color3.fromRGB(190, 228, 250))
-		motes.LightEmission = 1
-		motes.LightInfluence = 0
-		motes.Parent = marker
-		-- 물가에 박아 둔 낡은 말뚝과, 거기 매달린 표주박·흰 종이 (여기가 물 긷는 자리라는 표시)
-		local ground = markerPos - Vector3.new(0, 0.85, 0)
-		local stakeAt = ground - side * 1.5
-		local stakeCf = CFrame.new(stakeAt + Vector3.new(0, 1.5, 0)) * CFrame.Angles(math.rad(5), rng:NextNumber(0, math.pi), math.rad(-4))
-		Util.part({
-			Name = "Stake",
-			Size = Vector3.new(0.32, 3.6, 0.32),
-			CFrame = stakeCf,
-			Color = Color3.fromRGB(58, 46, 36),
-			Material = Enum.Material.Wood,
-			CanCollide = false,
-			Parent = m,
-		})
-		Util.part({
-			Name = "Peg",
-			Size = Vector3.new(1.1, 0.16, 0.16),
-			CFrame = stakeCf * CFrame.new(0.35, 1.3, 0),
-			Color = Color3.fromRGB(50, 40, 32),
-			Material = Enum.Material.Wood,
-			CanCollide = false,
-			Parent = m,
-		})
-		local hang = (stakeCf * CFrame.new(0.8, 1.3, 0)).Position
-		Util.part({
-			Name = "Cord",
-			Size = Vector3.new(0.06, 0.8, 0.06),
-			Position = hang - Vector3.new(0, 0.4, 0),
-			Color = Color3.fromRGB(128, 108, 66),
-			Material = Enum.Material.Fabric,
-			CanCollide = false,
-			CastShadow = false,
-			Parent = m,
-		})
-		Util.part({
-			Name = "Gourd",
-			Shape = Enum.PartType.Ball,
-			Size = Vector3.new(0.62, 0.62, 0.62),
-			Position = hang - Vector3.new(0, 1.05, 0),
-			Color = Color3.fromRGB(150, 122, 78),
-			Material = Enum.Material.Wood,
-			CanCollide = false,
-			Parent = m,
-		})
-		Util.part({
-			Name = "Paper",
-			Size = Vector3.new(0.28, 0.7, 0.03),
-			CFrame = stakeCf * CFrame.new(0, 0.9, 0.18),
-			Color = Color3.fromRGB(214, 206, 188),
-			Material = Enum.Material.Fabric,
-			CanCollide = false,
-			CastShadow = false,
-			Parent = m,
-		})
+		Util.pointLight(marker, Color3.fromRGB(150, 205, 240), Config.Fill.SpotRange, Config.Fill.SpotLight)
 		-- 물가에 놓인 낡은 양동이 (Bucket 메시가 있을 때만)
 		local prop = Assets.spawn("Bucket", m, { Height = Config.Assets.BucketHeight, CanCollide = false })
 		if prop then

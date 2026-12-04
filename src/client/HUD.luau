@@ -462,54 +462,62 @@ function HUD.init()
 
 	-- 발목 탈출 연타: 붉은 한 줄 글 아래 키 모양 칸(누를 때마다 눌리는 듯 움찔함)과 얇은 붉은 선
 	local BLOOD = Color3.fromRGB(226, 62, 52)
-	mashFrame = frame(gui, { Size = UDim2.fromOffset(340, 132), Position = UDim2.new(0.5, -170, 0.58, 0), BackgroundTransparency = 1, Visible = false })
+	mashFrame = frame(gui, { Size = UDim2.fromOffset(420, 176), Position = UDim2.new(0.5, -210, 0.54, 0), BackgroundTransparency = 1, Visible = false })
 	label(mashFrame, {
-		Size = UDim2.new(1, 0, 0, 34),
+		Size = UDim2.new(1, 0, 0, 44),
 		Position = UDim2.fromOffset(0, 0),
 		Text = "발목을 잡혔다!",
-		TextSize = 28,
+		TextSize = 38,
 		Font = FONT_BOLD,
 		TextColor3 = BLOOD,
 		TextStrokeTransparency = 0.35,
 	})
 	mashKey = frame(mashFrame, {
-		Size = UDim2.fromOffset(132, 40),
-		Position = UDim2.new(0.5, -104, 0, 48),
+		Size = UDim2.fromOffset(190, 62),
+		Position = UDim2.new(0.5, -150, 0, 58),
 		BackgroundColor3 = Color3.fromRGB(16, 14, 14),
-		BackgroundTransparency = 0.2,
+		BackgroundTransparency = 0.1,
 	})
-	Instance.new("UICorner", mashKey).CornerRadius = UDim.new(0, 6)
+	Instance.new("UICorner", mashKey).CornerRadius = UDim.new(0, 9)
 	mashKeyEdge = Instance.new("UIStroke")
 	mashKeyEdge.Color = Color3.fromRGB(255, 255, 255)
 	mashKeyEdge.Transparency = 0.55
-	mashKeyEdge.Thickness = 1.5
+	mashKeyEdge.Thickness = 3
 	mashKeyEdge.Parent = mashKey
-	label(mashKey, { Size = UDim2.fromScale(1, 1), Text = "SPACE", TextSize = 17, Font = FONT_BOLD, TextColor3 = Color3.fromRGB(238, 234, 226) })
+	label(mashKey, { Size = UDim2.fromScale(1, 1), Text = "SPACE", TextSize = 27, Font = FONT_BOLD, TextColor3 = Color3.fromRGB(238, 234, 226) })
 	mashKeyHint = label(mashFrame, {
-		Size = UDim2.fromOffset(90, 40),
-		Position = UDim2.new(0.5, 40, 0, 48),
+		Size = UDim2.fromOffset(110, 62),
+		Position = UDim2.new(0.5, 56, 0, 58),
 		Text = "연타",
-		TextSize = 19,
+		TextSize = 30,
 		Font = FONT_BOLD,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(238, 234, 226),
 	})
 	-- 키 칸이 없을 때(터치 기기·뿌리칠 힘이 없을 때) 그 자리에 뜨는 한 줄
 	mashSub = label(mashFrame, {
-		Size = UDim2.new(1, 0, 0, 40),
-		Position = UDim2.fromOffset(0, 48),
+		Size = UDim2.new(1, 0, 0, 62),
+		Position = UDim2.fromOffset(0, 58),
 		Text = "",
-		TextSize = 19,
+		TextSize = 28,
+		Font = FONT_BOLD,
 		TextColor3 = Color3.fromRGB(238, 234, 226),
 		Visible = false,
 	})
 	mashBg = frame(mashFrame, {
-		Size = UDim2.new(1, -60, 0, 2),
-		Position = UDim2.fromOffset(30, 108),
-		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-		BackgroundTransparency = 0.82,
+		Size = UDim2.new(1, -40, 0, 14),
+		Position = UDim2.fromOffset(20, 142),
+		BackgroundColor3 = Color3.fromRGB(12, 10, 10),
+		BackgroundTransparency = 0.25,
 	})
-	mashFill = frame(mashBg, { Size = UDim2.new(0, 0, 0, 3), Position = UDim2.fromOffset(0, -1), BackgroundColor3 = BLOOD, BackgroundTransparency = 0 })
+	Instance.new("UICorner", mashBg).CornerRadius = UDim.new(1, 0)
+	local mashBgEdge = Instance.new("UIStroke")
+	mashBgEdge.Color = Color3.fromRGB(255, 255, 255)
+	mashBgEdge.Transparency = 0.6
+	mashBgEdge.Thickness = 2
+	mashBgEdge.Parent = mashBg
+	mashFill = frame(mashBg, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = BLOOD, BackgroundTransparency = 0 })
+	Instance.new("UICorner", mashFill).CornerRadius = UDim.new(1, 0)
 
 	livesFrame = frame(gui, { Size = UDim2.fromOffset(360, 46), Position = UDim2.new(0, 20, 1, -184), BackgroundTransparency = 1 })
 	local heartRow = Instance.new("UIListLayout")
@@ -765,7 +773,7 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 	mashFrame.Visible = visible
 	if visible then
 		local can = canMash ~= false
-		mashFill.Size = UDim2.new(0, 0, 0, 3)
+		mashFill.Size = UDim2.new(0, 0, 1, 0)
 		mashBg.Visible = can
 		-- 키보드로 뿌리칠 수 있을 때만 키 칸을 보임. 그 외에는 한 줄 글
 		local keys = can and not touchMode
@@ -848,13 +856,13 @@ end
 
 function HUD.setMash(count: number, required: number)
 	local p = math.clamp(count / required, 0, 1)
-	TweenService:Create(mashFill, TweenInfo.new(0.08), { Size = UDim2.new(p, 0, 0, 3) }):Play()
+	TweenService:Create(mashFill, TweenInfo.new(0.08), { Size = UDim2.new(p, 0, 1, 0) }):Play()
 	-- 누를 때마다 키 칸이 눌렸다 올라오고 테두리가 붉게 번쩍임
 	if count > 0 then
-		mashKey.Position = UDim2.new(0.5, -104, 0, 52)
+		mashKey.Position = UDim2.new(0.5, -150, 0, 64)
 		mashKeyEdge.Color = Color3.fromRGB(226, 62, 52)
 		mashKeyEdge.Transparency = 0
-		TweenService:Create(mashKey, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, -104, 0, 48) }):Play()
+		TweenService:Create(mashKey, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, -150, 0, 58) }):Play()
 		TweenService:Create(mashKeyEdge, TweenInfo.new(0.25), { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.55 }):Play()
 	end
 end

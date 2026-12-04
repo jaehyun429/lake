@@ -120,9 +120,10 @@ Config.Fill = {
 	Range = 9,
 	DecayPerSecond = 0.05,
 	NoiseTime = 2.5, -- 이만큼(초) 계속 길으면 귀신이 물소리를 듣고 그 물가로 살피러 옴 (아주 크게 하면 사실상 꺼짐)
-	SpotLight = 0.7, -- 물 긷는 자리의 푸른 빛 세기
-	SpotRange = 13, -- 그 빛이 닿는 거리
-	SpotBeamHeight = 9, -- 자리 위로 솟는 옅은 빛기둥의 높이 (스터드)
+	SpotSize = 2.8, -- 물 긷는 자리(둥근 물웅덩이)의 지름 (스터드)
+	SpotLight = 0.25, -- 그 자리에서 번지는 푸른 빛 세기 (은은하게)
+	SpotRange = 9, -- 그 빛이 닿는 거리
+	RippleTime = 2.6, -- 물결 고리 하나가 가운데서 가장자리까지 퍼지는 시간 (초)
 	SplashEvery = 1.1, -- 긷는 동안 첨벙 소리가 나는 간격 (초)
 }
 

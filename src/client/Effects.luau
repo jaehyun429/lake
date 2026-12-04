@@ -572,6 +572,36 @@ function Effects.killFace(seconds: number)
 end
 
 -- 놀래키기: 팀원이 건 장난. 귀신 얼굴이 화면 가득 확 다가왔다 사라짐 (같은 얼굴 장면을 더 가깝고 짧게)
+-- 물 긷는 자리의 물결: 고리 셋이 가운데서 가장자리로 번갈아 퍼지며 옅어짐 (서버가 만든 고리를 내 화면에서 움직임)
+local function animateRipples()
+	local T = Config.Fill.RippleTime
+	while true do
+		local map = workspace:FindFirstChild("DeadLake")
+		if map then
+			for _, gui in map:GetDescendants() do
+				if gui:IsA("SurfaceGui") and gui.Name == "Ripple" and not gui:GetAttribute("Moving") then
+					gui:SetAttribute("Moving", true)
+					for i = 1, 3 do
+						local ring = gui:FindFirstChild("Ring" .. i)
+						local edge = ring and ring:FindFirstChildOfClass("UIStroke")
+						if ring and ring:IsA("Frame") and edge then
+							task.delay((i - 1) * T / 3, function()
+								local info = TweenInfo.new(T, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1)
+								ring.Size = UDim2.fromScale(0.08, 0.08)
+								edge.Transparency = 0.1
+								TweenService:Create(ring, info, { Size = UDim2.fromScale(0.96, 0.96) }):Play()
+								TweenService:Create(edge, info, { Transparency = 1 }):Play()
+							end)
+						end
+					end
+				end
+			end
+		end
+		task.wait(3)
+	end
+end
+task.spawn(animateRipples)
+
 -- 내 귀에만 들리는 효과음 한 번
 local function playOnce(id: string, volume: number, pitch: number)
 	local sound = Instance.new("Sound")
