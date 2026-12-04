@@ -105,6 +105,47 @@ local function refreshGauge()
 	HUD.setGauge(show, fill, paused)
 end
 player:GetAttributeChangedSignal("Fill"):Connect(refreshGauge)
+
+-- 물 긷는 자리 가까이 가면 혼잣말이 뜸 (양동이가 비어 있고, 아직 긷는 중이 아닐 때만)
+task.spawn(function()
+	local spots: { BasePart } = {}
+	local nextScan = 0
+	while true do
+		task.wait(0.25)
+		local now = os.clock()
+		if now >= nextScan then
+			nextScan = now + 5
+			table.clear(spots)
+			local map = workspace:FindFirstChild("DeadLake")
+			if map then
+				for _, d in map:GetDescendants() do
+					if d:IsA("BasePart") and d.Name == "Marker" and d:FindFirstChild("Ripple") then
+						table.insert(spots, d)
+					end
+				end
+			end
+		end
+		local char = player.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		local near = false
+		if
+			hrp
+			and hrp:IsA("BasePart")
+			and player:GetAttribute("Status") == "Alive"
+			and player:GetAttribute("Carrying") ~= true
+			and player:GetAttribute("Filling") ~= true
+			and not grabbed
+		then
+			for _, spot in spots do
+				if (spot.Position - hrp.Position).Magnitude <= Config.Fill.ThoughtRange then
+					near = true
+					break
+				end
+			end
+		end
+		HUD.setThought(if near then "여기에선 물을 떠도 될 것 같다..." else "")
+	end
+end)
 player:GetAttributeChangedSignal("Filling"):Connect(refreshGauge)
 player:GetAttributeChangedSignal("Threat"):Connect(function()
 	local t = (player:GetAttribute("Threat") :: number?) or 0

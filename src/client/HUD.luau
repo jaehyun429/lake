@@ -141,6 +141,8 @@ local mashKeyEdge: UIStroke
 local mashKeyHint: TextLabel
 local mashSub: TextLabel
 local hintLabel: TextLabel
+local thoughtLabel: TextLabel
+local thoughtShown = ""
 local hintShown = false
 local notesLabel: TextLabel
 local objectiveLabel: TextLabel
@@ -345,6 +347,18 @@ function HUD.init()
 		Text = Config.Hud.AwarenessHintText,
 		TextSize = 22,
 		TextColor3 = Color3.fromRGB(215, 205, 200),
+		TextTransparency = 1,
+		TextStrokeTransparency = 1,
+	})
+
+	-- 혼잣말: 물 긷는 자리 가까이 갔을 때처럼, 눈앞의 것을 알아챘을 때 화면 아래에 조용히 떴다 사라지는 한 줄
+	thoughtLabel = label(gui, {
+		Size = UDim2.new(1, 0, 0, 28),
+		Position = UDim2.new(0, 0, 0.71, 0),
+		Text = "",
+		TextSize = 20,
+		Font = Enum.Font.GothamMedium,
+		TextColor3 = Color3.fromRGB(206, 224, 234),
 		TextTransparency = 1,
 		TextStrokeTransparency = 1,
 	})
@@ -896,6 +910,21 @@ end
 
 function HUD.setAdmin(on: boolean)
 	adminLabel.Visible = on
+end
+
+-- 혼잣말 한 줄을 띄움. 빈 글이면 서서히 지움
+function HUD.setThought(text: string)
+	if text == thoughtShown then
+		return
+	end
+	thoughtShown = text
+	if text ~= "" then
+		thoughtLabel.Text = text
+	end
+	TweenService:Create(thoughtLabel, TweenInfo.new(if text ~= "" then 0.7 else 0.9), {
+		TextTransparency = if text ~= "" then 0.08 else 1,
+		TextStrokeTransparency = if text ~= "" then 0.55 else 1,
+	}):Play()
 end
 
 function HUD.setLantern(on: boolean)
