@@ -158,6 +158,13 @@ local resultTitle: TextLabel
 local resultReason: TextLabel
 local spectateLabel: TextLabel
 local helpLabel: Frame
+
+-- 왼쪽 아래 쌓기: 조작 안내(키 칸 목록)가 떠 있으면 하트와 쪽지 수를 그 위로 올리고, 없으면 원래 자리로
+local function stackLeft()
+	local lift = if helpLabel.Visible then helpLabel.Size.Y.Offset + 22 - 130 + 16 else 0
+	livesFrame.Position = UDim2.new(0, 20, 1, -184 - lift)
+	notesLabel.Position = UDim2.new(0, 20, 1, -212 - lift)
+end
 local adminLabel: TextLabel
 local lanternLabel: TextLabel
 local awareFrame: Frame
@@ -550,6 +557,7 @@ function HUD.init()
 			TextColor3 = Color3.fromRGB(205, 205, 195),
 		})
 	end
+	stackLeft()
 end
 
 -- 타이머는 탈출 제한시간이 있을 때만 숫자를 보임. 그 외에는 밤 표시
@@ -585,6 +593,7 @@ function HUD.setPhase(phase: string)
 	phaseLabel.Text = ""
 	-- 조작 안내: 키 칸 몇 줄뿐이라 판이 끝날 때까지 계속 띄워 둠 (터치 기기에서는 화면 버튼이 대신함)
 	helpLabel.Visible = not touchMode and phase ~= "Ended"
+	stackLeft()
 	if phase ~= "Ended" then
 		resultFrame.Visible = false
 	end
@@ -621,6 +630,7 @@ function HUD.setTouch(on: boolean)
 	touchMode = on
 	if on then
 		helpLabel.Visible = false
+		stackLeft()
 		leftPanel.Visible = false
 		carryLabel.Visible = false
 	else
