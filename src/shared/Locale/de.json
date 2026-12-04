@@ -234,7 +234,8 @@
   "팀원의 구조를 기다리세요": "Warte, bis ein Mitspieler dich rettet",
   "여기에선 물을 떠도 될 것 같다...": "Hier kann ich wohl Wasser schöpfen...",
   "후일담": "Nachwort",
-  "그날 밤 이후, 살목지에서는 더 이상 아이가 사라지지 않았다.\n\n못 한가운데 버드나무에는 누군가 묶어 둔 낡은 배냇저고리가 아직 걸려 있다.\n비가 오는 밤이면 물가에서 자장가 같은 소리가 들린다고 한다.\n\n그 여자는 마침내 아이를 찾았다.\n그러니 부디, 그 옷은 풀지 말 것.": "Seit jener Nacht ist am Dead Lake kein Kind mehr verschwunden.\n\nEin altes Säuglingshemdchen, von jemandem festgebunden, hängt noch immer an der Weide in der Mitte des Teichs.\nIn Regennächten, so heißt es, klingt vom Ufer etwas wie ein Wiegenlied herüber.\n\nDie Frau hat ihr Kind endlich gefunden.\nDarum bitte: Löse dieses Kleidungsstück niemals."
+  "그날 밤 이후, 살목지에서는 더 이상 아이가 사라지지 않았다.\n\n못 한가운데 버드나무에는 누군가 묶어 둔 낡은 배냇저고리가 아직 걸려 있다.\n비가 오는 밤이면 물가에서 자장가 같은 소리가 들린다고 한다.\n\n그 여자는 마침내 아이를 찾았다.\n그러니 부디, 그 옷은 풀지 말 것.": "Seit jener Nacht ist am Dead Lake kein Kind mehr verschwunden.\n\nEin altes Säuglingshemdchen, von jemandem festgebunden, hängt noch immer an der Weide in der Mitte des Teichs.\nIn Regennächten, so heißt es, klingt vom Ufer etwas wie ein Wiegenlied herüber.\n\nDie Frau hat ihr Kind endlich gefunden.\nDarum bitte: Löse dieses Kleidungsstück niemals.",
+  "뿌리쳤다! 랜턴을 끄고 도망치세요. (남은 부적 %d장)": "Du hast dich losgerissen! Laterne aus und lauf. (Talismane übrig: {1})"
  },
  "Notes": [
   {

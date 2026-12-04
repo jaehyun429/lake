@@ -314,11 +314,7 @@ local function release(player: Player, s: PState, reason: string, rescuer: Playe
 		local lives = math.max(0, ((player:GetAttribute("Lives") :: number?) or G.Lives) - 1)
 		player:SetAttribute("Lives", lives)
 		if lives > 0 then
-			Net.notify(
-				player,
-				string.format("뿌리쳤다! 랜턴을 끄고 도망치세요. (남은 하트 %s)", if lives > 0 then string.rep("❤️", lives) else "없음"),
-				4
-			)
+			Net.notify(player, string.format("뿌리쳤다! 랜턴을 끄고 도망치세요. (남은 부적 %d장)", lives), 4)
 		else
 			Net.notify(player, "뿌리쳤다! 하지만 이제 힘이 없다... 다음에 잡히면 팀원만 구해줄 수 있다.", 5)
 		end

@@ -38,92 +38,79 @@ local function frame(parent: Instance, props: { [string]: any }): Frame
 	return f
 end
 
--- 유리알 같은 하트 하나. 그림 파일 없이 원 두 개 + 마름모로 만들고, 밝은 반사광과 어두운 테두리로 볼록하게 보이게 함
-local HEART_RIM = Color3.fromRGB(88, 6, 20)
-local HEART_BASE = Color3.fromRGB(214, 26, 50)
-local HEART_LIGHT = Color3.fromRGB(255, 104, 116)
-local HEART_DEEP = Color3.fromRGB(138, 8, 30)
-local function buildHeart(parent: Instance, width: number, order: number): Frame
+-- 부적 한 장 (남은 뿌리칠 횟수 하나). 그림 파일 없이 누런 종이 칸에 붉은 글씨를 세로로 적음.
+-- 쓰면 아래에서부터 검게 타들어 가며 사라짐 (Burn 이 그 탄 부분)
+local TALISMAN_PAPER = Color3.fromRGB(212, 186, 112)
+local TALISMAN_INK = Color3.fromRGB(168, 22, 18)
+local function buildTalisman(parent: Instance, order: number): Frame
 	local holder = Instance.new("Frame")
+	holder.Name = "Talisman"
 	holder.BackgroundTransparency = 1
-	holder.BorderSizePixel = 0
-	holder.Size = UDim2.fromOffset(width, width)
+	holder.Size = UDim2.fromOffset(34, 58)
 	holder.LayoutOrder = order
 	holder.Parent = parent
-
-	local rim = math.max(2, width * 0.06)
-	local a = (width - rim * 2) / 1.707 -- 마름모 한 변 = 원 지름
-	local cx, cy = width / 2, rim + a * 0.854
-	local off = a * 0.3536
-	local function piece(x: number, y: number, size: number, color: Color3, z: number, round: boolean): Frame
-		local f = Instance.new("Frame")
-		f.BorderSizePixel = 0
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Position = UDim2.fromOffset(x, y)
-		f.Size = UDim2.fromOffset(size, size)
-		f.BackgroundColor3 = color
-		f.ZIndex = z
-		if round then
-			Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
-		else
-			f.Rotation = 45
-			Instance.new("UICorner", f).CornerRadius = UDim.new(0.08, 0)
-		end
-		f.Parent = holder
-		return f
+	local paper = Instance.new("Frame")
+	paper.Name = "Paper"
+	paper.AnchorPoint = Vector2.new(0.5, 0.5)
+	paper.Position = UDim2.fromScale(0.5, 0.5)
+	paper.Size = UDim2.fromOffset(30, 54)
+	paper.BorderSizePixel = 0
+	paper.BackgroundColor3 = TALISMAN_PAPER
+	paper.Rotation = if order % 2 == 0 then 3 else -3 -- 한 장씩 조금 비뚤게
+	paper.ClipsDescendants = true
+	paper.Parent = holder
+	local shade = Instance.new("UIGradient")
+	shade.Rotation = 90
+	shade.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(196, 178, 150))
+	shade.Parent = paper
+	local edge = Instance.new("UIStroke")
+	edge.Color = Color3.fromRGB(70, 52, 24)
+	edge.Thickness = 1.5
+	edge.Parent = paper
+	-- 위쪽의 붉은 가로줄 두 개와 세로 글씨
+	for i, y in { 4, 8 } do
+		local line = Instance.new("Frame")
+		line.BorderSizePixel = 0
+		line.BackgroundColor3 = TALISMAN_INK
+		line.Size = UDim2.new(1, -8, 0, if i == 1 then 2 else 1)
+		line.Position = UDim2.fromOffset(4, y)
+		line.Parent = paper
 	end
-	-- 어두운 테두리 (같은 모양을 조금 크게)
-	piece(cx, cy, a + rim * 2, HEART_RIM, 1, false)
-	piece(cx - off, cy - off, a + rim * 2, HEART_RIM, 1, true)
-	piece(cx + off, cy - off, a + rim * 2, HEART_RIM, 1, true)
-	-- 몸통: 아래 뾰족한 쪽으로 갈수록 짙어짐
-	local body = piece(cx, cy, a, Color3.new(1, 1, 1), 2, false)
-	local bodyGrad = Instance.new("UIGradient")
-	bodyGrad.Rotation = 45
-	bodyGrad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, HEART_BASE),
-		ColorSequenceKeypoint.new(0.62, HEART_BASE),
-		ColorSequenceKeypoint.new(1, HEART_DEEP),
-	})
-	bodyGrad.Parent = body
-	-- 위쪽 두 볼: 위는 밝고 아래는 몸통 색으로 이어짐
-	for _, side in { -1, 1 } do
-		local lobe = piece(cx + side * off, cy - off, a, Color3.new(1, 1, 1), 3, true)
-		local g = Instance.new("UIGradient")
-		g.Rotation = 90
-		g.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, HEART_LIGHT),
-			ColorSequenceKeypoint.new(0.7, HEART_BASE),
-			ColorSequenceKeypoint.new(1, HEART_BASE),
-		})
-		g.Parent = lobe
-	end
-	-- 유리 반사광: 왼쪽 볼 위의 길쭉한 빛, 작은 점, 오른쪽 아래의 옅은 되비침
-	local function shine(x: number, y: number, w: number, h: number, rot: number, from: number, to: number)
-		local f = Instance.new("Frame")
-		f.BorderSizePixel = 0
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Position = UDim2.fromOffset(x, y)
-		f.Size = UDim2.fromOffset(w, h)
-		f.Rotation = rot
-		f.BackgroundColor3 = Color3.new(1, 1, 1)
-		f.ZIndex = 4
-		Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
-		local g = Instance.new("UIGradient")
-		g.Rotation = 90
-		g.Transparency = NumberSequence.new(from, to)
-		g.Parent = f
-		f.Parent = holder
-	end
-	shine(cx - off * 1.15, cy - off * 1.45, a * 0.5, a * 0.26, -32, 0.25, 0.85)
-	shine(cx - off * 1.75, cy - off * 0.75, a * 0.12, a * 0.12, 0, 0.3, 0.5)
-	shine(cx + off * 1.25, cy - off * 0.1, a * 0.42, a * 0.12, -48, 0.9, 0.6)
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Size = UDim2.new(1, 0, 1, -13)
+	text.Position = UDim2.fromOffset(0, 11)
+	text.Text = "殺\n木\n池"
+	text.Font = FONT_BOLD
+	text.TextSize = 12
+	text.LineHeight = 0.98
+	text.TextColor3 = TALISMAN_INK
+	text.Parent = paper
+	-- 탄 부분: 아래에서 위로 자라남
+	local burn = Instance.new("Frame")
+	burn.Name = "Burn"
+	burn.BorderSizePixel = 0
+	burn.AnchorPoint = Vector2.new(0, 1)
+	burn.Position = UDim2.fromScale(0, 1)
+	burn.Size = UDim2.fromScale(1, 0)
+	burn.BackgroundColor3 = Color3.fromRGB(14, 10, 8)
+	burn.ZIndex = 3
+	burn.Parent = paper
+	-- 타들어 가는 경계의 붉은 불씨
+	local ember = Instance.new("Frame")
+	ember.Name = "Ember"
+	ember.BorderSizePixel = 0
+	ember.Size = UDim2.new(1, 0, 0, 3)
+	ember.Position = UDim2.fromOffset(0, -3)
+	ember.BackgroundColor3 = Color3.fromRGB(255, 132, 40)
+	ember.Parent = burn
 	return holder
 end
 
 local livesFrame: Frame
 local leftPanel: Frame
-local hearts: { Frame } = {}
+local hearts: { Frame } = {} -- 부적들 (예전 이름 그대로 둠)
+local shownLives = 0
 local timerLabel: TextLabel
 local bucketLabel: TextLabel
 local phaseLabel: TextLabel
@@ -176,8 +163,8 @@ local noteHandlers: { Prev: () -> (), Next: () -> (), Close: () -> () }? = nil
 -- 왼쪽 아래 쌓기: 조작 안내(키 칸 목록)가 떠 있으면 하트와 쪽지 수를 그 위로 올리고, 없으면 원래 자리로
 local function stackLeft()
 	local lift = if helpLabel.Visible then helpLabel.Size.Y.Offset + 22 - 130 + 16 else 0
-	livesFrame.Position = UDim2.new(0, 20, 1, -184 - lift)
-	notesLabel.Position = UDim2.new(0, 20, 1, -212 - lift)
+	livesFrame.Position = UDim2.new(0, 20, 1, -196 - lift)
+	notesLabel.Position = UDim2.new(0, 20, 1, -224 - lift)
 end
 local adminLabel: TextLabel
 local lanternLabel: TextLabel
@@ -543,15 +530,15 @@ function HUD.init()
 	mashFill = frame(mashBg, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = BLOOD, BackgroundTransparency = 0 })
 	Instance.new("UICorner", mashFill).CornerRadius = UDim.new(1, 0)
 
-	livesFrame = frame(gui, { Size = UDim2.fromOffset(360, 46), Position = UDim2.new(0, 20, 1, -184), BackgroundTransparency = 1 })
+	livesFrame = frame(gui, { Size = UDim2.fromOffset(360, 58), Position = UDim2.new(0, 20, 1, -196), BackgroundTransparency = 1 })
 	local heartRow = Instance.new("UIListLayout")
 	heartRow.FillDirection = Enum.FillDirection.Horizontal
 	heartRow.SortOrder = Enum.SortOrder.LayoutOrder
 	heartRow.VerticalAlignment = Enum.VerticalAlignment.Center
-	heartRow.Padding = UDim.new(0, 16)
+	heartRow.Padding = UDim.new(0, 10)
 	heartRow.Parent = livesFrame
 	for i = 1, 5 do
-		hearts[i] = buildHeart(livesFrame, 44, i)
+		hearts[i] = buildTalisman(livesFrame, i)
 		hearts[i].Visible = false
 	end
 
@@ -914,11 +901,34 @@ function HUD.setNotes(count: number, total: number)
 	notesLabel.Text = if total > 0 then string.format("쪽지  %d / %d", count, total) else ""
 end
 
--- 남은 뿌리칠 횟수를 하트로 (왼쪽 아래). 쓴 만큼 사라짐
+-- 남은 뿌리칠 횟수를 부적으로 (왼쪽 아래). 쓴 것은 타서 사라짐
 function HUD.setLives(lives: number, _max: number)
-	for i, heart in hearts do
-		heart.Visible = i <= lives
+	for i, holder in hearts do
+		local paper = holder:FindFirstChild("Paper")
+		local burn = paper and paper:FindFirstChild("Burn")
+		if not (paper and paper:IsA("Frame") and burn and burn:IsA("Frame")) then
+			continue
+		end
+		if i <= lives then
+			-- 남아 있는 부적: 멀쩡한 모습으로
+			holder.Visible = true
+			paper.BackgroundTransparency = 0
+			burn.Size = UDim2.fromScale(1, 0)
+		elseif i <= shownLives and holder.Visible then
+			-- 방금 쓴 부적: 아래에서부터 타들어 간 뒤 사라짐
+			local tween = TweenService:Create(burn, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromScale(1, 1) })
+			tween.Completed:Once(function()
+				if i > shownLives then
+					holder.Visible = false
+					burn.Size = UDim2.fromScale(1, 0)
+				end
+			end)
+			tween:Play()
+		else
+			holder.Visible = false
+		end
 	end
+	shownLives = lives
 end
 
 function HUD.setMash(count: number, required: number)
