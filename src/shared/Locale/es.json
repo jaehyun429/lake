@@ -224,7 +224,8 @@
   "쪽지 다시 보기": "Releer notas",
   "쪽지": "Notas",
   "아직 찾은 쪽지가 없습니다.": "Aún no se ha encontrado ninguna nota.",
-  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Notas encontradas {1} / {2} · [N] siguiente · se cierra tras la última"
+  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Notas encontradas {1} / {2} · [1]~[{3}] elegir · [N] cerrar",
+  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Notas encontradas {1} / {2} · toca para la siguiente · se cierra tras la última"
  },
  "Notes": [
   {

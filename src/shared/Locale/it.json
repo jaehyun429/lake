@@ -224,7 +224,8 @@
   "쪽지 다시 보기": "Rileggi i biglietti",
   "쪽지": "Biglietti",
   "아직 찾은 쪽지가 없습니다.": "Nessun biglietto trovato finora.",
-  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Biglietti trovati {1} / {2} · [N] avanti · si chiude dopo l'ultimo"
+  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Biglietti trovati {1} / {2} · [1]~[{3}] scegli · [N] chiudi",
+  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Biglietti trovati {1} / {2} · tocca per il prossimo · si chiude dopo l'ultimo"
  },
  "Notes": [
   {

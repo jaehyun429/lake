@@ -224,7 +224,8 @@
   "쪽지 다시 보기": "Đọc lại ghi chép",
   "쪽지": "Ghi chép",
   "아직 찾은 쪽지가 없습니다.": "Chưa tìm thấy ghi chép nào.",
-  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Ghi chép đã tìm {1} / {2} · [N] tiếp · đóng sau tờ cuối"
+  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Ghi chép đã tìm {1} / {2} · [1]~[{3}] chọn · [N] đóng",
+  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Ghi chép đã tìm {1} / {2} · chạm để xem tiếp · đóng sau tờ cuối"
  },
  "Notes": [
   {

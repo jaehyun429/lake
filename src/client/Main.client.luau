@@ -325,9 +325,55 @@ local function foundNotes(): { number }
 	end
 	return list
 end
-local function nextJournal()
+-- 가장 최근에 찾은 쪽지 (다시 보기를 열면 이것부터 보임)
+local newestNote = 0
+do
+	local known: { [number]: boolean } = {}
+	local function track()
+		local list = foundNotes()
+		if #list == 0 then
+			known = {}
+			newestNote = 0
+		end
+		for _, i in list do
+			if not known[i] then
+				known[i] = true
+				newestNote = i
+			end
+		end
+	end
+	gs:GetAttributeChangedSignal("NotesRead"):Connect(track)
+	track()
+end
+local function journalAllowed(): boolean
 	local status = player:GetAttribute("Status")
-	if status == "Lobby" or status == "Grabbed" or grabbed then
+	return not (status == "Lobby" or status == "Grabbed" or grabbed)
+end
+-- 찾은 쪽지 가운데 pos 번째를 펼침
+local function showJournal(pos: number)
+	local list = foundNotes()
+	local index = list[pos]
+	if not index then
+		return
+	end
+	local def = Config.Notes[index]
+	local title, body = Locale.note(index)
+	openNote = index
+	openNoteAt = nil
+	journalPos = pos
+	local hint = if touch
+		then string.format("찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘", pos, #list)
+		else string.format("찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기", pos, #list, #list)
+	HUD.showNote(title or def.Title, body or def.Body, hint)
+	playUi(Config.Sounds.Paper, 0.6, 1, 3)
+end
+-- [N]: 열려 있으면 닫고, 닫혀 있으면 가장 최근에 찾은 쪽지를 엶
+local function toggleJournal()
+	if journalPos > 0 then
+		closeNote()
+		return
+	end
+	if not journalAllowed() then
 		return
 	end
 	local list = foundNotes()
@@ -335,26 +381,47 @@ local function nextJournal()
 		HUD.banner("아직 찾은 쪽지가 없습니다.", 2)
 		return
 	end
-	local pos = journalPos + 1
-	if pos > #list then
+	showJournal(table.find(list, newestNote) or #list)
+end
+-- 터치 버튼: 누를 때마다 다음 쪽지, 마지막 다음에는 닫힘
+local function nextJournal()
+	if journalPos == 0 then
+		toggleJournal()
+	elseif journalPos >= #foundNotes() then
 		closeNote()
-		return
+	else
+		showJournal(journalPos + 1)
 	end
-	local index = list[pos]
-	local def = Config.Notes[index]
-	local title, body = Locale.note(index)
-	openNote = index
-	openNoteAt = nil
-	journalPos = pos
-	HUD.showNote(title or def.Title, body or def.Body, string.format("찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘", pos, #list))
-	playUi(Config.Sounds.Paper, 0.6, 1, 3)
 end
 ContextActionService:BindAction("DeadLakeJournal", function(_, state)
 	if state == Enum.UserInputState.Begin then
-		nextJournal()
+		toggleJournal()
 	end
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.N)
+-- 다시 보기가 열려 있는 동안: 숫자 키로 몇 번째 쪽지인지 바로 고름
+do
+	local NUMBER = {
+		Enum.KeyCode.One,
+		Enum.KeyCode.Two,
+		Enum.KeyCode.Three,
+		Enum.KeyCode.Four,
+		Enum.KeyCode.Five,
+		Enum.KeyCode.Six,
+		Enum.KeyCode.Seven,
+		Enum.KeyCode.Eight,
+		Enum.KeyCode.Nine,
+	}
+	ContextActionService:BindAction("DeadLakeJournalPick", function(_, state, input)
+		if state == Enum.UserInputState.Begin and journalPos > 0 then
+			local pos = table.find(NUMBER, input.KeyCode)
+			if pos and pos ~= journalPos then
+				showJournal(pos)
+			end
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, table.unpack(NUMBER))
+end
 
 RunService.Heartbeat:Connect(function()
 	if not openNote then

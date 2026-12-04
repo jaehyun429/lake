@@ -224,7 +224,8 @@
   "쪽지 다시 보기": "Reread notes",
   "쪽지": "Notes",
   "아직 찾은 쪽지가 없습니다.": "No notes found yet.",
-  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Found notes {1} / {2} · [N] next · closes after the last"
+  "찾은 쪽지 %d / %d · [1]~[%d] 고르기 · [N] 닫기": "Found notes {1} / {2} · [1]~[{3}] pick · [N] close",
+  "찾은 쪽지 %d / %d · 누르면 다음 · 끝에서 닫힘": "Found notes {1} / {2} · tap for next · closes after the last"
  },
  "Notes": [
   {
