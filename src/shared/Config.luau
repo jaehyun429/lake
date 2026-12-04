@@ -80,7 +80,7 @@ Config.Difficulty = {
 			Traps = 0.7, -- 덫 개수 배율
 		},
 		Normal = { Name = "중간", GhostSpeed = 1, Awareness = 1, Lives = 2, Mash = 10, GrabTime = 4, BucketsPerJar = 3, Traps = 1 },
-		Hard = { Name = "어려움", GhostSpeed = 1.1, Awareness = 1.35, Lives = 1, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4 },
+		Hard = { Name = "어려움", GhostSpeed = 1.1, Awareness = 1.35, Lives = 2, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4 },
 	},
 }
 
