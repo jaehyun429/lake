@@ -15,6 +15,7 @@ local RelicSystem = require(script.Parent.RelicSystem)
 local LobbySystem = require(script.Parent.LobbySystem)
 local StatsSystem = require(script.Parent.StatsSystem)
 local ReviveSystem = require(script.Parent.ReviveSystem)
+local AntiCheat = require(script.Parent.AntiCheat)
 
 local map = MapBuilder.build()
 
@@ -74,11 +75,13 @@ if not RoundManager.isMatchServer() then
 end
 StaminaSystem.init()
 AdminSystem.init()
+AntiCheat.init()
 
 RunService.Heartbeat:Connect(function(dt)
 	WaterSystem.update(dt)
 	GhostSystem.update(dt)
 	StaminaSystem.update(dt)
+	AntiCheat.update(dt)
 end)
 
 require(script.Parent.ShopSystem).init()

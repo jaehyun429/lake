@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
 local Util = require(script.Parent.Util)
 local StatsSystem = require(script.Parent.StatsSystem)
 local HallOfFame = require(script.Parent.HallOfFame)
+local AntiCheat = require(script.Parent.AntiCheat)
 local CampBuilder = require(script.Parent.CampBuilder)
 local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
@@ -132,6 +133,7 @@ local function spawnPlayer(player: Player, atCamp: boolean?)
 	end
 	if root then
 		char:PivotTo(CFrame.lookAt(pos, Vector3.new(face.X, pos.Y, face.Z)))
+		AntiCheat.allow(player) -- 서버가 옮긴 것이므로 이동 검사를 잠깐 쉼
 	end
 	LanternSystem.give(player, char)
 	Ghost.grantGrace(player, R.StartGrace)
@@ -461,7 +463,7 @@ local function onEscaped(player: Player)
 	local escapeRun = runId
 	task.spawn(function()
 		local best = false
-		if player:GetAttribute("AdminUsed") ~= true then
+		if player:GetAttribute("AdminUsed") ~= true and player:GetAttribute("RecordVoid") ~= true then
 			local list = runEscaped
 			local improved, centis = HallOfFame.submit(player, difficulty, elapsed)
 			best = improved
@@ -545,6 +547,7 @@ local function startRun(players: { Player }, difficulty: string)
 	runEscaped = {}
 	for _, p in players do
 		p:SetAttribute("AdminUsed", p:GetAttribute("Admin") == true)
+		AntiCheat.resetRun(p)
 		p:SetAttribute("ReviveUntil", 0)
 		PlayerState.setStatus(p, "Alive")
 		task.spawn(spawnPlayer, p)
