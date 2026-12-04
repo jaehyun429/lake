@@ -339,7 +339,8 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		Effects.flash(0.4, 0.5)
 	elseif kind == "Prank" then
 		-- 팀원의 장난: 귀신 얼굴이 화면에 확 뜸 (붙잡힌 것은 아님)
-		if not grabbed and player:GetAttribute("Status") == "Alive" then
+		-- (Test = 관리자 미리 보기: 로비에서도 뜸)
+		if not grabbed and (data.Test == true or player:GetAttribute("Status") == "Alive") then
 			closeNote()
 			Effects.prankFace(data.Time or Config.Prank.FaceTime)
 		end
@@ -413,6 +414,14 @@ ContextActionService:BindAction("DeadLakeSprint", function(_, state)
 	end
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonL3)
+
+-- 놀래키기 미리 보기: 관리자 모드(P)를 켠 상태에서 T. 내 화면에만 뜸 (서버가 관리자인지 확인)
+ContextActionService:BindAction("DeadLakePrankTest", function(_, state)
+	if state == Enum.UserInputState.Begin and player:GetAttribute("Admin") == true then
+		send("PrankTest")
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.T)
 
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
