@@ -107,7 +107,6 @@
   "덫을 밟았다! 쇳소리가 호수까지 울려 퍼졌다...": "Pułapka pod twoją stopą! Szczęk żelaza niesie się po jeziorze...",
   "양동이를 채웠습니다. 제단으로 가져가세요. (느려짐 · G 로 버리기)": "Wiadro pełne. Zanieś je do ołtarza. (wolniej · G: porzuć)",
   "물을 쏟았습니다.": "Woda się rozlała.",
-  "물 긷기를 중단했습니다. 게이지가 서서히 줄어듭니다.": "Czerpanie przerwane. Wskaźnik powoli opada.",
   "이미 양동이를 들고 있습니다. 제단에 먼저 부으세요.": "Niesiesz już wiadro. Najpierw wylej je przy ołtarzu.",
   "%s에서 물을 긷는 중... 가만히 서 있으세요": "{1}: czerpanie wody... stój bez ruchu",
   "들고 있는 양동이가 없습니다.": "Nie niesiesz wiadra.",
@@ -225,7 +224,8 @@
   "쪽지": "Notatki",
   "아직 찾은 쪽지가 없습니다.": "Nie znaleziono jeszcze żadnej notatki.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Znalezione notatki {1} / {2} · [←][→] przewiń · [N] zamknij",
-  "찾은 쪽지 %d / %d": "Znalezione notatki {1} / {2}"
+  "찾은 쪽지 %d / %d": "Znalezione notatki {1} / {2}",
+  "물 긷기를 중단했습니다.": "Przerwano nabieranie wody."
  },
  "Notes": [
   {

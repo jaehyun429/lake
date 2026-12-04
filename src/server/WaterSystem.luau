@@ -139,7 +139,7 @@ function WaterSystem.toggleFill(player: Player, st: any)
 	local f = fills[player]
 	if f and f.Active then
 		stopFilling(player, f)
-		Net.notify(player, "물 긷기를 중단했습니다. 게이지가 서서히 줄어듭니다.", 2)
+		Net.notify(player, "물 긷기를 중단했습니다.", 2)
 		return
 	end
 	if player:GetAttribute("Carrying") then
@@ -238,10 +238,9 @@ function WaterSystem.update(dt: number)
 				end
 			end
 		else
-			f.Progress = math.max(0, f.Progress - F.DecayPerSecond * dt)
-			if f.Progress <= 0 then
-				fills[player] = nil
-			end
+			-- 긷기를 멈추면 모아 둔 것이 바로 사라짐 (게이지도 바로 없어짐). 다시 길으려면 처음부터
+			f.Progress = 0
+			fills[player] = nil
 		end
 		player:SetAttribute("Fill", f.Progress)
 	end

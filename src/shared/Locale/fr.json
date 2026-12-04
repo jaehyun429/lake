@@ -107,7 +107,6 @@
   "덫을 밟았다! 쇳소리가 호수까지 울려 퍼졌다...": "Vous avez marché sur un piège ! Le claquement du fer résonne sur tout le lac...",
   "양동이를 채웠습니다. 제단으로 가져가세요. (느려짐 · G 로 버리기)": "Seau rempli. Portez-le à un autel. (plus lent · G pour lâcher)",
   "물을 쏟았습니다.": "Vous avez renversé l'eau.",
-  "물 긷기를 중단했습니다. 게이지가 서서히 줄어듭니다.": "Puisage interrompu. La jauge baisse lentement.",
   "이미 양동이를 들고 있습니다. 제단에 먼저 부으세요.": "Vous portez déjà un seau. Versez-le d'abord à un autel.",
   "%s에서 물을 긷는 중... 가만히 서 있으세요": "Puisage ({1})... ne bougez plus",
   "들고 있는 양동이가 없습니다.": "Vous ne portez pas de seau.",
@@ -225,7 +224,8 @@
   "쪽지": "Notes",
   "아직 찾은 쪽지가 없습니다.": "Aucune note trouvée pour l'instant.",
   "찾은 쪽지 %d / %d · [←][→] 넘기기 · [N] 닫기": "Notes trouvées {1} / {2} · [←][→] tourner · [N] fermer",
-  "찾은 쪽지 %d / %d": "Notes trouvées {1} / {2}"
+  "찾은 쪽지 %d / %d": "Notes trouvées {1} / {2}",
+  "물 긷기를 중단했습니다.": "Vous avez arrêté de puiser."
  },
  "Notes": [
   {
