@@ -295,6 +295,16 @@ Config.Sounds = {
 	Chase = id(9114353372), -- 쫓길 때: 깊게 울리는 불길한 저음 (쿵쿵거리는 타격음 없는 것)
 	Heartbeat = id(9043365842), -- 심장박동 (96BPM 루프)
 	GhostLoop = id(9125440168), -- 귀신 몸에서 나는 속삭임 (가까이 오면 들림)
+	Sob = id(9114394297), -- 귀신이 기어올 때 흐느끼는 소리 (Female Crying 2, 15초 반복)
+	-- 귀신이 기어올 때 손발이 진흙을 짚는 소리 (Mud Puddle Splash Shallow Water Impacts). 짚을 때마다 이 중 하나가 남
+	CrawlSteps = {
+		id(9125703162),
+		id(9125702803),
+		id(9125702439),
+		id(9125703168),
+		id(9125702687),
+		id(9125702697),
+	},
 	-- 가끔 멀리서 들리는 소리 (부엉이, 나뭇가지, 바람)
 	Distant = {
 		id(9117181540),
@@ -321,6 +331,13 @@ Config.Audio = {
 	HeartbeatVolume = 0.5,
 	GhostLoopVolume = 1.2,
 	GhostLoopRange = 75, -- 귀신 속삭임이 들리는 거리
+	-- 귀신이 물 밖으로 나와 기어올 때 나는 소리. 귀신 몸에서 나므로 가까울수록 크고 Range 밖에서는 안 들림
+	CrawlStepVolume = 1.8, -- 손발 짚는 소리 크기 (바로 옆에서)
+	CrawlStepRange = 90, -- 짚는 소리가 들리는 거리 (스터드)
+	CrawlStepGap = 0.14, -- 짚는 소리 사이 최소 간격 (초). 작을수록 다급하게 들림
+	SobVolume = 1.1, -- 흐느끼는 소리 크기 (바로 옆에서)
+	SobRange = 80, -- 흐느낌이 들리는 거리 (스터드)
+	CrawlNear = 8, -- 이 거리 안에서는 가장 크게 들림
 	DistantVolume = 0.5,
 	DistantInterval = { 18, 45 }, -- 멀리서 들리는 소리 간격 (초)
 	DistantRange = { 55, 110 }, -- 플레이어로부터 거리

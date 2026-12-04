@@ -38,6 +38,76 @@ type Limb = {
 	From: Vector3,
 }
 
+-- 기어올 때 나는 소리 (손발 짚는 소리, 흐느낌). 귀신 몸에 붙여 내 화면에서만 재생하므로 가까울수록 크게 들림
+local stepSounds: { Sound } = {}
+local sobSound: Sound? = nil
+local lastStepSound = 0
+local stepRng = Random.new()
+
+local function soundAnchor(ghost: Model): BasePart?
+	return ghost.PrimaryPart or ghost:FindFirstChildWhichIsA("BasePart", true)
+end
+
+local function ensureSounds(ghost: Model): boolean
+	if sobSound and sobSound:IsDescendantOf(ghost) then
+		return true
+	end
+	local anchor = soundAnchor(ghost)
+	if not anchor then
+		return false
+	end
+	local A = Config.Audio
+	local function make(name: string, soundId: string, range: number): Sound
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = soundId
+		sound.Volume = 0
+		sound.RollOffMode = Enum.RollOffMode.Linear
+		sound.RollOffMinDistance = A.CrawlNear
+		sound.RollOffMaxDistance = range
+		sound.Parent = anchor
+		return sound
+	end
+	stepSounds = {}
+	for i, soundId in Config.Sounds.CrawlSteps do
+		stepSounds[i] = make("CrawlStep" .. i, soundId, A.CrawlStepRange)
+	end
+	local sob = make("Sob", Config.Sounds.Sob, A.SobRange)
+	sob.Looped = true
+	sobSound = sob
+	return true
+end
+
+-- 손이나 발이 땅을 짚은 순간
+local function plantSound(now: number)
+	if #stepSounds == 0 or now - lastStepSound < Config.Audio.CrawlStepGap then
+		return
+	end
+	lastStepSound = now
+	local sound = stepSounds[stepRng:NextInteger(1, #stepSounds)]
+	sound.Volume = Config.Audio.CrawlStepVolume * stepRng:NextNumber(0.75, 1)
+	sound.PlaybackSpeed = stepRng:NextNumber(0.8, 1.1)
+	sound.TimePosition = 0
+	sound:Play()
+end
+
+-- 흐느낌: 기어서 움직이는 동안에만 서서히 커지고, 멈추면 잦아듦
+local function updateSob(on: boolean, dt: number)
+	local sob = sobSound
+	if not sob then
+		return
+	end
+	local goal = if on then Config.Audio.SobVolume else 0
+	sob.Volume += math.clamp(goal - sob.Volume, -dt * 1.2, dt * 2)
+	if sob.Volume > 0.01 then
+		if not sob.IsPlaying then
+			sob:Play()
+		end
+	elseif sob.IsPlaying then
+		sob:Pause()
+	end
+end
+
 local rig: Rig? = nil
 local lastPos: Vector3? = nil
 local lastMoved = 0
@@ -385,6 +455,9 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 					limb.Stepping = false
 					plant = home + lead
 					target = plant
+					if w > 0.5 and speed > 1 then
+						plantSound(now)
+					end
 				else
 					-- 손발을 들어 다음 자리로 옮김
 					target = limb.From:Lerp(home + lead, t) + up * math.sin(t * math.pi) * Gait.StepLift
@@ -609,6 +682,10 @@ local function step(dt: number)
 	end
 	local before = weight
 	weight += math.clamp(goal - weight, -dt * 3, dt * 3)
+	-- 기어서 다가오는 동안: 흐느끼는 소리 (쓰러져 있거나 붙잡는 중에는 잦아듦)
+	if ensureSounds(r.Ghost) then
+		updateSob(crawling and weight > 0.5 and stun == nil and not kill and velocity.Magnitude > 1.5, dt)
+	end
 	-- 물 위를 걷는 자세: 대기 중(Lurking)에 움직이고 있을 때. 기는 자세가 시작되면 그쪽이 우선
 	local wanderBefore = wanderWeight
 	local wanderGoal = if state == "Lurking" and velocity.Magnitude > 0.4 then 1 else 0
