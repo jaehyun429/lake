@@ -220,7 +220,11 @@
   "물은 아무 데서나 뜰 수 없습니다. 호수 둘레에 푸르게 빛나는 자리가 세 곳 있습니다. 거기서 [E] 를 누르고 가만히 서 있으면 양동이가 찹니다.": "Du kannst nicht überall Wasser schöpfen. Rund um den See gibt es drei Stellen, die blau leuchten. Drücke dort [E] und bleib stehen, bis der Eimer voll ist.",
   "찬 양동이를 사당의 항아리 앞으로 가져가 [E] 를 길게 눌러 부으세요. 항아리 하나를 채우려면 여러 번 날라야 합니다.": "Trag den vollen Eimer zu einem Krug am Schrein und halte [E], um zu gießen. Ein Krug braucht mehrere Gänge.",
   "물가의 푸르게 빛나는 자리에서 물을 길어, 사당의 항아리 세 개를 채울 것.": "Schöpfe Wasser an einer blau leuchtenden Stelle am Ufer und fülle die drei Krüge der Schreine.",
-  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "Die Laterne zeigt die Fallen, aber diese Frau kommt sofort zu dir."
+  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "Die Laterne zeigt die Fallen, aber diese Frau kommt sofort zu dir.",
+  "쪽지 다시 보기": "Zettel erneut lesen",
+  "쪽지": "Zettel",
+  "아직 찾은 쪽지가 없습니다.": "Noch keine Zettel gefunden.",
+  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Gefundene Zettel {1} / {2} · [N] weiter · schließt nach dem letzten"
  },
  "Notes": [
   {

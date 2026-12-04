@@ -220,7 +220,11 @@
   "물은 아무 데서나 뜰 수 없습니다. 호수 둘레에 푸르게 빛나는 자리가 세 곳 있습니다. 거기서 [E] 를 누르고 가만히 서 있으면 양동이가 찹니다.": "Não dá para pegar água em qualquer lugar. Há três pontos ao redor do lago que brilham em azul. Aperte [E] ali e fique parado até o balde encher.",
   "찬 양동이를 사당의 항아리 앞으로 가져가 [E] 를 길게 눌러 부으세요. 항아리 하나를 채우려면 여러 번 날라야 합니다.": "Leve o balde cheio até um jarro do santuário e segure [E] para despejar. Um jarro precisa de várias viagens.",
   "물가의 푸르게 빛나는 자리에서 물을 길어, 사당의 항아리 세 개를 채울 것.": "Pegue água em um ponto da margem que brilha em azul e encha os três jarros dos santuários.",
-  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "A lanterna mostra as armadilhas, mas aquela mulher vem atrás de você na hora."
+  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "A lanterna mostra as armadilhas, mas aquela mulher vem atrás de você na hora.",
+  "쪽지 다시 보기": "Reler bilhetes",
+  "쪽지": "Bilhetes",
+  "아직 찾은 쪽지가 없습니다.": "Nenhum bilhete encontrado ainda.",
+  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Bilhetes encontrados {1} / {2} · [N] próximo · fecha após o último"
  },
  "Notes": [
   {

@@ -220,7 +220,11 @@
   "물은 아무 데서나 뜰 수 없습니다. 호수 둘레에 푸르게 빛나는 자리가 세 곳 있습니다. 거기서 [E] 를 누르고 가만히 서 있으면 양동이가 찹니다.": "Air tidak bisa ditimba di sembarang tempat. Ada tiga tempat di sekeliling danau yang bercahaya biru. Tekan [E] di sana dan diamlah sampai embermu penuh.",
   "찬 양동이를 사당의 항아리 앞으로 가져가 [E] 를 길게 눌러 부으세요. 항아리 하나를 채우려면 여러 번 날라야 합니다.": "Bawa ember yang penuh ke depan tempayan kuil dan tahan [E] untuk menuang. Satu tempayan perlu beberapa kali angkut.",
   "물가의 푸르게 빛나는 자리에서 물을 길어, 사당의 항아리 세 개를 채울 것.": "Timba air di tempat yang bercahaya biru di tepi danau, lalu isi tiga tempayan di kuil.",
-  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "Lentera memperlihatkan jebakan, tetapi perempuan itu langsung mendatangimu."
+  "랜턴을 켜면 덫이 보이지만, 그 여자가 곧바로 찾아온다.": "Lentera memperlihatkan jebakan, tetapi perempuan itu langsung mendatangimu.",
+  "쪽지 다시 보기": "Baca ulang catatan",
+  "쪽지": "Catatan",
+  "아직 찾은 쪽지가 없습니다.": "Belum ada catatan yang ditemukan.",
+  "찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘": "Catatan ditemukan {1} / {2} · [N] berikutnya · tutup setelah yang terakhir"
  },
  "Notes": [
   {

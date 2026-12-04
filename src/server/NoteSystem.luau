@@ -65,6 +65,17 @@ local function groundY(x: number, z: number): number
 	return if hit then hit.Position.Y else 0
 end
 
+-- 지금까지 찾은 쪽지 번호를 모두에게 알림 ("1,3" 꼴). 찾은 쪽지는 누구나 [N] 으로 다시 읽을 수 있음
+local function publishRead()
+	local list = {}
+	for i = 1, #Config.Notes do
+		if read[i] then
+			table.insert(list, tostring(i))
+		end
+	end
+	gs:SetAttribute("NotesRead", table.concat(list, ","))
+end
+
 local function onRead(player: Player, index: number)
 	if not PlayerState.isAlive(player) then
 		return
@@ -78,6 +89,7 @@ local function onRead(player: Player, index: number)
 		read[index] = true
 		local n = countRead()
 		gs:SetAttribute("Notes", n)
+		publishRead()
 		Net.notifyAll(string.format("%s님이 쪽지를 찾았습니다. (%d/%d)", player.DisplayName, n, #Config.Notes), 3)
 	end
 end
@@ -90,6 +102,7 @@ end
 function NoteSystem.resetAll()
 	table.clear(read)
 	gs:SetAttribute("Notes", 0)
+	publishRead()
 end
 
 function NoteSystem.init(map: any, context: typeof(ctx))

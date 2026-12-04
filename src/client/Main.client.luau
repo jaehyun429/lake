@@ -289,7 +289,9 @@ local playUi = Ambience.play
 -- 같은 쪽지를 다시 [E] 하면 닫힘. 멀어지거나 붙잡히거나 죽어도 닫힘
 local openNote: number? = nil
 local openNoteAt: Vector3? = nil
+local journalPos = 0 -- 찾은 쪽지 다시 보기([N])로 연 것이면 몇 번째를 보는 중인지. 0 = 그 자리에서 읽는 중이거나 닫힘
 local function closeNote()
+	journalPos = 0
 	if openNote then
 		openNote = nil
 		openNoteAt = nil
@@ -304,14 +306,66 @@ local function toggleNote(index: number)
 	end
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	journalPos = 0
 	openNote = index
 	openNoteAt = if hrp and hrp:IsA("BasePart") then hrp.Position else nil
 	local title, body = Locale.note(index)
 	HUD.showNote(title or def.Title, body or def.Body)
 	playUi(Config.Sounds.Paper, 0.6, 1, 3)
 end
+-- 찾은 쪽지 다시 보기: 팀의 누구든 한 번 찾은 쪽지는 어디서든 [N] 으로 읽을 수 있음 (랜턴 없이도).
+-- 누를 때마다 다음 쪽지로 넘어가고, 마지막 다음에는 닫힘
+local function foundNotes(): { number }
+	local list = {}
+	for part in string.gmatch((gs:GetAttribute("NotesRead") :: string?) or "", "%d+") do
+		local i = tonumber(part)
+		if i and Config.Notes[i] then
+			table.insert(list, i)
+		end
+	end
+	return list
+end
+local function nextJournal()
+	local status = player:GetAttribute("Status")
+	if status == "Lobby" or status == "Grabbed" or grabbed then
+		return
+	end
+	local list = foundNotes()
+	if #list == 0 then
+		HUD.banner("아직 찾은 쪽지가 없습니다.", 2)
+		return
+	end
+	local pos = journalPos + 1
+	if pos > #list then
+		closeNote()
+		return
+	end
+	local index = list[pos]
+	local def = Config.Notes[index]
+	local title, body = Locale.note(index)
+	openNote = index
+	openNoteAt = nil
+	journalPos = pos
+	HUD.showNote(title or def.Title, body or def.Body, string.format("찾은 쪽지 %d / %d · [N] 다음 · 끝에서 닫힘", pos, #list))
+	playUi(Config.Sounds.Paper, 0.6, 1, 3)
+end
+ContextActionService:BindAction("DeadLakeJournal", function(_, state)
+	if state == Enum.UserInputState.Begin then
+		nextJournal()
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.N)
+
 RunService.Heartbeat:Connect(function()
 	if not openNote then
+		return
+	end
+	if journalPos > 0 then
+		-- 다시 보기로 연 쪽지: 걸어 다녀도 닫히지 않고, 붙잡히거나 판이 끝나면 닫힘
+		local status = player:GetAttribute("Status")
+		if status == "Grabbed" or status == "Lobby" then
+			closeNote()
+		end
 		return
 	end
 	local char = player.Character
@@ -507,6 +561,11 @@ if touch then
 			onReviveKey("", Enum.UserInputState.Begin)
 		end
 	end)
+	TouchControls.add("Journal", "쪽지", -2, 0, 1, Color3.fromRGB(70, 58, 40), function(down)
+		if down then
+			nextJournal()
+		end
+	end)
 	-- 상황에 맞는 버튼만 보임
 	task.spawn(function()
 		while true do
@@ -519,6 +578,7 @@ if touch then
 			TouchControls.show("Mash", grabbed)
 			TouchControls.show("Room", status == "Lobby" and roomKeyBound)
 			TouchControls.show("Revive", reviveBound)
+			TouchControls.show("Journal", status ~= "Lobby" and status ~= nil and not grabbed and ((gs:GetAttribute("Notes") :: number?) or 0) > 0)
 			task.wait(0.15)
 		end
 	end)

@@ -158,6 +158,7 @@ local resultTitle: TextLabel
 local resultReason: TextLabel
 local spectateLabel: TextLabel
 local helpLabel: Frame
+local noteHint: TextLabel
 
 -- 왼쪽 아래 쌓기: 조작 안내(키 칸 목록)가 떠 있으면 하트와 쪽지 수를 그 위로 올리고, 없으면 원래 자리로
 local function stackLeft()
@@ -483,7 +484,7 @@ function HUD.init()
 		TextYAlignment = Enum.TextYAlignment.Top,
 		LineHeight = 1.25,
 	})
-	label(noteFrame, {
+	noteHint = label(noteFrame, {
 		Size = UDim2.new(1, -56, 0, 20),
 		Position = UDim2.new(0, 28, 1, -38),
 		Text = "[E] 닫기 · 멀어지면 닫힘",
@@ -532,6 +533,7 @@ function HUD.init()
 		{ "Shift", "달리기" },
 		{ "G", "양동이 버리기" },
 		{ "Space", "뿌리치기" },
+		{ "N", "쪽지 다시 보기" },
 		{ "M", "마켓" },
 	}
 	local ROW = 32
@@ -651,7 +653,9 @@ function HUD.showMash(visible: boolean, canMash: boolean?)
 	end
 end
 
-function HUD.showNote(title: string, body: string)
+-- hint = 아래 귀퉁이의 안내 한 줄 (없으면 그 자리에서 읽을 때의 기본 안내)
+function HUD.showNote(title: string, body: string, hint: string?)
+	noteHint.Text = hint or "[E] 닫기 · 멀어지면 닫힘"
 	if not noteBody:FindFirstChildOfClass("UITextSizeConstraint") then
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MinTextSize = 12
