@@ -555,6 +555,55 @@ function Effects.setLantern(on: boolean)
 	lanternOn = on
 end
 
+-- 덫은 내 랜턴 빛이 닿는 동안에만 황금빛으로 빛남 (Config.Traps.LanternOnly). 빛을 치우면 다시 어두워짐.
+-- 랜턴은 카메라가 보는 쪽으로 원뿔 모양으로 비추므로, 그 원뿔 안에 든 덫만 켬
+local function setTrapLit(trap: Instance, lit: boolean)
+	local plate = trap:FindFirstChild("Plate")
+	if not plate or not plate:IsA("BasePart") or plate:GetAttribute("Lit") == lit then
+		return
+	end
+	plate:SetAttribute("Lit", lit)
+	plate.Material = if lit then Enum.Material.Neon else Enum.Material.Metal
+	local light = plate:FindFirstChildOfClass("PointLight")
+	if light then
+		light.Enabled = lit
+	end
+	local sparkle = plate:FindFirstChild("Sparkle")
+	if sparkle and sparkle:IsA("ParticleEmitter") then
+		sparkle.Enabled = lit
+	end
+end
+local function updateTrapGlow()
+	local map = workspace:FindFirstChild("DeadLake")
+	local traps = map and map:FindFirstChild("Traps")
+	local cam = workspace.CurrentCamera
+	if not traps or not cam then
+		return
+	end
+	local L = Config.Lantern
+	local on = player:GetAttribute("LanternOn") == true
+	local from, look = cam.CFrame.Position, cam.CFrame.LookVector
+	local cone = math.cos(math.rad(L.Angle / 2 + 4))
+	for _, trap in traps:GetChildren() do
+		local lit = false
+		if on and trap:IsA("Model") then
+			local to = trap:GetPivot().Position - from
+			local d = to.Magnitude
+			-- 발밑 약한 빛(NearRange) 안이거나, 앞쪽 원뿔 안
+			lit = d < L.NearRange or (d < L.Range and to.Unit:Dot(look) > cone)
+		end
+		setTrapLit(trap, lit)
+	end
+end
+if Config.Traps.LanternOnly then
+	task.spawn(function()
+		while true do
+			task.wait(0.1)
+			updateTrapGlow()
+		end
+	end)
+end
+
 -- 관리자 모드: 덫에 빨간 Highlight (클라이언트에서만 만들어 나에게만 보임)
 local trapHighlightConn: RBXScriptConnection? = nil
 local trapHighlights: { Highlight } = {}

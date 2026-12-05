@@ -229,6 +229,7 @@ Config.Traps = {
 	MinSpacing = 9,
 	RearmTime = 40, -- 다시 벌어지기까지
 	Visible = true, -- false 면 완전 투명 (아예 안 보임)
+	LanternOnly = true, -- true: 내 랜턴 빛이 닿는 동안에만 황금빛으로 빛남 (랜턴을 끄거나 다른 곳을 비추면 다시 어두워짐). false: 항상 빛남
 	Glow = 0.8, -- 황금빛 세기 (0 이면 빛 없음)
 	GlowRange = 7, -- 그 빛이 닿는 거리
 	Sparkle = 9, -- 초당 반짝이 불티 수 (0 이면 끔)

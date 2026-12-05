@@ -43,10 +43,12 @@ local function buildTrap(parent: Instance, pos: Vector3): (Model, { BasePart })
 		Parent = m,
 	})
 	local plate = m:FindFirstChild("Plate") :: BasePart
-	plate.Material = Enum.Material.Neon
+	-- LanternOnly: 평소에는 빛나지 않고, 랜턴 빛이 닿는 동안에만 각자의 화면에서 빛남 (Effects 가 켜고 끔)
+	local lit = not T.LanternOnly
+	plate.Material = if lit then Enum.Material.Neon else Enum.Material.Metal
 	-- 황금빛: 은은한 빛과 반짝이는 불티 (어두워도 덫이 있는 줄은 알 수 있게)
 	if T.Glow > 0 then
-		Util.pointLight(plate, Color3.fromRGB(255, 200, 80), T.GlowRange, T.Glow)
+		Util.pointLight(plate, Color3.fromRGB(255, 200, 80), T.GlowRange, T.Glow).Enabled = lit
 	end
 	if T.Sparkle > 0 then
 		local sp = Instance.new("ParticleEmitter")
@@ -64,6 +66,7 @@ local function buildTrap(parent: Instance, pos: Vector3): (Model, { BasePart })
 		sp.Rotation = NumberRange.new(0, 360)
 		sp.RotSpeed = NumberRange.new(-120, 120)
 		sp.Acceleration = Vector3.new(0, 1.2, 0)
+		sp.Enabled = lit
 		sp.Parent = plate
 	end
 	local jaws = {}
