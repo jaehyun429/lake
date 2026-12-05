@@ -2,6 +2,7 @@
 -- 서버가 글을 바꾸면 다시 번역하고, 번역문이 길어 칸을 넘치면 글씨를 줄여 맞춤. 번역 자체는 Shared/Locale
 local Players = game:GetService("Players")
 local LocalizationService = game:GetService("LocalizationService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
@@ -78,7 +79,12 @@ end
 function Localizer.init()
 	local forced = Config.Locale.Force
 	local id = if forced ~= "" then forced else LocalizationService.RobloxLocaleId
-	Locale.set(id)
+	-- 터치 기기(TouchControls 와 같은 판정)에서는 키보드 글쇠를 누르라는 말이 든 문구를 터치용으로 바꿈
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	pcall(function()
+		touch = (UserInputService :: any).PreferredInput == (Enum :: any).PreferredInput.Touch
+	end)
+	Locale.set(id, touch or Config.Touch.Force)
 	if not Locale.active() then
 		return
 	end

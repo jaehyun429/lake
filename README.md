@@ -229,6 +229,10 @@ Studio 에서 볼 수 있는 것:
 - **Studio 에서 다른 언어로 보기**: `Config.Locale.Force = "en"` (또는 `"ja"`, `"zh-cn"` …) 로 두고 Play. 끝나면 `""` 로 되돌리기.
 - 번역 엔진은 `src/shared/Locale/init.luau`, 화면에 적용하는 쪽은 `src/client/Localizer.luau`.
 
+### 터치 기기용 문구
+
+휴대폰·태블릿으로 접속하면 키보드 글쇠를 누르라는 말(`[F]`, `[E]`, 스페이스바 등)이 든 문구를 터치용으로 바꿔 보여 줍니다(글쇠 표시를 빼거나 화면 버튼 이름으로 바꿈. 한국어 포함 모든 언어). 문구는 `src/shared/Locale/Touch.luau` 에 있고, `python3 tools/locale/make_touch.py` 가 각 언어 파일의 번역에서 만들어 냅니다. 글쇠 안내가 든 문구를 새로 넣었으면 그 스크립트에 추가하고 다시 돌리세요.
+
 ## 외부 모델 출처 (저작자 표시 필요)
 
 | 파일 | 원본 | 만든 사람 | 라이선스 | 바꾼 점 |

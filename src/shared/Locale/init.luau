@@ -4,7 +4,7 @@
 -- 한국어 접속자는 아무것도 바뀌지 않음. 목록에 없는 언어는 영어로.
 local Locale = {}
 
-type LangData = { Intro: string, Strings: { [string]: string }, Notes: { { Title: string, Body: string } } }
+type LangData = { Intro: string?, Strings: { [string]: string }, Notes: { { Title: string, Body: string } } }
 type Pattern = { Match: string, Template: string, Weight: number }
 
 -- 로블록스 로케일 → 언어 파일 이름
@@ -67,27 +67,55 @@ local function compile(key: string): (string, number)
 	return table.concat(out), weight
 end
 
--- 언어를 정함. localeId 예: "en-us", "ja-jp", "zh-cn". 한국어거나 파일이 없으면 번역 안 함
-function Locale.set(localeId: string)
+-- 터치 기기용 문구 (키보드 글쇠 안내를 빼거나 화면 버튼 이름으로 바꾼 것): 언어 이름 → { 한국어 원문 = 그 언어의 터치용 문구 }
+local function touchStrings(file: string): { [string]: string }?
+	local module = script:FindFirstChild("Touch")
+	if not module then
+		return nil
+	end
+	local ok, all = pcall(require, module)
+	if not ok or type(all) ~= "table" then
+		return nil
+	end
+	return all[file] or all.en
+end
+
+-- 언어를 정함. localeId 예: "en-us", "ja-jp", "zh-cn". 한국어거나 파일이 없으면 번역 안 함.
+-- touch = 터치 기기: 글쇠 안내가 든 문구를 터치용으로 바꿔 끼움 (한국어도 이 문구들만은 바뀜)
+function Locale.set(localeId: string, touch: boolean?)
 	data = nil
 	patterns = {}
 	cache = {}
 	cacheSize = 0
 	local id = string.lower(localeId)
 	if string.sub(id, 1, 2) == "ko" then
-		return
+		local strings = if touch then touchStrings("ko") else nil
+		if not strings then
+			return
+		end
+		data = { Intro = nil, Strings = strings, Notes = {} } :: any
+	else
+		local file = FILES[id] or FILES[string.sub(id, 1, 2)] or "en"
+		local module = script:FindFirstChild(file) or script:FindFirstChild("en")
+		if not module then
+			return
+		end
+		local ok, loaded = pcall(require, module)
+		if not ok or type(loaded) ~= "table" then
+			warn("[DeadLake] 번역 파일을 읽지 못함:", file, loaded)
+			return
+		end
+		data = loaded :: any
+		local strings = if touch then touchStrings(if script:FindFirstChild(file) then file else "en") else nil
+		if strings then
+			-- 읽어 온 언어 표는 건드리지 않고 사본에 덮어씀
+			local merged = table.clone((loaded :: LangData).Strings)
+			for key, value in strings do
+				merged[key] = value
+			end
+			data = { Intro = (loaded :: LangData).Intro, Strings = merged, Notes = (loaded :: LangData).Notes }
+		end
 	end
-	local file = FILES[id] or FILES[string.sub(id, 1, 2)] or "en"
-	local module = script:FindFirstChild(file) or script:FindFirstChild("en")
-	if not module then
-		return
-	end
-	local ok, loaded = pcall(require, module)
-	if not ok or type(loaded) ~= "table" then
-		warn("[DeadLake] 번역 파일을 읽지 못함:", file, loaded)
-		return
-	end
-	data = loaded :: any
 	for key, template in (data :: LangData).Strings do
 		if string.find(key, "%%[sd]") then
 			local match, weight = compile(key)
