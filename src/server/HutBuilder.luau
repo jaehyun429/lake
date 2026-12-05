@@ -50,13 +50,19 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	local model = Instance.new("Model")
 	model.Name = "Crate" .. index
 	model.Parent = parent
-	local ground = Vector3.new(position.X, 0, position.Z)
+	-- 지형 표면 높이에 맞춰 놓음 (지형이 0 보다 조금 솟아 있어 상자가 땅에 박혀 보였음)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	params.IgnoreWater = true
+	local hit = workspace:Raycast(Vector3.new(position.X, 60, position.Z), Vector3.new(0, -140, 0), params)
+	local ground = Vector3.new(position.X, (if hit then hit.Position.Y else 0) + 0.15, position.Z)
 	local dir = Vector3.new(face.X, 0, face.Z).Unit
 	local frame = CFrame.lookAt(ground, ground + dir)
 	local hw, hd = H.Width / 2, H.Depth / 2
 	local top = H.Height -- 옆판·뒤판 높이
 	local t = 0.3 -- 널 두께
-	local bed = 0.8 -- 안쪽 바닥 높이 (누운 사람의 눈이 틈 가까이 오게 돋움)
+	local bed = H.BedHeight -- 안쪽 바닥 높이 (누운 사람의 눈이 틈 가까이 오게 돋움)
 	local headX = 1 -- 누운 사람의 머리 위치 (상자 가운데에서 옆으로)
 
 	local function p(props: { [string]: any }): Part
@@ -140,7 +146,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	local anchor = p({
 		Name = "PromptAnchor",
 		Size = Vector3.new(0.5, 0.5, 0.5),
-		CFrame = frame * CFrame.new(0, 1.6, zf),
+		CFrame = frame * CFrame.new(0, H.FrontHeight * 0.6, zf),
 		Transparency = 1,
 		CanCollide = false,
 		CastShadow = false,
