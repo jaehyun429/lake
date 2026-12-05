@@ -85,9 +85,11 @@ function Spectate.setActive(on: boolean)
 	if on then
 		player.CameraMode = Enum.CameraMode.Classic
 		player.CameraMaxZoomDistance = 30
+		player.CameraMinZoomDistance = 6 -- 1인칭에서 넘어오면 시점이 바짝 당겨진 채라 마우스가 잠김: 뒤로 물러난 시점에서 시작
 		apply()
 	else
 		player.CameraMode = Enum.CameraMode.LockFirstPerson
+		player.CameraMinZoomDistance = 0.5
 		player.CameraMaxZoomDistance = 0.5
 		camera.CameraType = Enum.CameraType.Custom
 		local char = player.Character

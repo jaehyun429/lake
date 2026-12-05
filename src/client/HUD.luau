@@ -721,6 +721,7 @@ function HUD.init()
 	lobbyButton.Font = FONT_BOLD
 	lobbyButton.TextColor3 = Color3.fromRGB(236, 236, 236)
 	lobbyButton.Visible = false
+	lobbyButton.Modal = true -- 떠 있는 동안 마우스가 풀려서 누를 수 있음 (관전 시점이 바짝 당겨져 있으면 마우스가 화면 가운데 잠김)
 	lobbyButton.Parent = gui
 	Instance.new("UICorner", lobbyButton).CornerRadius = UDim.new(0, 6)
 	local lobbyStroke = Instance.new("UIStroke")
