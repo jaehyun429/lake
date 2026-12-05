@@ -1,5 +1,5 @@
--- 숨는 초가집: 문의 단추로 들어가 숨고, 다시 눌러 나옴. 한 집에 한 명.
--- 귀신이 보는 앞에서 들어가면(GhostSystem.onHide 가 판정) 귀신이 살창에 얼굴을 들이밀고 살을 뜯어내 끌어냄. 살창이 뜯긴 집은 그 판에 다시 못 씀.
+-- 숨는 나무 상자: 앞의 단추로 들어가 숨고, 다시 눌러 나옴. 한 상자에 한 명.
+-- 귀신이 보는 앞에서 숨으면(GhostSystem.onHide 가 판정) 귀신이 틈으로 얼굴을 들이밀고 앞판을 뜯어내 끌어냄. 부서진 상자는 그 판에 다시 못 씀.
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,16 +11,11 @@ local PlayerState = require(script.Parent.PlayerState)
 local HutBuilder = require(script.Parent.HutBuilder)
 local AntiCheat = require(script.Parent.AntiCheat)
 
-local OPEN = -math.rad(100) -- 안쪽으로 열림
-
 type Hut = HutBuilder.Hut
 type Door = {
-	Angle: number,
-	Goal: number,
 	Shake: number,
-	Broken: boolean, -- 살창이 뜯겨 나감
-	Locked: boolean, -- 귀신이 살창을 뜯는 중: 나갈 수 없음
-	CloseAt: number?,
+	Broken: boolean, -- 앞판이 뜯겨 나감
+	Locked: boolean, -- 귀신이 앞판을 뜯는 중: 나갈 수 없음
 }
 
 local HutSystem = {}
@@ -40,8 +35,7 @@ local function swing(hut: Hut)
 	if door.Broken then
 		return
 	end
-	door.Goal = OPEN
-	door.CloseAt = os.clock() + 0.5
+	door.Shake = math.max(door.Shake, 0.5) -- 드나들 때 널이 덜컹거림
 	Util.playAt(hut.DoorPos + Vector3.new(0, 3, 0), Config.Sounds.DoorCreak, 0.6, 1)
 end
 
@@ -67,7 +61,7 @@ local function enter(player: Player, hut: Hut)
 		return
 	end
 	if door.Broken then
-		Net.notify(player, "창살이 뜯겨 나가 더는 숨을 수 없다.", 3)
+		Net.notify(player, "상자가 부서져 더는 숨을 수 없다.", 3)
 		return
 	end
 	if occupant[hut] then
@@ -80,15 +74,15 @@ local function enter(player: Player, hut: Hut)
 	hiding[player] = hut
 	player:SetAttribute("Hiding", hut.Index)
 	hut.Prompt.ActionText = "나가기"
-	-- 안에서는 걸어 다닐 수 있음 (벽과 닫힌 문이 막고 있어 밖으로는 단추로만 나감)
+	-- 고정하지는 않음 (상자가 좁아 거의 못 움직이고, 밖으로는 단추로만 나감)
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.CFrame = hut.Inside
 	AntiCheat.allow(player) -- 서버가 옮긴 것
 	swing(hut)
 	if spotted then
-		Net.notify(player, "귀신이 들어가는 것을 봤다! 창문으로 온다...", 4)
+		Net.notify(player, "귀신이 숨는 것을 봤다! 이쪽으로 온다...", 4)
 	elseif player:GetAttribute("LanternOn") == true then
-		Net.notify(player, "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!", 4)
+		Net.notify(player, "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!", 4)
 	else
 		Net.notify(player, "숨었다. 랜턴을 끄고 숨을 죽여라.", 3)
 	end
@@ -101,7 +95,7 @@ function HutSystem.exit(player: Player, force: boolean?)
 		return
 	end
 	if doors[hut].Locked and not force then
-		Net.notify(player, "문이 열리지 않는다!", 2)
+		Net.notify(player, "몸이 굳어 움직일 수 없다!", 2)
 		return
 	end
 	clear(player)
@@ -120,12 +114,12 @@ function HutSystem.hutOf(player: Player): Hut?
 	return hiding[player]
 end
 
--- 귀신이 살창을 뜯는 동안 못 나가게 잠금
+-- 귀신이 앞판을 뜯는 동안 못 나가게 잠금
 function HutSystem.lock(hut: Hut, on: boolean)
 	doors[hut].Locked = on
 end
 
--- 살창이 덜컹거림 (strength 0~1)
+-- 앞판이 덜컹거림 (strength 0~1)
 function HutSystem.knock(hut: Hut, strength: number)
 	local door = doors[hut]
 	door.Shake = math.max(door.Shake, 0.5 + strength)
@@ -134,7 +128,7 @@ function HutSystem.knock(hut: Hut, strength: number)
 	Util.playAt(hut.WindowPos, id, 0.6 + strength * 0.4, 1 - strength * 0.12)
 end
 
--- 살창의 살이 뜯겨 밖으로 날아감. 이 판에는 다시 못 씀
+-- 앞판 널이 뜯겨 밖으로 날아감. 이 판에는 다시 못 씀
 function HutSystem.breakWindow(hut: Hut)
 	local door = doors[hut]
 	door.Broken = true
@@ -143,7 +137,7 @@ function HutSystem.breakWindow(hut: Hut)
 	hut.Prompt.Enabled = false
 	HutBuilder.setLattice(hut, 0, false)
 	Util.playAt(hut.WindowPos, Config.Sounds.DoorBreak, 1, 1)
-	-- 뜯긴 살 조각이 밖으로 튕겨 나가 떨어짐
+	-- 뜯긴 널이 밖으로 튕겨 나가 떨어짐
 	local out = (hut.Stand - hut.WindowPos) * Vector3.new(1, 0, 1)
 	local dir = if out.Magnitude > 0.1 then out.Unit else Vector3.zAxis
 	for _, piece in hut.Lattice do
@@ -175,31 +169,16 @@ function HutSystem.resetAll()
 		local door = doors[hut]
 		door.Broken = false
 		door.Locked = false
-		door.Goal = 0
-		door.Angle = 0
 		door.Shake = 0
-		door.CloseAt = nil
 		hut.Prompt.Enabled = true
 		hut.Prompt.ActionText = "숨기"
-		HutBuilder.setDoor(hut, 0, 0)
 		HutBuilder.setLattice(hut, 0, true)
 	end
 end
 
 function HutSystem.update(dt: number)
-	local now = os.clock()
 	for _, hut in huts do
 		local door = doors[hut]
-		if door.CloseAt and now >= door.CloseAt then
-			door.CloseAt = nil
-			if not door.Broken then
-				door.Goal = 0
-			end
-		end
-		if door.Angle ~= door.Goal then
-			door.Angle += math.clamp(door.Goal - door.Angle, -dt * 5, dt * 5)
-			HutBuilder.setDoor(hut, door.Angle, 0)
-		end
 		if door.Shake > 0 and not door.Broken then
 			door.Shake = math.max(0, door.Shake - dt * 3.5)
 			HutBuilder.setLattice(hut, door.Shake, true)
@@ -225,7 +204,7 @@ function HutSystem.init(map: any, context: typeof(ctx))
 	ctx = context
 	huts = map.Huts or {}
 	for _, hut in huts do
-		doors[hut] = { Angle = 0, Goal = 0, Shake = 0, Broken = false, Locked = false }
+		doors[hut] = { Shake = 0, Broken = false, Locked = false }
 		hut.Prompt.Triggered:Connect(function(player: Player)
 			local now = os.clock()
 			if now - (lastUse[player] or 0) < 0.8 then

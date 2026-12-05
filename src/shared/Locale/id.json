@@ -249,16 +249,16 @@
   "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Pembelian sedang diproses. Mohon tunggu sebentar.",
   "숨기": "Sembunyi",
   "나가기": "Keluar",
-  "초가집": "Gubuk jerami",
   "누군가 이미 안에 숨어 있다.": "Sudah ada yang bersembunyi di dalam.",
-  "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Cahaya lentera bocor lewat pintu. Matikan!",
   "숨었다. 랜턴을 끄고 숨을 죽여라.": "Kamu bersembunyi. Matikan lentera dan tahan napas.",
-  "창밖에서 무언가 들여다본다...": "Ada sesuatu yang mengintip dari jendela...",
-  "창살이 뜯겨 나가 더는 숨을 수 없다.": "Jeruji jendela sudah dicabut. Tidak bisa bersembunyi di sini lagi.",
-  "귀신이 들어가는 것을 봤다! 창문으로 온다...": "Hantu melihatmu masuk! Ia datang ke jendela...",
-  "문이 열리지 않는다!": "Pintunya tidak mau terbuka!",
-  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 창문을 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau hantu melihatmu masuk, ia akan menjebol jendela dan menyeretmu keluar. Lepas dulu dari kejarannya, baru bersembunyi.",
-  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 창문을 뜯고 끌어낸다.": "Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau perempuan itu melihatmu masuk, ia menjebol jendela dan menyeretmu keluar."
+  "나무 상자": "Peti kayu",
+  "틈새로 무언가 들여다본다...": "Ada sesuatu yang mengintip dari celah...",
+  "상자가 부서져 더는 숨을 수 없다.": "Petinya rusak. Tidak bisa bersembunyi di sini lagi.",
+  "귀신이 숨는 것을 봤다! 이쪽으로 온다...": "Hantu melihatmu bersembunyi! Ia datang ke sini...",
+  "몸이 굳어 움직일 수 없다!": "Tubuhmu kaku. Tidak bisa bergerak!",
+  "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!": "Cahaya lentera bocor lewat celah. Matikan!",
+  "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Kamu bisa bersembunyi di peti kayu di tepi jalan. Tapi kalau hantu melihatmu bersembunyi, ia akan menjebol peti dan menyeretmu keluar. Lepas dulu dari kejarannya, baru bersembunyi.",
+  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Kamu bisa bersembunyi di peti kayu di tepi jalan. Tapi kalau perempuan itu melihatmu bersembunyi, ia menjebol peti dan menyeretmu keluar."
  },
  "Notes": [
   {

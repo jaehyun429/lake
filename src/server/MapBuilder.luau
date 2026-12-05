@@ -56,7 +56,7 @@ export type MapInfo = {
 	Folder: Folder,
 	Stations: { Station },
 	Shrines: { Shrine },
-	Huts: { HutBuilder.Hut }, -- 숨는 초가집
+	Huts: { HutBuilder.Hut }, -- 숨는 나무 상자
 	PathSegments: { { Vector3 } }, -- {a, b} 덫 배치용 길 중심선
 	GatePanel: BasePart,
 	Gate: any,

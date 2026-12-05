@@ -32,7 +32,7 @@ type PState = {
 	SafeLeft: number?, -- 모닥불이 이 사람을 지켜 줄 수 있는 남은 시간 (초). 캠프에 머물면 줄고, 떠나 있으면 다시 참
 	SafeWarned: boolean?,
 	Lifted: boolean?, -- 마지막 순간 귀신 손에 들어 올려져 있는 중
-	Spotted: boolean?, -- 초가집에 들어가는 것을 귀신이 봤음: 숨어 있어도 찾아와 문을 부숨
+	Spotted: boolean?, -- 나무 상자에 숨는 것을 귀신이 봤음: 숨어 있어도 찾아와 앞판을 뜯음
 }
 
 local GhostSystem = {}
@@ -45,7 +45,7 @@ local ctx: {
 	relicCarrier: () -> Player?,
 	dropBucket: (Player, boolean?) -> (),
 	onPlayerDragged: (Player) -> (),
-	-- 숨는 초가집 (HutSystem)
+	-- 숨는 나무 상자 (HutSystem)
 	hutOf: (Player) -> any?,
 	hutKnock: (any, number) -> (),
 	hutLock: (any, boolean) -> (),
@@ -249,7 +249,7 @@ local function startReturn()
 	Net.broadcast("Hunt", { State = "Returning" })
 end
 
----------------------------------------------------------------- 숨는 초가집
+---------------------------------------------------------------- 숨는 나무 상자
 -- 문을 부수던 중에 다른 일(봉인, 잠듦, 판 끝)이 생기면 정리. 이미 문이 부서져 끌려 나오던 사람은 밖에 세워 줌
 local function cancelHut()
 	local hut = gHut
@@ -263,7 +263,7 @@ local function cancelHut()
 	gHutStage = 0
 end
 
--- 놓친 사람이 숨은 집 살창 앞으로 가서 한동안 얼굴을 들이밀고 들여다봄. 그동안 들키지 않으면 둘레를 뒤지다 돌아감
+-- 놓친 사람이 숨은 집 상자 틈 앞으로 가서 한동안 얼굴을 들이밀고 들여다봄. 그동안 들키지 않으면 둘레를 뒤지다 돌아감
 local function startPeek(hut: any)
 	gState = "Peeking"
 	gTarget = nil
@@ -273,7 +273,7 @@ local function startPeek(hut: any)
 	Net.broadcast("Hunt", { State = "Searching" })
 end
 
--- 들어가는 것을 본 집: 살창 앞까지 기어가 엎드린 채 얼굴을 들이밀고, 살을 뜯어낸 뒤 그리로 끌어냄
+-- 들어가는 것을 본 집: 상자 틈 앞까지 기어가 엎드린 채 얼굴을 들이밀고, 살을 뜯어낸 뒤 그리로 끌어냄
 local function startBreak(player: Player, hut: any)
 	gState = "Breaking"
 	gTarget = player
@@ -285,7 +285,7 @@ local function startBreak(player: Player, hut: any)
 	ctx.hutLock(hut, true)
 end
 
--- 누군가 초가집에 들어가려는 순간(아직 밖에 있음) 불림. 귀신이 그것을 봤으면 true
+-- 누군가 나무 상자에 숨으려는 순간(아직 밖에 있음) 불림. 귀신이 그것을 봤으면 true
 function GhostSystem.onHide(player: Player): boolean
 	local s = getState(player)
 	local root = PlayerState.getRoot(player)
@@ -335,7 +335,7 @@ local function huntNearest(perceived: { [Player]: boolean }): boolean
 	return false
 end
 
--- 귀신이 초가집 안으로 파고들지 않게 벽 밖으로 밀어냄
+-- 귀신이 나무 상자 안으로 파고들지 않게 밖으로 밀어냄
 local function avoidHuts()
 	for _, hut in map.Huts or {} do
 		local l = hut.Frame:PointToObjectSpace(Vector3.new(gPos.X, hut.Frame.Position.Y, gPos.Z))
@@ -644,6 +644,7 @@ function GhostSystem.resetAll()
 	cancelHut()
 	body:SetAttribute("Kill", false)
 	body:SetAttribute("Peek", false)
+	body:SetAttribute("Rear", nil)
 	for player, s in states do
 		s.Spotted = false
 		if s.Phase == "Grabbed" then
@@ -710,6 +711,7 @@ function GhostSystem.update(dt: number)
 		GhostBuilder.setMoving(body, false)
 		body:SetAttribute("State", "Stunned")
 		body:SetAttribute("Peek", false)
+		body:SetAttribute("Rear", nil)
 		for _, p in Players:GetPlayers() do
 			p:SetAttribute("Awareness", 0)
 			p:SetAttribute("Threat", 0)
@@ -801,7 +803,7 @@ function GhostSystem.update(dt: number)
 		end
 
 		local d = hdist(gPos, root.Position)
-		local hut = ctx.hutOf(player) -- 초가집에 숨어 있음: 랜턴 불빛만 새어 나감 (발소리·물소리는 안 남)
+		local hut = ctx.hutOf(player) -- 나무 상자에 숨어 있음: 랜턴 불빛만 새어 나감 (발소리·물소리는 안 남)
 		local rate = 0
 		if not protected(player, root.Position) then
 			if ctx.isLanternOn(player) then
@@ -914,13 +916,13 @@ function GhostSystem.update(dt: number)
 			local thut = ctx.hutOf(target)
 			if thut then
 				if perceived[target] then
-					-- 들어가는 것을 봤음: 살창 앞으로 감
+					-- 들어가는 것을 봤음: 상자 틈 앞으로 감
 					if moveToward(thut.Stand, huntSpeed(), dt) < 1.2 then
 						startBreak(target, thut)
 					end
 				else
-					-- 놓쳤음: 마지막으로 본 곳까지 가 보고, 그 집이 가까우면 살창으로 들여다봄
-					if hdist(dest, thut.Center) < H.Width then
+					-- 놓쳤음: 마지막으로 본 곳까지 가 보고, 그 집이 가까우면 상자 틈으로 들여다봄
+					if hdist(dest, thut.Center) < 8 then
 						dest = thut.Stand
 					end
 					if moveToward(dest, huntSpeed(), dt) < 3 then
@@ -980,7 +982,7 @@ function GhostSystem.update(dt: number)
 		if not hut then
 			startSearch(gPos)
 		elseif huntNearest(perceived) then
-			-- 들여다보는 동안 랜턴을 켜거나 밖으로 나오면 들킴 (숨어 있었다면 곧바로 살창을 뜯음)
+			-- 들여다보는 동안 랜턴을 켜거나 밖으로 나오면 들킴 (숨어 있었다면 곧바로 상자 틈을 뜯음)
 			gHut = nil
 		elseif gHutStage == 0 then
 			if moveToward(hut.Stand, G.InvestigateSpeed * huntSpeed() / G.HuntSpeed, dt) < 1.2 then
@@ -990,18 +992,18 @@ function GhostSystem.update(dt: number)
 				gPos = Vector3.new(hut.Stand.X, gPos.Y, hut.Stand.Z)
 				for _, p in Players:GetPlayers() do
 					if ctx.hutOf(p) == hut then
-						Net.notify(p, "창밖에서 무언가 들여다본다...", 3)
+						Net.notify(p, "틈새로 무언가 들여다본다...", 3)
 					end
 				end
 			end
 		else
-			-- 엎드린 채 살창 쪽으로 슬금슬금 다가가 얼굴을 들이밂
+			-- 엎드린 채 상자 틈 쪽으로 슬금슬금 다가가 얼굴을 들이밂
 			local dir = flat(hut.WindowPos - hut.Stand).Unit
 			gLook = gLook:Lerp(dir, math.min(1, dt * 6))
 			local back = math.max(0, 1.5 - (H.PeekTime - gTimer) * 1.2)
 			gPos = Vector3.new(hut.Stand.X - dir.X * back, gPos.Y, hut.Stand.Z - dir.Z * back)
 			gTimer -= dt
-			-- 한 번 살창을 흔들어 봄
+			-- 한 번 상자 틈을 흔들어 봄
 			if gKnocks == 0 and gTimer <= H.PeekTime * 0.45 then
 				gKnocks = 1
 				ctx.hutKnock(hut, 0.2)
@@ -1023,7 +1025,7 @@ function GhostSystem.update(dt: number)
 		else
 			gTimer += dt
 			gLook = flat(hut.WindowPos - hut.Stand).Unit
-			-- 엎드린 채 다가가 얼굴을 살창에 들이밂 (back = 아직 덜 다가간 거리)
+			-- 엎드린 채 다가가 얼굴을 상자 틈에 들이밂 (back = 아직 덜 다가간 거리)
 			local back = if gHutStage == 1 then math.max(0, 1.5 - gTimer * 1.5) else 0
 			if gHutStage == 1 then
 				-- 노려본 뒤(StareTime), 살을 잡아 흔들기를 Knocks 번
@@ -1044,7 +1046,7 @@ function GhostSystem.update(dt: number)
 				end
 				gPos = Vector3.new(hut.Stand.X - gLook.X * back, gPos.Y, hut.Stand.Z - gLook.Z * back)
 				if gTimer >= H.BreakTime then
-					-- 살이 뜯겨 나감: 안에 있던 사람을 살창으로 잡아당겨 밖에 내동댕이침
+					-- 살이 뜯겨 나감: 안에 있던 사람을 상자 틈으로 잡아당겨 밖에 내동댕이침
 					gHutStage = 2
 					gTimer = 0
 					ctx.hutBreak(hut)
@@ -1093,7 +1095,12 @@ function GhostSystem.update(dt: number)
 		end
 	end
 
-	local atWindow = gState == "Breaking" or (gState == "Peeking" and gHutStage == 1) -- 살창 앞에 엎드려 있는 중
+	local atWindow = gState == "Breaking" or (gState == "Peeking" and gHutStage == 1) -- 숨은 상자 앞에 붙어 있는 중
+	-- 그동안은 몸을 일으켜 틈에 얼굴을 맞춤 (클라이언트가 자세를 만듦). 끌어낼 때는 다시 엎드림
+	local rear: Vector3? = if atWindow and gHut and not (gState == "Breaking" and gHutStage == 2) then gHut.WindowPos else nil
+	if body:GetAttribute("Rear") ~= rear then
+		body:SetAttribute("Rear", rear)
+	end
 	if not atWindow and gState ~= "Holding" and gState ~= "Lurking" and gState ~= "Sealed" then
 		avoidHuts()
 	end

@@ -130,6 +130,8 @@ local clock = 0
 local nextSearch = 0
 local wanderWeight = 0 -- 들키기 전 물 위를 걷는 자세
 local wanderClock = 0
+local rearWeight = 0 -- 숨은 상자 앞에서 몸을 일으킨 정도 (0~1)
+local rearTarget: Vector3? = nil -- 그때 얼굴을 맞출 곳 (상자 앞판의 틈)
 local killWeight = 0 -- 마지막 순간: 일어서서 한 손으로 들어 올리고 쳐다보는 자세
 
 local function key(name: string): string
@@ -396,12 +398,23 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 			twistHead = (if jerk2 > 0 then 1 else -1) * math.rad(80) * amount
 		end
 	end
-	local hipHeight = Gait.HipHeight + (Gait.CollapseHeight - Gait.HipHeight) * collapse
-	local pitch = Gait.Pitch + (90 - Gait.Pitch) * collapse
+	-- 숨은 상자 앞: 뒷발로 버티고 몸을 일으켜 얼굴을 틈 높이에 맞춤. 엉덩이에서 얼굴까지를 BodyBack 길이로 보고 각도를 구함
+	local rw = if rearTarget then rearWeight else 0
+	local rearAngle = 0
+	local hipBase, pitchBase, bodyBack = Gait.HipHeight, Gait.Pitch, Gait.BodyBack
+	if rw > 0 and rearTarget then
+		local rise = (rearTarget.Y - ground - Gait.RearHip) / Gait.BodyBack
+		rearAngle = math.asin(math.clamp(rise, 0, 0.95)) * rw
+		hipBase = Gait.HipHeight + (Gait.RearHip - Gait.HipHeight) * rw
+		pitchBase = Gait.Pitch + (90 - math.deg(rearAngle) - Gait.Pitch) * rw
+		bodyBack = Gait.BodyBack * math.cos(rearAngle)
+	end
+	local hipHeight = hipBase + (Gait.CollapseHeight - hipBase) * collapse
+	local pitch = pitchBase + (90 - pitchBase) * collapse
 	local bodyRot = CFrame.fromAxisAngle(look, (math.sin(phase) * math.rad(Gait.Slither) + math.rad(Gait.CollapseRoll) * collapse + twistRoll) * w)
 		* CFrame.fromAxisAngle(up, math.cos(phase) * math.rad(Gait.Slither) * 0.6 * w)
 		* CFrame.fromAxisAngle(right, -math.rad(pitch) * w)
-	local offset = (-up * (r.HipRestHeight - hipHeight) - look * Gait.BodyBack) * w
+	local offset = (-up * (r.HipRestHeight - hipHeight) - look * bodyBack) * w
 	local hipsMove = CFrame.new(p + offset) * bodyRot * CFrame.new(-p)
 	r.Hips.Transform = hipsRest:Inverse() * hipsMove * hipsRest
 
@@ -424,7 +437,7 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 		local headRest = rest(r.Head).Rotation
 		-- 쓰러져 있을 때는 고개를 떨구고, 뒤틀 때는 목이 홱 돌아감
 		local tilt = if stun then twistHead else headTilt(now)
-		local turn = CFrame.fromAxisAngle(look, tilt * w) * CFrame.fromAxisAngle(right, math.rad(Gait.HeadUp) * (1 - collapse) * w)
+		local turn = CFrame.fromAxisAngle(look, tilt * w) * CFrame.fromAxisAngle(right, (math.rad(Gait.HeadUp) - rearAngle) * (1 - collapse) * w)
 		r.Head.Transform = headRest:Inverse() * chestRot:Inverse() * turn * chestRot * headRest
 	end
 
@@ -441,6 +454,11 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 		if limb.IsArm and ankles then
 			-- 붙잡은 발목을 쥠
 			target = ankles + right * limb.Side * 0.5
+			limb.Plant = nil
+			limb.Stepping = false
+		elseif limb.IsArm and rw > 0.3 and rearTarget then
+			-- 두 손으로 상자 앞판(틈 아래 양옆)을 짚음
+			target = rearTarget + right * limb.Side * Gait.RearHandSide - up * Gait.RearHandDrop
 			limb.Plant = nil
 			limb.Stepping = false
 		else
@@ -668,6 +686,15 @@ local function step(dt: number)
 	-- 기는 자세: 호수에 잠겨 있을 때(Lurking)와 봉인될 때만 서 있고, 물 밖에서는 멈춰 있어도 엎드려 있음
 	-- Peek = 지금은 안 씀 (서버가 켜지 않음). 켜면 같은 선 자세 (붙잡은 사람이 없으니 두 팔은 늘어뜨림)
 	local kill = r.Ghost:GetAttribute("Kill") == true or r.Ghost:GetAttribute("Peek") == true
+	-- Rear = 숨은 상자의 틈 위치: 그 앞에서 몸을 일으켜 들여다보는 중
+	local rearAt = r.Ghost:GetAttribute("Rear")
+	if typeof(rearAt) == "Vector3" then
+		rearTarget = rearAt
+	end
+	rearWeight += math.clamp((if typeof(rearAt) == "Vector3" then 1 else 0) - rearWeight, -dt * 2.5, dt * 2.5)
+	if rearWeight <= 0 then
+		rearTarget = nil
+	end
 	local killBefore = killWeight
 	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)
 	if kill then

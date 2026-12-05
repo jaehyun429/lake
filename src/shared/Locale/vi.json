@@ -249,16 +249,16 @@
   "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Đang xử lý giao dịch. Vui lòng chờ giây lát.",
   "숨기": "Trốn",
   "나가기": "Ra ngoài",
-  "초가집": "Nhà tranh",
   "누군가 이미 안에 숨어 있다.": "Đã có người trốn bên trong.",
-  "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Ánh đèn lọt qua khe cửa. Tắt đèn đi!",
   "숨었다. 랜턴을 끄고 숨을 죽여라.": "Bạn đã trốn. Tắt đèn và nín thở.",
-  "창밖에서 무언가 들여다본다...": "Có thứ gì đó đang nhìn vào qua cửa sổ...",
-  "창살이 뜯겨 나가 더는 숨을 수 없다.": "Song cửa sổ đã bị giật tung. Không thể trốn ở đây nữa.",
-  "귀신이 들어가는 것을 봤다! 창문으로 온다...": "Con ma đã thấy bạn vào! Nó đang tới chỗ cửa sổ...",
-  "문이 열리지 않는다!": "Cửa không mở được!",
-  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 창문을 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Bạn có thể trốn trong những ngôi nhà tranh ven đường. Nhưng nếu con ma thấy bạn vào, nó sẽ giật tung cửa sổ và lôi bạn ra. Hãy cắt đuôi nó rồi mới trốn.",
-  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 창문을 뜯고 끌어낸다.": "Có thể trốn trong những ngôi nhà tranh ven đường. Nhưng nếu người đàn bà đó thấy bạn vào, ả sẽ giật tung cửa sổ và lôi bạn ra."
+  "나무 상자": "Thùng gỗ",
+  "틈새로 무언가 들여다본다...": "Có thứ gì đó đang nhìn vào qua khe hở...",
+  "상자가 부서져 더는 숨을 수 없다.": "Thùng đã vỡ. Không thể trốn ở đây nữa.",
+  "귀신이 숨는 것을 봤다! 이쪽으로 온다...": "Con ma đã thấy bạn trốn! Nó đang tới đây...",
+  "몸이 굳어 움직일 수 없다!": "Bạn cứng đờ người. Không cử động được!",
+  "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!": "Ánh đèn lọt qua khe hở. Tắt đèn đi!",
+  "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Bạn có thể trốn trong những thùng gỗ ven đường. Nhưng nếu con ma thấy bạn trốn, nó sẽ xé toang thùng và lôi bạn ra. Hãy cắt đuôi nó rồi mới trốn.",
+  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Có thể trốn trong những thùng gỗ ven đường. Nhưng nếu người đàn bà đó thấy bạn trốn, ả sẽ xé toang thùng và lôi bạn ra."
  },
  "Notes": [
   {
