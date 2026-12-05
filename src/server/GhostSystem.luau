@@ -78,8 +78,6 @@ local lastPerceived: { [Player]: boolean } = {} -- 바로 앞 프레임에 귀�
 local gHut: any = nil -- 문 앞에 서 있거나(Peeking) 문을 부수는(Breaking) 집
 local gHutStage = 0 -- Peeking: 0 가는 중, 1 문 앞에 섬 / Breaking: 1 노려보고 들이받음, 2 끌어냄
 local gKnocks = 0
-local gLean = 0 -- 몸을 앞으로 숙인 각도 (살창에 얼굴을 들이밀 때)
-local gLeanGoal = 0
 local mood = "Normal" -- Normal | Calm(항아리를 다 채운 뒤 느려짐) | Frenzy(배냇저고리를 파낸 뒤 폭주: 랜턴을 꺼도 쫓아옴)
 
 local function huntSpeed(): number
@@ -150,8 +148,7 @@ end
 local function placeBody()
 	local bob = math.sin(bodyTime * 0.9) * 0.2
 	local feet = gPos + Vector3.new(0, bob - sinkAmount * 12, 0)
-	-- 발을 축으로 몸을 앞으로 숙임 (숙이지 않으면 똑바로 선 그대로)
-	body:PivotTo(CFrame.lookAt(feet, feet + flat(gLook)) * CFrame.Angles(-gLean, 0, 0) * CFrame.new(0, FEET, 0))
+	body:PivotTo(CFrame.lookAt(feet, feet + flat(gLook)) * CFrame.new(0, FEET, 0))
 end
 
 local function moveToward(targetPos: Vector3, speed: number, dt: number): number
@@ -276,7 +273,7 @@ local function startPeek(hut: any)
 	Net.broadcast("Hunt", { State = "Searching" })
 end
 
--- 들어가는 것을 본 집: 살창 앞에 서서 몸을 숙여 얼굴을 들이밀고, 살을 뜯어낸 뒤 그리로 끌어냄
+-- 들어가는 것을 본 집: 살창 앞까지 기어가 엎드린 채 얼굴을 들이밀고, 살을 뜯어낸 뒤 그리로 끌어냄
 local function startBreak(player: Player, hut: any)
 	gState = "Breaking"
 	gTarget = player
@@ -645,7 +642,6 @@ function GhostSystem.resetAll()
 	ReplicatedStorage.DeadLake.GameState:SetAttribute("ShopSleepUntil", 0)
 	mood = "Normal"
 	cancelHut()
-	gLean, gLeanGoal = 0, 0
 	body:SetAttribute("Kill", false)
 	body:SetAttribute("Peek", false)
 	for player, s in states do
@@ -999,8 +995,11 @@ function GhostSystem.update(dt: number)
 				end
 			end
 		else
-			gLook = gLook:Lerp(flat(hut.WindowPos - gPos).Unit, math.min(1, dt * 6))
-			gLeanGoal = hut.Lean
+			-- 엎드린 채 살창 쪽으로 슬금슬금 다가가 얼굴을 들이밂
+			local dir = flat(hut.WindowPos - hut.Stand).Unit
+			gLook = gLook:Lerp(dir, math.min(1, dt * 6))
+			local back = math.max(0, 1.5 - (H.PeekTime - gTimer) * 1.2)
+			gPos = Vector3.new(hut.Stand.X - dir.X * back, gPos.Y, hut.Stand.Z - dir.Z * back)
 			gTimer -= dt
 			-- 한 번 살창을 흔들어 봄
 			if gKnocks == 0 and gTimer <= H.PeekTime * 0.45 then
@@ -1024,23 +1023,26 @@ function GhostSystem.update(dt: number)
 		else
 			gTimer += dt
 			gLook = flat(hut.WindowPos - hut.Stand).Unit
-			gPos = Vector3.new(hut.Stand.X, gPos.Y, hut.Stand.Z)
+			-- 엎드린 채 다가가 얼굴을 살창에 들이밂 (back = 아직 덜 다가간 거리)
+			local back = if gHutStage == 1 then math.max(0, 1.5 - gTimer * 1.5) else 0
 			if gHutStage == 1 then
-				-- 몸을 숙여 얼굴을 살창에 들이밀고 노려본 뒤(StareTime), 살을 잡아 흔들기를 Knocks 번
-				gLeanGoal = hut.Lean
+				-- 노려본 뒤(StareTime), 살을 잡아 흔들기를 Knocks 번
 				local t = gTimer - H.StareTime
 				if t >= 0 then
 					local per = (H.BreakTime - H.StareTime) / H.Knocks
 					local k = math.min(H.Knocks - 1, math.floor(t / per))
 					local ph = math.clamp((t - k * per) / per, 0, 1)
-					-- 흔들 때마다 몸을 살짝 뒤로 젖혔다가 다시 들이밂
-					gLeanGoal = hut.Lean - (if ph > 0.5 then 0.16 else 0)
+					-- 흔들 때마다 몸을 뒤로 확 당겼다가 다시 들이밂
+					if ph > 0.5 then
+						back += 0.7 * (1 - (ph - 0.5) / 0.5)
+					end
 					if ph >= 0.5 and k + 1 > gKnocks then
 						gKnocks = k + 1
 						ctx.hutKnock(hut, gKnocks / H.Knocks)
 						Net.send(target, "HutKnock", { Last = false })
 					end
 				end
+				gPos = Vector3.new(hut.Stand.X - gLook.X * back, gPos.Y, hut.Stand.Z - gLook.Z * back)
 				if gTimer >= H.BreakTime then
 					-- 살이 뜯겨 나감: 안에 있던 사람을 살창으로 잡아당겨 밖에 내동댕이침
 					gHutStage = 2
@@ -1049,12 +1051,12 @@ function GhostSystem.update(dt: number)
 					Net.send(target, "HutKnock", { Last = true })
 					troot.Anchored = true
 					troot.AssemblyLinearVelocity = Vector3.zero
-					local back = -gLook
+					local outward = -gLook
 					local first = H.PullTime * 0.45
 					local tw = Util.tween(
 						troot,
 						first,
-						{ CFrame = CFrame.lookAt(hut.WindowPos, hut.WindowPos + back) },
+						{ CFrame = CFrame.lookAt(hut.WindowPos, hut.WindowPos + outward) },
 						Enum.EasingStyle.Quad,
 						Enum.EasingDirection.In
 					)
@@ -1063,7 +1065,7 @@ function GhostSystem.update(dt: number)
 							Util.tween(
 								troot,
 								H.PullTime - first,
-								{ CFrame = CFrame.lookAt(hut.PullOut, hut.PullOut + back) },
+								{ CFrame = CFrame.lookAt(hut.PullOut, hut.PullOut + outward) },
 								Enum.EasingStyle.Quad,
 								Enum.EasingDirection.Out
 							)
@@ -1071,7 +1073,7 @@ function GhostSystem.update(dt: number)
 					end)
 				end
 			else
-				gLeanGoal = 0 -- 끌어내며 몸을 일으킴
+				gPos = Vector3.new(hut.Stand.X, gPos.Y, hut.Stand.Z)
 				if gTimer >= H.PullTime + 0.05 then
 					local s = getState(target)
 					gHut = nil
@@ -1091,17 +1093,9 @@ function GhostSystem.update(dt: number)
 		end
 	end
 
-	if gState ~= "Breaking" and gState ~= "Holding" and gState ~= "Lurking" and gState ~= "Sealed" then
+	local atWindow = gState == "Breaking" or (gState == "Peeking" and gHutStage == 1) -- 살창 앞에 엎드려 있는 중
+	if not atWindow and gState ~= "Holding" and gState ~= "Lurking" and gState ~= "Sealed" then
 		avoidHuts()
-	end
-	-- 살창 앞에서는 일어서서(클라이언트가 자세를 고름) 몸을 숙임. 그 밖에는 서서히 다시 폄
-	local peek = (gState == "Peeking" and gHutStage == 1) or gState == "Breaking"
-	if not peek then
-		gLeanGoal = 0
-	end
-	gLean += math.clamp(gLeanGoal - gLean, -dt * 2.2, dt * 2.2)
-	if body:GetAttribute("Peek") ~= peek then
-		body:SetAttribute("Peek", peek)
 	end
 	GhostBuilder.setMoving(body, gState == "Hunting" or gState == "Returning" or gState == "Searching" or gState == "Peeking")
 	-- 클라이언트가 자세(서 있음/기어감/쓰러짐)를 고를 수 있게 상태를 알려줌

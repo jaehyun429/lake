@@ -37,8 +37,8 @@ export type Hut = {
 	DoorPos: Vector3, -- 문지방 가운데 (땅 높이)
 	Front: Vector3, -- 문 앞
 	WindowPos: Vector3, -- 살창 한가운데 (벽 바깥 면)
-	Stand: Vector3, -- 귀신이 살창 앞에 서는 자리 (땅). 여기서 몸을 Lean 만큼 숙이면 얼굴이 살창에 닿음
-	Lean: number, -- 그때 몸을 앞으로 숙이는 각도 (라디안)
+	Stand: Vector3, -- 귀신이 살창 앞에 엎드려 얼굴을 들이미는 자리 (땅)
+	Lean: number, -- 안 씀 (0)
 	PullOut: Vector3, -- 살창으로 끌려 나온 사람이 떨어지는 자리
 	Lattice: { DoorPiece }, -- 살창의 살 (Offset = 제자리)
 	Inside: CFrame, -- 숨은 사람이 서는 자리 (문을 바라봄)
@@ -135,7 +135,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	local zf = -hd + t / 2
 	local d0, d1 = DOOR_X - DOOR_W / 2, DOOR_X + DOOR_W / 2
 	local w0, w1 = 1.9, 4.7 -- 살창 좌우
-	local wy0, wy1 = FLOOR + 3.9, FLOOR + 6.1 -- 살창 아래위 (안에 선 사람의 눈높이)
+	local wy0, wy1 = H.WindowCenter - H.WindowHeight / 2, H.WindowCenter + H.WindowHeight / 2 -- 살창 아래위 (기어 온 귀신의 머리 높이)
 	local lattice: { DoorPiece } = {}
 	wall("FrontWall", -hw, d0, FLOOR, eave, zf)
 	wall("Lintel", d0, d1, FLOOR + DOOR_H + 0.2, eave, zf)
@@ -335,11 +335,8 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
 
-	-- 귀신(키가 커서 서서는 살창에 얼굴이 안 닿음)이 몸을 숙여 얼굴을 살창에 들이미는 자리
-	local faceH = Config.Scare.KillFaceHeight
+	-- 귀신은 기어서 오므로 살창은 기는 머리 높이에 낮게 나 있음
 	local wy = (wy0 + wy1) / 2
-	local lean = math.acos(math.clamp(wy / faceH, 0, 1))
-	local reach = faceH * math.sin(lean) -- 숙였을 때 얼굴이 발보다 앞으로 나가는 거리
 	local wx = (w0 + w1) / 2
 	local inside = frame:PointToWorldSpace(Vector3.new(0.8, FLOOR + 3, 1))
 	local doorAt = frame:PointToWorldSpace(Vector3.new(DOOR_X, FLOOR + 3, -hd))
@@ -354,9 +351,9 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		DoorPos = frame:PointToWorldSpace(Vector3.new(DOOR_X, 0, -hd)),
 		Front = frame:PointToWorldSpace(Vector3.new(DOOR_X, 0, -hd - 4.2)),
 		WindowPos = frame:PointToWorldSpace(Vector3.new(wx, wy, -hd)),
-		Stand = frame:PointToWorldSpace(Vector3.new(wx, 0, -hd - reach + 0.5)),
-		Lean = lean,
-		PullOut = frame:PointToWorldSpace(Vector3.new(wx, 2.5, -hd - 3.4)),
+		Stand = frame:PointToWorldSpace(Vector3.new(wx, 0, -hd - H.FaceDistance)),
+		Lean = 0,
+		PullOut = frame:PointToWorldSpace(Vector3.new(wx, 2.5, -hd - H.FaceDistance - 4.6)),
 		Lattice = lattice,
 		Inside = CFrame.lookAt(inside, Vector3.new(doorAt.X, inside.Y, doorAt.Z)),
 		Out = CFrame.lookAt(out, out + dir),
