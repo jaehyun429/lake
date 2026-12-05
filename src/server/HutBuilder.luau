@@ -8,9 +8,13 @@ local Util = require(script.Parent.Util)
 local H = Config.Hut
 local HutBuilder = {}
 
-local PLANK = Color3.fromRGB(66, 52, 38)
-local PLANK_DARK = Color3.fromRGB(50, 40, 30)
-local POST = Color3.fromRGB(42, 33, 25)
+local function wood(r: number, g: number, b: number): Color3
+	local k = H.WoodBright
+	return Color3.fromRGB(math.min(255, r * k), math.min(255, g * k), math.min(255, b * k))
+end
+local PLANK = wood(66, 52, 38)
+local PLANK_DARK = wood(50, 40, 30)
+local POST = wood(42, 33, 25)
 local IRON = Color3.fromRGB(30, 30, 32)
 
 export type DoorPiece = { Part: BasePart, Offset: CFrame, OnLid: boolean? } -- OnLid: 뚜껑에 붙은 조각 (Offset 이 뚜껑 경첩 기준)
@@ -175,6 +179,19 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	prompt.MaxActivationDistance = H.PromptRange
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
+
+	-- 상자를 알아볼 수 있게 앞 위쪽에서 비추는 희미한 빛 (보이지 않는 파트에 달림)
+	if H.GlowBrightness > 0 then
+		local glow = p({
+			Name = "Glow",
+			Size = Vector3.new(0.4, 0.4, 0.4),
+			CFrame = frame * CFrame.new(0, top + 2.5, -hd - 3),
+			Transparency = 1,
+			CanCollide = false,
+			CastShadow = false,
+		})
+		Util.pointLight(glow, H.GlowColor, H.GlowRange, H.GlowBrightness)
+	end
 
 	-- 누운 자리: 하늘을 보고, 머리는 상자 오른쪽(headX)
 	local along = frame.RightVector
