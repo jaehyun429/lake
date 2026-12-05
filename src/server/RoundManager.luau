@@ -768,7 +768,7 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyPlayer", true)
 	-- 테스트: 관리자가 U 를 누르면 봉인 장면부터 탈출 단계로 건너뜀 (원령들을 바로 시험하는 용도)
 	Net.on("EscapeTest", function(player)
-		if not require(script.Parent.AdminSystem).isAdmin(player) then
+		if not require(script.Parent.AdminSystem).isAdmin(player) or not Config.Spirits.Enabled then
 			return
 		end
 		if phase ~= "Playing" then
