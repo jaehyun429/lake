@@ -338,12 +338,51 @@ local playUi = Ambience.play
 local openNote: number? = nil
 local openNoteAt: Vector3? = nil
 local journalPos = 0 -- 찾은 쪽지 다시 보기([N])로 연 것이면 몇 번째를 보는 중인지. 0 = 그 자리에서 읽는 중이거나 닫힘
+-- 시작하자마자 첫 쪽지가 펼쳐지는 동안에는 안내 문구(알림)를 띄우지 않고 모아 뒀다가, 쪽지를 닫으면 차례로 보여 줌
+local heldBanners: { { Text: string, Time: number } } = {}
+local holdUntil = 0 -- 이때까지 알림을 모아 둠 (쪽지가 끝내 안 열려도 풀리게 한도를 둠)
+local autoNoteOpen = false -- 저절로 펼쳐진 첫 쪽지를 읽는 중
+local draining = false
+local function drainBanners()
+	if draining then
+		return
+	end
+	draining = true
+	task.spawn(function()
+		while #heldBanners > 0 and os.clock() >= holdUntil do
+			local b = table.remove(heldBanners, 1) :: { Text: string, Time: number }
+			HUD.banner(b.Text, b.Time)
+			task.wait(math.min(b.Time, 6))
+		end
+		draining = false
+	end)
+end
+local function showBanner(text: string, seconds: number)
+	if os.clock() < holdUntil or draining then
+		table.insert(heldBanners, { Text = text, Time = seconds })
+		if not draining then
+			-- 한도가 지나면 저절로 풀림
+			task.delay(holdUntil - os.clock() + 0.05, function()
+				if os.clock() >= holdUntil then
+					drainBanners()
+				end
+			end)
+		end
+	else
+		HUD.banner(text, seconds)
+	end
+end
 local function closeNote()
 	journalPos = 0
 	if openNote then
 		openNote = nil
 		openNoteAt = nil
 		HUD.hideNote()
+	end
+	if autoNoteOpen then
+		autoNoteOpen = false
+		holdUntil = 0
+		drainBanners()
 	end
 end
 local function toggleNote(index: number)
@@ -542,11 +581,17 @@ end
 
 toClient.OnClientEvent:Connect(function(kind: string, data: any)
 	if kind == "Notify" then
-		HUD.banner(data.Text, data.Time or 3)
+		showBanner(data.Text, data.Time or 3)
+	elseif kind == "NoteSoon" then
+		-- 곧 첫 쪽지가 펼쳐짐: 그때까지, 그리고 읽는 동안 안내 문구를 미룸
+		holdUntil = os.clock() + (data.Hold or 30)
 	elseif kind == "Danger" then
 		Effects.setWarning(data.Level == 1)
 	elseif kind == "Note" then
 		toggleNote(data.Index)
+		if data.Auto and openNote == data.Index then
+			autoNoteOpen = true
+		end
 	elseif kind == "Grabbed" then
 		closeNote()
 		grabbed = data.CanMash ~= false

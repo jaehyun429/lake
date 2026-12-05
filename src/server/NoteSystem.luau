@@ -123,9 +123,11 @@ end
 
 -- 첫 쪽지를 그 사람 화면에 바로 펼침
 local function openFirst(player: Player, token: number)
+	-- 쪽지를 읽는 동안에는 안내 문구가 뜨지 않게 미리 알림 (닫으면 차례로 뜸. 한도가 지나면 저절로 풀림)
+	Net.send(player, "NoteSoon", { Hold = Config.Round.FirstNoteDelay + Config.Round.FirstNoteHold })
 	task.delay(Config.Round.FirstNoteDelay, function()
 		if token == runToken and player.Parent and PlayerState.isAlive(player) then
-			Net.send(player, "Note", { Index = 1 })
+			Net.send(player, "Note", { Index = 1, Auto = true })
 		end
 	end)
 end
