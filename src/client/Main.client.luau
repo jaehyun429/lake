@@ -23,7 +23,6 @@ local Localizer = require(script.Parent.Localizer)
 local TouchControls = require(script.Parent.TouchControls)
 local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
-local Tide = require(script.Parent.Tide)
 
 local player = Players.LocalPlayer
 local grabbed = false
@@ -43,7 +42,6 @@ Ambience.init()
 WraithAnimator.init()
 Weather.init()
 BloodMoon.init()
-Tide.init()
 
 local function send(kind: string, data: any?)
 	toServer:FireServer(kind, data)
@@ -809,9 +807,43 @@ ContextActionService:BindAction("DeadLakeDrop", function(_, state)
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.G, Enum.KeyCode.ButtonX)
 
+-- 탈출 단계에서 원령이 달라붙어 있는가 (뿌리치기로 떼어냄)
+local function clung(): boolean
+	return not grabbed and ((player:GetAttribute("SpiritCount") :: number?) or 0) > 0 and player:GetAttribute("Status") == "Alive"
+end
+do
+	local shown = false -- 원령 때문에 뿌리치기 표시를 띄워 둔 상태 (귀신에게 붙잡혔을 때의 표시는 건드리지 않음)
+	local function refresh()
+		if grabbed then
+			shown = false
+			return
+		end
+		local n = (player:GetAttribute("SpiritCount") :: number?) or 0
+		local on = clung()
+		if on or shown then
+			HUD.showMash(on, true)
+		end
+		shown = on
+		if on then
+			HUD.setMash((player:GetAttribute("SpiritMash") :: number?) or 0, Config.Spirits.MashPer)
+			Effects.shake(0.25, 3 + n)
+		end
+	end
+	player:GetAttributeChangedSignal("SpiritCount"):Connect(refresh)
+	player:GetAttributeChangedSignal("Status"):Connect(refresh)
+	player:GetAttributeChangedSignal("SpiritMash"):Connect(function()
+		if clung() then
+			HUD.setMash((player:GetAttribute("SpiritMash") :: number?) or 0, Config.Spirits.MashPer)
+		end
+	end)
+end
+
 ContextActionService:BindAction("DeadLakeMash", function(_, state)
 	if state == Enum.UserInputState.Begin and grabbed then
 		send("Mash")
+		Effects.shake(0.1, 2)
+	elseif state == Enum.UserInputState.Begin and clung() then
+		send("SpiritMash")
 		Effects.shake(0.1, 2)
 	end
 	return Enum.ContextActionResult.Pass
@@ -834,7 +866,9 @@ if touch then
 		end
 	end)
 	TouchControls.add("Mash", "뿌리치기", -1.2, 1.3, 1.9, Color3.fromRGB(150, 36, 30), function(down)
-		if down and grabbed then
+		if down and clung() then
+			send("SpiritMash")
+		elseif down and grabbed then
 			send("Mash")
 			Effects.shake(0.1, 2)
 		end
@@ -863,7 +897,7 @@ if touch then
 			TouchControls.setLit("Lantern", player:GetAttribute("LanternOn") == true)
 			TouchControls.show("Sprint", alive and not grabbed)
 			TouchControls.show("Drop", alive and not grabbed and player:GetAttribute("Carrying") == true)
-			TouchControls.show("Mash", grabbed)
+			TouchControls.show("Mash", grabbed or clung())
 			TouchControls.show("Room", status == "Lobby" and roomKeyBound)
 			TouchControls.show("Revive", reviveBound)
 			TouchControls.show("Journal", status ~= "Lobby" and status ~= nil and not grabbed and ((gs:GetAttribute("Notes") :: number?) or 0) > 0)

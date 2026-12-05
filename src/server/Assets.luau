@@ -16,6 +16,7 @@ local ALIASES: { [string]: { string } } = {
 	Pagoda = { "pagoda", "석탑" },
 	Basin = { "basin", "수반" },
 	Gate = { "gate", "대문" },
+	Spirit = { "spirit", "원령" },
 }
 
 export type SpawnOpts = {

@@ -259,11 +259,11 @@
   "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Można ukryć się w drewnianych skrzyniach przy ścieżce. Ale jeśli ona zobaczy, jak się chowasz, rozerwie skrzynię i wyciągnie cię na zewnątrz.",
   "숨었다. 숨을 죽여라.": "Jesteś w ukryciu. Wstrzymaj oddech.",
   "상자 안에서는 랜턴을 켤 수 없다.": "W skrzyni nie można zapalić latarni.",
-  "호수에서 붉은 안개가 밀려온다! 닿으면 원령에게 붙들린다. 앞서 달리거나 뚫고 지나가라!": "Znad jeziora nadciąga czerwona mgła! Dotknie cię, a duchy cię pochwycą. Uciekaj przed nią albo przebij się na wylot!",
-  "원령들이 발목을 붙든다! 안개에서 벗어나라!": "Duchy chwytają cię za kostki! Wyjdź z mgły!",
   "%s님이 원령들에게 끌려갔습니다...": "Duchy porwały gracza {1}...",
   "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "Do fazy ucieczki można przeskoczyć tylko w trakcie rozgrywki.",
-  "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test: przeskok do fazy ucieczki, od sceny pieczętowania."
+  "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test: przeskok do fazy ucieczki, od sceny pieczętowania.",
+  "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Duchy, które więziła, są wolne! Biegnij do bramy, zanim cię dopadną!",
+  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Duch się do ciebie przyczepił! Wciskaj szybko, by go strząsnąć. Pięć i cię porwą!"
  },
  "Notes": [
   {

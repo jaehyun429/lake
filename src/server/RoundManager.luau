@@ -60,7 +60,7 @@ local function setPhase(p: string)
 	phase = p
 	gs:SetAttribute("Phase", p)
 	if p ~= "Escape" then
-		gs:SetAttribute("TideStart", nil) -- 붉은 안개는 탈출 단계에서만 (TideSystem)
+		gs:SetAttribute("SpiritStart", nil) -- 원령들은 탈출 단계에서만 (SpiritSystem)
 	end
 end
 
@@ -315,10 +315,10 @@ local function beginEscape()
 	setObjective("캠프의 문으로 탈출하자")
 	Net.notifyAll("귀신이 봉인됐습니다! 출구 문이 열립니다. 캠프의 문으로 탈출하세요!", 6)
 	Net.broadcast("Sfx", "Gate")
-	if Config.Tide.Enabled then
-		-- 풀려난 원령들: 호수에서 붉은 안개가 물결처럼 퍼져 나옴
-		gs:SetAttribute("TideStart", workspace:GetServerTimeNow())
-		Net.notifyAll("호수에서 붉은 안개가 밀려온다! 닿으면 원령에게 붙들린다. 앞서 달리거나 뚫고 지나가라!", 6)
+	if Config.Spirits.Enabled then
+		-- 풀려난 원령들이 땅에서 솟아 쫓아옴
+		gs:SetAttribute("SpiritStart", workspace:GetServerTimeNow())
+		Net.notifyAll("그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!", 6)
 	end
 end
 
@@ -766,7 +766,7 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "Default", false)
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyWall", false)
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyPlayer", true)
-	-- 테스트: 관리자가 U 를 누르면 봉인 장면부터 탈출 단계로 건너뜀 (붉은 안개를 바로 시험하는 용도)
+	-- 테스트: 관리자가 U 를 누르면 봉인 장면부터 탈출 단계로 건너뜀 (원령들을 바로 시험하는 용도)
 	Net.on("EscapeTest", function(player)
 		if not require(script.Parent.AdminSystem).isAdmin(player) then
 			return

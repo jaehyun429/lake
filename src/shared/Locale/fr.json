@@ -259,11 +259,11 @@
   "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "On peut se cacher dans les caisses en bois au bord du chemin. Mais si elle vous voit vous cacher, elle éventre la caisse et vous traîne dehors.",
   "숨었다. 숨을 죽여라.": "Vous êtes caché. Retenez votre souffle.",
   "상자 안에서는 랜턴을 켤 수 없다.": "Impossible d'allumer la lanterne dans la caisse.",
-  "호수에서 붉은 안개가 밀려온다! 닿으면 원령에게 붙들린다. 앞서 달리거나 뚫고 지나가라!": "Une brume rouge déferle depuis le lac ! Si elle vous touche, les esprits vous saisissent. Devancez-la ou traversez-la !",
-  "원령들이 발목을 붙든다! 안개에서 벗어나라!": "Les esprits vous agrippent les chevilles ! Sortez de la brume !",
   "%s님이 원령들에게 끌려갔습니다...": "{1} a été emporté par les esprits...",
   "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "On ne peut passer à la phase de fuite que pendant une partie.",
-  "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test : passage à la phase de fuite à partir de la scène du scellement."
+  "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test : passage à la phase de fuite à partir de la scène du scellement.",
+  "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Les esprits qu'elle retenait sont libres ! Courez vers le portail avant qu'ils ne vous attrapent !",
+  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Un esprit s'accroche à vous ! Martelez pour le décrocher. À cinq, ils vous emportent !"
  },
  "Notes": [
   {

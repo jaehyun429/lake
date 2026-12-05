@@ -49,8 +49,8 @@ function PlayerState.applySpeed(player: Player)
 	if PlayerState.isAdmin(player) then
 		speed *= Config.Admin.SpeedMult
 	end
-	-- 탈출 단계의 붉은 안개 속에서 원령에게 붙들린 만큼 느려짐 (TideSystem)
-	local slow = player:GetAttribute("TideSlow")
+	-- 탈출 단계에서 원령이 달라붙은 만큼 느려짐 (SpiritSystem)
+	local slow = player:GetAttribute("SpiritSlow")
 	if type(slow) == "number" then
 		speed *= slow
 	end
