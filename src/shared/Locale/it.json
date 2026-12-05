@@ -250,15 +250,15 @@
   "숨기": "Nasconditi",
   "나가기": "Esci",
   "누군가 이미 안에 숨어 있다.": "Qualcuno è già nascosto dentro.",
-  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Sei nascosto. Spegni la lanterna e trattieni il respiro.",
   "나무 상자": "Cassa di legno",
   "틈새로 무언가 들여다본다...": "Qualcosa sta sbirciando dalla fessura...",
   "상자가 부서져 더는 숨을 수 없다.": "La cassa è rotta. Non puoi più nasconderti qui.",
   "귀신이 숨는 것을 봤다! 이쪽으로 온다...": "Il fantasma ti ha visto nasconderti! Sta venendo qui...",
   "몸이 굳어 움직일 수 없다!": "Sei paralizzato. Non riesci a muoverti!",
-  "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!": "La luce della lanterna filtra dalle fessure. Spegnila!",
   "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Puoi nasconderti nelle casse di legno lungo il sentiero. Ma se il fantasma ti vede nasconderti, squarcia la cassa e ti trascina fuori. Prima seminalo, poi nasconditi.",
-  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Puoi nasconderti nelle casse di legno lungo il sentiero. Ma se lei ti vede nasconderti, squarcia la cassa e ti trascina fuori."
+  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Puoi nasconderti nelle casse di legno lungo il sentiero. Ma se lei ti vede nasconderti, squarcia la cassa e ti trascina fuori.",
+  "숨었다. 숨을 죽여라.": "Sei nascosto. Trattieni il respiro.",
+  "상자 안에서는 랜턴을 켤 수 없다.": "Non puoi accendere la lanterna dentro la cassa."
  },
  "Notes": [
   {

@@ -10,6 +10,7 @@ local Net = require(script.Parent.Net)
 local PlayerState = require(script.Parent.PlayerState)
 local HutBuilder = require(script.Parent.HutBuilder)
 local AntiCheat = require(script.Parent.AntiCheat)
+local LanternSystem = require(script.Parent.LanternSystem)
 
 type Hut = HutBuilder.Hut
 type Door = {
@@ -51,6 +52,7 @@ local function clear(player: Player)
 	end
 	player:SetAttribute("Hiding", nil)
 	player:SetAttribute("HideLook", nil)
+	LanternSystem.stow(player, false) -- 내려놓았던 랜턴을 다시 듦 (꺼진 채)
 	if not doors[hut].Broken then
 		hut.Prompt.ActionText = "숨기"
 	end
@@ -72,6 +74,7 @@ local function enter(player: Player, hut: Hut)
 	end
 	-- 들어가기 직전의 자리에서 귀신이 봤는지 판정
 	local spotted = ctx.onHide(player)
+	LanternSystem.stow(player, true) -- 상자 안에서는 랜턴을 들 수 없음: 끄고 내려놓음
 	occupant[hut] = player
 	hiding[player] = hut
 	player:SetAttribute("Hiding", hut.Index)
@@ -85,10 +88,8 @@ local function enter(player: Player, hut: Hut)
 	swing(hut)
 	if spotted then
 		Net.notify(player, "귀신이 숨는 것을 봤다! 이쪽으로 온다...", 4)
-	elseif player:GetAttribute("LanternOn") == true then
-		Net.notify(player, "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!", 4)
 	else
-		Net.notify(player, "숨었다. 랜턴을 끄고 숨을 죽여라.", 3)
+		Net.notify(player, "숨었다. 숨을 죽여라.", 3)
 	end
 end
 

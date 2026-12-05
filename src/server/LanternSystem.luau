@@ -8,6 +8,7 @@ local Net = require(script.Parent.Net)
 
 local L = Config.Lantern
 local LanternSystem = {}
+local stowed: { [Player]: any } = {} -- 상자에 숨느라 내려놓은 랜턴 (도구가 없었으면 true)
 
 -- 낡은 석유 랜턴(허리케인 랜턴): 녹슨 기름통, 놋쇠 심지 받침, 유리 등피와 철사 보호대, 양옆 바람관, 굴뚝 갓, 접어 올린 손잡이
 local RUST = Color3.fromRGB(62, 50, 40)
@@ -217,12 +218,47 @@ function LanternSystem.set(player: Player, on: boolean)
 	if LanternSystem.isOn(player) == on then
 		return
 	end
+	-- 나무 상자에 숨어 있는 동안에는 랜턴을 켤 수 없음 (랜턴은 내려놓은 상태)
+	if on and stowed[player] then
+		Net.notify(player, "상자 안에서는 랜턴을 켤 수 없다.", 2)
+		return
+	end
 	applyState(player, on)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
 		Util.playAt(root.Position, Config.Sounds.Click, 0.5, if on then 1.1 else 0.95)
 	end
 	Net.send(player, "Lantern", { On = on })
+end
+
+-- 나무 상자에 숨을 때 랜턴을 끄고 손에서 내려놓음(on = true), 나오면 다시 듦(on = false)
+function LanternSystem.stow(player: Player, on: boolean)
+	if on then
+		if stowed[player] then
+			return
+		end
+		LanternSystem.set(player, false)
+		local char = player.Character
+		local tool = char and char:FindFirstChild("랜턴") or player.Backpack:FindFirstChild("랜턴")
+		stowed[player] = tool or true
+		if tool then
+			tool.Parent = nil
+		end
+	else
+		local tool = stowed[player]
+		stowed[player] = nil
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		-- 그사이 다시 태어나 새 랜턴을 받았으면 옛 것은 버림
+		if typeof(tool) == "Instance" then
+			if player.Backpack:FindFirstChild("랜턴") or (char and char:FindFirstChild("랜턴")) or not hum or hum.Health <= 0 then
+				tool:Destroy()
+			else
+				tool.Parent = player.Backpack
+				hum:EquipTool(tool)
+			end
+		end
+	end
 end
 
 function LanternSystem.toggle(player: Player)
@@ -234,6 +270,11 @@ function LanternSystem.give(player: Player, char: Model)
 	local old = player.Backpack:FindFirstChild("랜턴")
 	if old then
 		old:Destroy()
+	end
+	local kept = stowed[player]
+	stowed[player] = nil
+	if typeof(kept) == "Instance" then
+		kept:Destroy()
 	end
 	local tool = buildTool()
 	tool.Activated:Connect(function()
@@ -264,6 +305,13 @@ function LanternSystem.init()
 	end)
 	Players.PlayerAdded:Connect(function(player)
 		player:SetAttribute("LanternOn", false)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		local tool = stowed[player]
+		stowed[player] = nil
+		if typeof(tool) == "Instance" then
+			tool:Destroy()
+		end
 	end)
 end
 

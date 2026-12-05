@@ -250,15 +250,15 @@
   "숨기": "Ukryj się",
   "나가기": "Wyjdź",
   "누군가 이미 안에 숨어 있다.": "Ktoś już się tu ukrywa.",
-  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Jesteś w ukryciu. Zgaś latarnię i wstrzymaj oddech.",
   "나무 상자": "Drewniana skrzynia",
   "틈새로 무언가 들여다본다...": "Coś zagląda przez szparę...",
   "상자가 부서져 더는 숨을 수 없다.": "Skrzynia jest rozbita. Tu już się nie ukryjesz.",
   "귀신이 숨는 것을 봤다! 이쪽으로 온다...": "Duch widział, jak się chowasz! Idzie tutaj...",
   "몸이 굳어 움직일 수 없다!": "Zamarłeś. Nie możesz się ruszyć!",
-  "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!": "Światło latarni przebija przez szpary. Zgaś ją!",
   "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Możesz ukryć się w drewnianych skrzyniach przy ścieżce. Ale jeśli duch zobaczy, jak się chowasz, rozerwie skrzynię i wyciągnie cię na zewnątrz. Najpierw go zgub, potem się ukryj.",
-  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Można ukryć się w drewnianych skrzyniach przy ścieżce. Ale jeśli ona zobaczy, jak się chowasz, rozerwie skrzynię i wyciągnie cię na zewnątrz."
+  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Można ukryć się w drewnianych skrzyniach przy ścieżce. Ale jeśli ona zobaczy, jak się chowasz, rozerwie skrzynię i wyciągnie cię na zewnątrz.",
+  "숨었다. 숨을 죽여라.": "Jesteś w ukryciu. Wstrzymaj oddech.",
+  "상자 안에서는 랜턴을 켤 수 없다.": "W skrzyni nie można zapalić latarni."
  },
  "Notes": [
   {

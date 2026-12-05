@@ -250,15 +250,15 @@
   "숨기": "Esconderse",
   "나가기": "Salir",
   "누군가 이미 안에 숨어 있다.": "Ya hay alguien escondido dentro.",
-  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Estás escondido. Apaga el farol y contén la respiración.",
   "나무 상자": "Cajón de madera",
   "틈새로 무언가 들여다본다...": "Algo se asoma por la rendija...",
   "상자가 부서져 더는 숨을 수 없다.": "El cajón está roto. Ya no puedes esconderte aquí.",
   "귀신이 숨는 것을 봤다! 이쪽으로 온다...": "¡El fantasma te vio esconderte! Viene hacia aquí...",
   "몸이 굳어 움직일 수 없다!": "Estás paralizado. ¡No puedes moverte!",
-  "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!": "La luz del farol se escapa por las rendijas. ¡Apágalo!",
   "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Puedes esconderte en los cajones de madera junto al camino. Pero si el fantasma te ve esconderte, destroza el cajón y te saca a rastras. Despístalo primero y luego escóndete.",
-  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Puedes esconderte en los cajones de madera junto al camino. Pero si ella te ve esconderte, destroza el cajón y te saca a rastras."
+  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Puedes esconderte en los cajones de madera junto al camino. Pero si ella te ve esconderte, destroza el cajón y te saca a rastras.",
+  "숨었다. 숨을 죽여라.": "Estás escondido. Contén la respiración.",
+  "상자 안에서는 랜턴을 켤 수 없다.": "No puedes encender el farol dentro del cajón."
  },
  "Notes": [
   {

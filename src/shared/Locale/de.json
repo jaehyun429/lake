@@ -250,15 +250,15 @@
   "숨기": "Verstecken",
   "나가기": "Rausgehen",
   "누군가 이미 안에 숨어 있다.": "Drinnen versteckt sich schon jemand.",
-  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Du bist versteckt. Laterne aus und Atem anhalten.",
   "나무 상자": "Holzkiste",
   "틈새로 무언가 들여다본다...": "Etwas späht durch den Spalt herein...",
   "상자가 부서져 더는 숨을 수 없다.": "Die Kiste ist kaputt. Hier kannst du dich nicht mehr verstecken.",
   "귀신이 숨는 것을 봤다! 이쪽으로 온다...": "Der Geist hat gesehen, wie du dich versteckst! Er kommt hierher...",
   "몸이 굳어 움직일 수 없다!": "Du bist wie erstarrt. Du kannst dich nicht bewegen!",
-  "랜턴 불빛이 틈새로 새어 나간다. 랜턴을 꺼라!": "Das Laternenlicht dringt durch die Ritzen. Mach sie aus!",
   "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Du kannst dich in den Holzkisten am Weg verstecken. Sieht der Geist aber, wie du dich versteckst, reißt er die Kiste auf und zerrt dich heraus. Erst abhängen, dann verstecken.",
-  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "In den Holzkisten am Weg kann man sich verstecken. Sieht sie aber, wie du dich versteckst, reißt sie die Kiste auf und zerrt dich heraus."
+  "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "In den Holzkisten am Weg kann man sich verstecken. Sieht sie aber, wie du dich versteckst, reißt sie die Kiste auf und zerrt dich heraus.",
+  "숨었다. 숨을 죽여라.": "Du bist versteckt. Halt den Atem an.",
+  "상자 안에서는 랜턴을 켤 수 없다.": "In der Kiste kannst du die Laterne nicht anzünden."
  },
  "Notes": [
   {
