@@ -588,11 +588,7 @@ Config.Gait = {
 	-- 안에 있는 것을 알아챘을 때: 멈칫(FoundPause) → 고개가 한쪽으로 뚝(FoundFirst 동안) → 반대쪽으로 크게 뚝 꺾인 채 굳음
 	FoundPause = 0.45,
 	FoundFirst = 0.55,
-	FoundTilt = 100, -- 크게 꺾이는 각도 (도). 90 을 넘으면 목이 부러진 듯 꺾임
-	FoundShake = 0.6, -- 크게 꺾인 직후 머리를 미친 듯이 떠는 시간 (초)
-	FoundShakeAngle = 22, -- 그때 떠는 폭 (도)
-	FoundTwist = 30, -- 굳은 뒤 고개를 옆으로 비튼 각도 (도)
-	FoundBodyRoll = 16, -- 그동안 몸통이 뚝뚝 끊기며 뒤틀리는 폭 (도)
+	FoundTilt = 68, -- 마지막에 꺾이는 각도
 	RearHandSide = 1.6, -- 두 손을 틈 가운데에서 옆으로 얼마나 벌려 짚는지
 	RearHandDrop = 0.5, -- 두 손을 틈 가운데보다 얼마나 아래에 짚는지 (앞판 위 끝)
 	SlitherLength = 6, -- 몇 스터드 갈 때마다 한 번 뒤틀리는지
@@ -684,6 +680,13 @@ Config.Scare = {
 	FlickerThreat = 0.55, -- 위협값이 이 이상이면 랜턴이 깜빡이기 시작 (1 이면 끔)
 	-- 끝내 못 벗어난 마지막 순간: 귀신이 똑바로 일어서서 한 손으로 나를 들어 올리고 지긋이 쳐다봄. 그 뒤 호수로 끌려가며 암전
 	KillFaceTime = 2.4, -- 쳐다보는 시간 (초). 0 이면 이 장면 없이 바로 끌려감
+	-- 숨은 사람을 알아챘을 때 씨익 웃는 입 (얼굴 앞에 띄움). 위치가 안 맞으면 GrinDrop·GrinForward 를 고칠 것
+	GrinDelay = 0.25, -- 고개가 크게 꺾인 뒤 웃기 시작하기까지 (초)
+	GrinTime = 0.7, -- 입이 옆으로 다 벌어지는 데 걸리는 시간 (초)
+	GrinWidth = 1.7, -- 다 벌어진 입의 너비 (스터드)
+	GrinDrop = 0.45, -- 머리뼈 위치에서 입까지 아래로 내린 거리. 입이 눈 쪽에 있으면 키움
+	GrinForward = 0.9, -- 얼굴에 묻히지 않게 보는 사람 쪽으로 내민 거리
+	GrinTeeth = 11, -- 이 개수
 	KillFaceHeight = 10.8, -- 귀신 발에서 얼굴까지 높이 (들어 올려진 내 눈높이가 여기에 맞춰짐)
 	KillHoldForward = 3.4, -- 들어 올려진 내 몸이 귀신에게서 떨어진 거리 (귀신 팔이 닿는 거리)
 	KillFaceDistance = 3.0, -- 얼굴에서 카메라까지 처음 거리

@@ -410,12 +410,6 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 		pitchBase = Gait.Pitch + (90 - math.deg(rearAngle) - Gait.Pitch) * rw
 		bodyBack = Gait.BodyBack * math.cos(rearAngle)
 	end
-	-- 알아챈 뒤: 몸통도 뚝뚝 끊기며 좌우로 뒤틀림
-	if rw > 0.3 and foundAt and now - foundAt >= Gait.FoundPause + Gait.FoundFirst then
-		local q = math.floor(now * 10) / 10
-		twistRoll += math.noise(q * 6.3, 2.2) * 2 * math.rad(Gait.FoundBodyRoll)
-		twistSpine -= math.noise(q * 4.9, 7.1) * 2 * math.rad(Gait.FoundBodyRoll)
-	end
 	local hipHeight = hipBase + (Gait.CollapseHeight - hipBase) * collapse
 	local pitch = pitchBase + (90 - pitchBase) * collapse
 	local bodyRot = CFrame.fromAxisAngle(look, (math.sin(phase) * math.rad(Gait.Slither) + math.rad(Gait.CollapseRoll) * collapse + twistRoll) * w)
@@ -450,22 +444,13 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 			if found then
 				-- 알아챔: 멈칫했다가 고개가 한쪽으로 뚝, 이어서 반대쪽으로 더 크게 뚝 꺾인 채 굳음. 이따금 파르르 떪
 				local ft = now - found
-				local snap = Gait.FoundPause + Gait.FoundFirst
 				if ft < Gait.FoundPause then
 					tilt = 0
-				elseif ft < snap then
+				elseif ft < Gait.FoundPause + Gait.FoundFirst then
 					tilt = math.rad(Gait.FoundTilt * 0.55)
-				elseif ft < snap + Gait.FoundShake then
-					-- 반대쪽으로 크게 꺾인 채 머리를 미친 듯이 떪
-					local q = math.floor(now * 22)
-					tilt = -math.rad(Gait.FoundTilt) + (if q % 2 == 0 then 1 else -1) * math.rad(Gait.FoundShakeAngle)
-					yaw = (if q % 3 == 0 then 1 else -1) * math.rad(Gait.FoundShakeAngle * 0.8)
 				else
-					-- 꺾인 채 굳음. 이따금 반대쪽으로 홱 꺾였다 돌아옴
-					local q = math.floor(now * 12) / 12
-					local n = math.noise(q * 2.7, 4.4)
-					tilt = if n > 0.3 then math.rad(Gait.FoundTilt * 0.7) else -math.rad(Gait.FoundTilt)
-					yaw = math.rad(Gait.FoundTwist)
+					local q = math.floor(now * 14) / 14
+					tilt = -math.rad(Gait.FoundTilt) + (if math.noise(q * 3.1, 4.4) > 0.25 then math.rad(7) else 0)
 				end
 			else
 				-- 모름: 고개를 좌우로 천천히 돌리며 두리번거림
@@ -637,6 +622,74 @@ local function killPose(r: Rig, w: number, pivotCf: CFrame)
 	end
 end
 
+-- 씨익 웃는 입: 숨은 사람을 알아챘을 때 얼굴 앞에 띄우는 이빨 드러낸 웃음 (리그에 턱뼈가 없어 따로 그림).
+-- 항상 보는 사람 쪽을 향하고, 상자 널빤지 같은 것에는 가려짐
+local GS = Config.Scare
+local grinPart: Part? = nil
+local grinGui: BillboardGui? = nil
+local function buildGrin(): (Part, BillboardGui)
+	local part = Instance.new("Part")
+	part.Name = "WraithGrin"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Transparency = 1
+	part.Size = Vector3.new(0.2, 0.2, 0.2)
+	local gui = Instance.new("BillboardGui")
+	gui.LightInfluence = 0
+	gui.Brightness = 1
+	gui.AlwaysOnTop = false
+	gui.MaxDistance = 60
+	gui.Parent = part
+	-- 입꼬리가 올라간 호를 따라 검은 입술 조각과 누런 이를 늘어놓음
+	local teeth = GS.GrinTeeth
+	for i = 1, teeth do
+		local x = (i - 0.5) / teeth
+		local u = 2 * x - 1
+		local y = 0.72 - 0.5 * u * u
+		for layer = 1, 2 do
+			local f = Instance.new("Frame")
+			f.AnchorPoint = Vector2.new(0.5, 0.5)
+			f.Position = UDim2.fromScale(x, y)
+			f.Rotation = -u * 38
+			f.BorderSizePixel = 0
+			f.ZIndex = layer
+			if layer == 1 then
+				f.Size = UDim2.fromScale(1.25 / teeth, 0.46)
+				f.BackgroundColor3 = Color3.fromRGB(14, 2, 2)
+			else
+				f.Size = UDim2.fromScale(0.72 / teeth, 0.3)
+				f.BackgroundColor3 = Color3.fromRGB(226, 214, 180)
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0.3, 0)
+				corner.Parent = f
+			end
+			f.Parent = gui
+		end
+	end
+	part.Parent = workspace
+	return part, gui
+end
+
+-- amount = 0(없음) ~ 1(활짝). 입이 옆으로 벌어지며 나타남
+local function updateGrin(r: Rig, amount: number)
+	if amount <= 0 or not r.Head then
+		if grinGui then
+			grinGui.Enabled = false
+		end
+		return
+	end
+	if not grinPart or not grinGui or not grinPart.Parent then
+		grinPart, grinGui = buildGrin()
+	end
+	local part, gui = grinPart :: Part, grinGui :: BillboardGui
+	part.Position = r.Head.TransformedWorldCFrame.Position - Vector3.new(0, GS.GrinDrop, 0)
+	gui.StudsOffset = Vector3.new(0, 0, GS.GrinForward) -- 보는 사람 쪽으로 내밀어 얼굴에 묻히지 않게
+	gui.Size = UDim2.fromScale(GS.GrinWidth * (0.25 + 0.75 * amount), GS.GrinWidth * 0.5)
+	gui.Enabled = true
+end
+
 local function step(dt: number)
 	if Config.Assets.WraithAnimation ~= "Baked" then
 		return
@@ -739,6 +792,9 @@ local function step(dt: number)
 	else
 		foundAt = nil
 	end
+	-- 고개가 크게 꺾인 직후부터 씨익 웃음
+	local grinFrom = Gait.FoundPause + Gait.FoundFirst + S.GrinDelay
+	updateGrin(r, if foundAt then math.clamp((now - foundAt - grinFrom) / S.GrinTime, 0, 1) else 0)
 	local killBefore = killWeight
 	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)
 	if kill then

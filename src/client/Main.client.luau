@@ -591,22 +591,18 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		-- 숨은 상자 앞에 온 귀신이 나를 알아챔: 고개가 꺾이며 얼굴을 들이대는 순간에 맞춰 화면이 움찔함
 		task.delay(data.Snap or 1, function()
 			if player:GetAttribute("Hiding") ~= nil then
-				playUi(Config.Sounds.Stinger, 1, 1.25)
-				Effects.shake(0.9, 13)
-				Effects.flash(0.35, 0.7)
-				Effects.setWarning(true)
-				task.delay(1.2, function()
-					Effects.setWarning(false)
-				end)
+				-- 얼굴이 잘 보여야 하므로 화면은 흔들지 않음
+				playUi(Config.Sounds.Stinger, 0.9, 1.25)
+				Effects.flash(0.75, 0.5)
 			end
 		end)
 	elseif kind == "HutKnock" then
 		-- 숨은 상자를 귀신이 잡아 흔듦 (Last = 앞판이 뜯겨 나감)
 		if data.Last then
-			Effects.shake(0.7, 12)
+			Effects.shake(0.6, 10)
 			Effects.flash(0.45, 0.6)
 		else
-			Effects.shake(0.35, 7)
+			Effects.shake(0.2, 2.5) -- 흔들 때는 살짝만 (틈으로 얼굴이 보이게)
 		end
 	elseif kind == "Lantern" then
 		playUi(Config.Sounds.Click, 0.5, if data.On then 1.1 else 0.95)
