@@ -666,7 +666,7 @@ local function step(dt: number)
 	end
 	local stun = if crawling and state == "Stunned" then now - stunStart else nil
 	-- 기는 자세: 호수에 잠겨 있을 때(Lurking)와 봉인될 때만 서 있고, 물 밖에서는 멈춰 있어도 엎드려 있음
-	-- Peek = 초가집 문 앞에 서서 들여다보는 중: 같은 선 자세 (붙잡은 사람이 없으니 두 팔은 늘어뜨림)
+	-- Peek = 초가집 살창에 얼굴을 들이밀고 들여다보는 중 (서버가 몸을 숙임): 같은 선 자세 (붙잡은 사람이 없으니 두 팔은 늘어뜨림)
 	local kill = r.Ghost:GetAttribute("Kill") == true or r.Ghost:GetAttribute("Peek") == true
 	local killBefore = killWeight
 	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)

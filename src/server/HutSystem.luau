@@ -1,6 +1,7 @@
 -- 숨는 초가집: 문의 단추로 들어가 숨고, 다시 눌러 나옴. 한 집에 한 명.
--- 귀신이 보는 앞에서 들어가면(GhostSystem.onHide 가 판정) 귀신이 문을 부수고 끌어냄. 문이 부서진 집은 그 판에 다시 못 씀.
+-- 귀신이 보는 앞에서 들어가면(GhostSystem.onHide 가 판정) 귀신이 살창에 얼굴을 들이밀고 살을 뜯어내 끌어냄. 살창이 뜯긴 집은 그 판에 다시 못 씀.
 local Players = game:GetService("Players")
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
@@ -11,15 +12,14 @@ local HutBuilder = require(script.Parent.HutBuilder)
 local AntiCheat = require(script.Parent.AntiCheat)
 
 local OPEN = -math.rad(100) -- 안쪽으로 열림
-local BROKEN = -math.rad(118)
 
 type Hut = HutBuilder.Hut
 type Door = {
 	Angle: number,
 	Goal: number,
 	Shake: number,
-	Broken: boolean,
-	Locked: boolean, -- 귀신이 문을 부수는 중: 나갈 수 없음
+	Broken: boolean, -- 살창이 뜯겨 나감
+	Locked: boolean, -- 귀신이 살창을 뜯는 중: 나갈 수 없음
 	CloseAt: number?,
 }
 
@@ -67,7 +67,7 @@ local function enter(player: Player, hut: Hut)
 		return
 	end
 	if door.Broken then
-		Net.notify(player, "문이 부서져 더는 숨을 수 없다.", 3)
+		Net.notify(player, "창살이 뜯겨 나가 더는 숨을 수 없다.", 3)
 		return
 	end
 	if occupant[hut] then
@@ -86,7 +86,7 @@ local function enter(player: Player, hut: Hut)
 	AntiCheat.allow(player) -- 서버가 옮긴 것
 	swing(hut)
 	if spotted then
-		Net.notify(player, "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...", 4)
+		Net.notify(player, "귀신이 들어가는 것을 봤다! 창문으로 온다...", 4)
 	elseif player:GetAttribute("LanternOn") == true then
 		Net.notify(player, "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!", 4)
 	else
@@ -101,7 +101,7 @@ function HutSystem.exit(player: Player, force: boolean?)
 		return
 	end
 	if doors[hut].Locked and not force then
-		Net.notify(player, "문이 덜컹거린다... 나갈 수 없다!", 2)
+		Net.notify(player, "문이 열리지 않는다!", 2)
 		return
 	end
 	clear(player)
@@ -120,30 +120,44 @@ function HutSystem.hutOf(player: Player): Hut?
 	return hiding[player]
 end
 
--- 귀신이 문을 부수는 동안 못 나가게 잠금
+-- 귀신이 살창을 뜯는 동안 못 나가게 잠금
 function HutSystem.lock(hut: Hut, on: boolean)
 	doors[hut].Locked = on
 end
 
--- 문이 덜컹거림 (strength 0~1)
+-- 살창이 덜컹거림 (strength 0~1)
 function HutSystem.knock(hut: Hut, strength: number)
 	local door = doors[hut]
 	door.Shake = math.max(door.Shake, 0.5 + strength)
 	local bangs = Config.Sounds.DoorBangs
 	local id = if strength < 0.3 then Config.Sounds.DoorRattle else bangs[math.random(#bangs)]
-	Util.playAt(hut.DoorPos + Vector3.new(0, 3, 0), id, 0.6 + strength * 0.4, 1 - strength * 0.12)
+	Util.playAt(hut.WindowPos, id, 0.6 + strength * 0.4, 1 - strength * 0.12)
 end
 
--- 문이 부서져 안으로 젖혀짐. 이 판에는 다시 못 씀
-function HutSystem.breakDoor(hut: Hut)
+-- 살창의 살이 뜯겨 밖으로 날아감. 이 판에는 다시 못 씀
+function HutSystem.breakWindow(hut: Hut)
 	local door = doors[hut]
 	door.Broken = true
 	door.Locked = false
-	door.Goal = BROKEN
-	door.CloseAt = nil
-	door.Shake = 1.5
+	door.Shake = 0
 	hut.Prompt.Enabled = false
-	Util.playAt(hut.DoorPos + Vector3.new(0, 3, 0), Config.Sounds.DoorBreak, 1, 1)
+	HutBuilder.setLattice(hut, 0, false)
+	Util.playAt(hut.WindowPos, Config.Sounds.DoorBreak, 1, 1)
+	-- 뜯긴 살 조각이 밖으로 튕겨 나가 떨어짐
+	local out = (hut.Stand - hut.WindowPos) * Vector3.new(1, 0, 1)
+	local dir = if out.Magnitude > 0.1 then out.Unit else Vector3.zAxis
+	for _, piece in hut.Lattice do
+		local chip = piece.Part:Clone()
+		chip.Name = "LatticeChip"
+		chip.Transparency = 0
+		chip.Anchored = false
+		chip.CanCollide = true
+		chip.CFrame = piece.Offset + dir * 0.6
+		chip.Parent = hut.Model
+		chip.AssemblyLinearVelocity = dir * (10 + math.random() * 10) + Vector3.new(math.random() * 6 - 3, 6 + math.random() * 6, math.random() * 6 - 3)
+		chip.AssemblyAngularVelocity = Vector3.new(math.random() * 16 - 8, math.random() * 16 - 8, math.random() * 16 - 8)
+		Debris:AddItem(chip, 6)
+	end
 end
 
 -- 귀신이 끌어낸 사람: 자리는 귀신이 옮기므로 숨은 상태만 지움
@@ -168,6 +182,7 @@ function HutSystem.resetAll()
 		hut.Prompt.Enabled = true
 		hut.Prompt.ActionText = "숨기"
 		HutBuilder.setDoor(hut, 0, 0)
+		HutBuilder.setLattice(hut, 0, true)
 	end
 end
 
@@ -181,12 +196,13 @@ function HutSystem.update(dt: number)
 				door.Goal = 0
 			end
 		end
-		local moving = door.Angle ~= door.Goal
-		if moving or door.Shake > 0 then
-			local speed = if door.Broken then 9 else 5
-			door.Angle += math.clamp(door.Goal - door.Angle, -dt * speed, dt * speed)
+		if door.Angle ~= door.Goal then
+			door.Angle += math.clamp(door.Goal - door.Angle, -dt * 5, dt * 5)
+			HutBuilder.setDoor(hut, door.Angle, 0)
+		end
+		if door.Shake > 0 and not door.Broken then
 			door.Shake = math.max(0, door.Shake - dt * 3.5)
-			HutBuilder.setDoor(hut, door.Angle, door.Shake)
+			HutBuilder.setLattice(hut, door.Shake, true)
 		end
 	end
 	-- 숨어 있던 사람이 쓰러지거나 캐릭터가 사라지면 자리를 비움

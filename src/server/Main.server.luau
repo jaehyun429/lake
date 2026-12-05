@@ -46,7 +46,7 @@ GhostSystem.init(map, {
 	hutOf = HutSystem.hutOf,
 	hutKnock = HutSystem.knock,
 	hutLock = HutSystem.lock,
-	hutBreak = HutSystem.breakDoor,
+	hutBreak = HutSystem.breakWindow,
 	hutRelease = HutSystem.release,
 	hutEject = HutSystem.exit,
 })

@@ -35,7 +35,12 @@ export type Hut = {
 	HalfD: number,
 	Center: Vector3,
 	DoorPos: Vector3, -- 문지방 가운데 (땅 높이)
-	Front: Vector3, -- 문 앞: 귀신이 와서 서는 자리
+	Front: Vector3, -- 문 앞
+	WindowPos: Vector3, -- 살창 한가운데 (벽 바깥 면)
+	Stand: Vector3, -- 귀신이 살창 앞에 서는 자리 (땅). 여기서 몸을 Lean 만큼 숙이면 얼굴이 살창에 닿음
+	Lean: number, -- 그때 몸을 앞으로 숙이는 각도 (라디안)
+	PullOut: Vector3, -- 살창으로 끌려 나온 사람이 떨어지는 자리
+	Lattice: { DoorPiece }, -- 살창의 살 (Offset = 제자리)
 	Inside: CFrame, -- 숨은 사람이 서는 자리 (문을 바라봄)
 	Out: CFrame, -- 나올 때 서는 자리
 	Hinge: CFrame,
@@ -52,6 +57,19 @@ function HutBuilder.setDoor(hut: Hut, angle: number, shake: number)
 	local base = hut.Hinge * CFrame.Angles(0, angle, 0) * jitter
 	for _, piece in hut.Door do
 		piece.Part.CFrame = base * piece.Offset
+	end
+end
+
+-- 살창의 살을 흔들거나(shake) 감춤(visible = false: 뜯겨 나감)
+function HutBuilder.setLattice(hut: Hut, shake: number, visible: boolean)
+	for _, piece in hut.Lattice do
+		local jitter = CFrame.identity
+		if shake > 0 then
+			jitter = CFrame.new((math.random() - 0.5) * 0.12 * shake, 0, (math.random() - 0.5) * 0.3 * shake)
+				* CFrame.Angles((math.random() - 0.5) * 0.12 * shake, 0, (math.random() - 0.5) * 0.08 * shake)
+		end
+		piece.Part.CFrame = piece.Offset * jitter
+		piece.Part.Transparency = if visible then 0 else 1
 	end
 end
 
@@ -116,19 +134,33 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	-- 앞벽: 문 자리와 살창 자리를 비우고 채움
 	local zf = -hd + t / 2
 	local d0, d1 = DOOR_X - DOOR_W / 2, DOOR_X + DOOR_W / 2
-	local w0, w1 = 2.2, 4.4 -- 살창 좌우
-	local wy0, wy1 = FLOOR + 3.7, FLOOR + 5.4 -- 살창 아래위
+	local w0, w1 = 1.9, 4.7 -- 살창 좌우
+	local wy0, wy1 = FLOOR + 3.9, FLOOR + 6.1 -- 살창 아래위 (안에 선 사람의 눈높이)
+	local lattice: { DoorPiece } = {}
 	wall("FrontWall", -hw, d0, FLOOR, eave, zf)
 	wall("Lintel", d0, d1, FLOOR + DOOR_H + 0.2, eave, zf)
 	wall("FrontWall", d1, w0, FLOOR, eave, zf)
 	wall("FrontWall", w0, w1, FLOOR, wy0, zf)
 	wall("FrontWall", w0, w1, wy1, eave, zf)
 	wall("FrontWall", w1, hw, FLOOR, eave, zf)
-	-- 살창: 세로 살 셋과 가로 살 하나
-	for _, x in { w0 + 0.55, (w0 + w1) / 2, w1 - 0.55 } do
-		p({ Name = "Lattice", Size = Vector3.new(0.14, wy1 - wy0, 0.14), CFrame = frame * CFrame.new(x, (wy0 + wy1) / 2, zf), Color = BEAM })
+	-- 살창: 세로 살 넷과 가로 살 하나. 귀신이 뜯어낼 수 있음
+	local function bar(size: Vector3, x: number)
+		local cf = frame * CFrame.new(x, (wy0 + wy1) / 2, zf)
+		local part = p({ Name = "Lattice", Size = size, CFrame = cf, Color = BEAM, CanCollide = false })
+		table.insert(lattice, { Part = part, Offset = cf })
 	end
-	p({ Name = "Lattice", Size = Vector3.new(w1 - w0, 0.14, 0.14), CFrame = frame * CFrame.new((w0 + w1) / 2, (wy0 + wy1) / 2, zf), Color = BEAM })
+	for i = 1, 4 do
+		bar(Vector3.new(0.14, wy1 - wy0, 0.14), w0 + (w1 - w0) * i / 5)
+	end
+	bar(Vector3.new(w1 - w0, 0.14, 0.14), (w0 + w1) / 2)
+	-- 살이 뜯겨도 걸어서 드나들 수는 없게 막는 보이지 않는 벽
+	p({
+		Name = "WindowBlock",
+		Size = Vector3.new(w1 - w0, wy1 - wy0, 0.2),
+		CFrame = frame * CFrame.new((w0 + w1) / 2, (wy0 + wy1) / 2, zf),
+		Transparency = 1,
+		CastShadow = false,
+	})
 	-- 뒷벽과 옆벽
 	wall("BackWall", -hw, hw, FLOOR, eave, hd - t / 2)
 	for _, side in { -1, 1 } do
@@ -242,7 +274,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	})
 
 	-- 벽 옆의 장독 둘
-	for i, x in { 3.4, 5.1 } do
+	for i, x in { -hw + 1.2, -hw - 0.6 } do
 		local h = if i == 1 then 2.3 else 1.7
 		local dia = if i == 1 then 1.8 else 1.4
 		p({
@@ -303,6 +335,12 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
 
+	-- 귀신(키가 커서 서서는 살창에 얼굴이 안 닿음)이 몸을 숙여 얼굴을 살창에 들이미는 자리
+	local faceH = Config.Scare.KillFaceHeight
+	local wy = (wy0 + wy1) / 2
+	local lean = math.acos(math.clamp(wy / faceH, 0, 1))
+	local reach = faceH * math.sin(lean) -- 숙였을 때 얼굴이 발보다 앞으로 나가는 거리
+	local wx = (w0 + w1) / 2
 	local inside = frame:PointToWorldSpace(Vector3.new(0.8, FLOOR + 3, 1))
 	local doorAt = frame:PointToWorldSpace(Vector3.new(DOOR_X, FLOOR + 3, -hd))
 	local out = frame:PointToWorldSpace(Vector3.new(DOOR_X, 3, -hd - 3.6))
@@ -315,6 +353,11 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		Center = ground,
 		DoorPos = frame:PointToWorldSpace(Vector3.new(DOOR_X, 0, -hd)),
 		Front = frame:PointToWorldSpace(Vector3.new(DOOR_X, 0, -hd - 4.2)),
+		WindowPos = frame:PointToWorldSpace(Vector3.new(wx, wy, -hd)),
+		Stand = frame:PointToWorldSpace(Vector3.new(wx, 0, -hd - reach + 0.5)),
+		Lean = lean,
+		PullOut = frame:PointToWorldSpace(Vector3.new(wx, 2.5, -hd - 3.4)),
+		Lattice = lattice,
 		Inside = CFrame.lookAt(inside, Vector3.new(doorAt.X, inside.Y, doorAt.Z)),
 		Out = CFrame.lookAt(out, out + dir),
 		Hinge = hinge,

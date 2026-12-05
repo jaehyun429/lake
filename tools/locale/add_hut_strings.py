@@ -39,11 +39,4 @@ for lang, vals in T.items():
     for k, v in zip(K, vals):
         d["Strings"][k] = v
     p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
-K2 = '길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 문을 부수고 끌어낸다.'
-T2 = {'en': 'You can hide in the thatched huts by the path. But if she sees you go in, she breaks the door and drags you out.', 'ja': '道ばたのわらぶきの家に隠れられる。ただし、あの女の目の前で入れば、戸を壊して引きずり出される。', 'zhs': '可以躲进路边的茅草屋。但若在那个女人眼前进去，她会破门把你拖出来。', 'zht': '可以躲進路邊的茅草屋。但若在那個女人眼前進去，她會破門把你拖出來。', 'es': 'Puedes esconderte en las chozas de paja junto al camino. Pero si ella te ve entrar, rompe la puerta y te saca a rastras.', 'pt': 'Dá para se esconder nas cabanas de palha à beira do caminho. Mas se ela vir você entrar, quebra a porta e arrasta você para fora.', 'fr': 'On peut se cacher dans les chaumières au bord du chemin. Mais si elle vous voit entrer, elle brise la porte et vous traîne dehors.', 'de': 'In den Strohhütten am Weg kann man sich verstecken. Sieht sie dich aber hineingehen, bricht sie die Tür auf und zerrt dich heraus.', 'it': 'Puoi nasconderti nelle capanne di paglia lungo il sentiero. Ma se lei ti vede entrare, sfonda la porta e ti trascina fuori.', 'pl': 'Można ukryć się w chatach przy ścieżce. Ale jeśli ona zobaczy, jak wchodzisz, wyłamie drzwi i wyciągnie cię na zewnątrz.', 'ru': 'Можно спрятаться в соломенных хижинах у тропы. Но если она увидит, как ты входишь, выломает дверь и вытащит тебя.', 'tr': 'Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama o kadın içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler.', 'ar': 'يمكنك الاختباء في أكواخ القش بجانب الطريق. لكن إذا رأتك تلك المرأة وأنت تدخل فستكسر الباب وتسحبك للخارج.', 'id': 'Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau perempuan itu melihatmu masuk, ia mendobrak pintu dan menyeretmu keluar.', 'th': 'ซ่อนตัวในกระท่อมหลังคาฟางริมทางได้ แต่ถ้าผู้หญิงคนนั้นเห็นตอนเข้าไป นางจะพังประตูแล้วลากออกมา', 'vi': 'Có thể trốn trong những ngôi nhà tranh ven đường. Nhưng nếu người đàn bà đó thấy bạn vào, ả sẽ phá cửa và lôi bạn ra.'}
-for lang, v in T2.items():
-    p = loc / f"{lang}.json"
-    d = json.loads(p.read_text())
-    d["Strings"][K2] = v
-    p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
 print("added", len(K), "strings to", len(T), "languages")

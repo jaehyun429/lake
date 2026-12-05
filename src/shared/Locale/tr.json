@@ -250,15 +250,15 @@
   "숨기": "Saklan",
   "나가기": "Çık",
   "초가집": "Saz damlı kulübe",
-  "문밖에 무언가 서 있다...": "Kapının dışında bir şey duruyor...",
-  "문이 부서져 더는 숨을 수 없다.": "Kapı kırıldı. Artık burada saklanamazsın.",
   "누군가 이미 안에 숨어 있다.": "İçeride zaten biri saklanıyor.",
-  "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...": "Hayalet içeri girdiğini gördü! Kapı dayanmayacak...",
   "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Fener ışığı kapıdan sızıyor. Feneri kapat!",
   "숨었다. 랜턴을 끄고 숨을 죽여라.": "Saklandın. Feneri kapat ve nefesini tut.",
-  "문이 덜컹거린다... 나갈 수 없다!": "Kapı sarsılıyor... Çıkamazsın!",
-  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama hayalet içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler. Önce izini kaybettir, sonra saklan.",
-  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 문을 부수고 끌어낸다.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama o kadın içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler."
+  "창밖에서 무언가 들여다본다...": "Bir şey pencereden içeri bakıyor...",
+  "창살이 뜯겨 나가 더는 숨을 수 없다.": "Pencere parmaklıkları söküldü. Artık burada saklanamazsın.",
+  "귀신이 들어가는 것을 봤다! 창문으로 온다...": "Hayalet içeri girdiğini gördü! Pencereye geliyor...",
+  "문이 열리지 않는다!": "Kapı açılmıyor!",
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 창문을 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama hayalet içeri girdiğini görürse pencereyi söküp seni dışarı sürükler. Önce izini kaybettir, sonra saklan.",
+  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 창문을 뜯고 끌어낸다.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama o kadın içeri girdiğini görürse pencereyi söküp seni dışarı sürükler."
  },
  "Notes": [
   {

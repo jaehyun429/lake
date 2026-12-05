@@ -562,7 +562,7 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 			Effects.dragBlackout(total - stare)
 		end)
 	elseif kind == "HutKnock" then
-		-- 숨은 집의 문을 귀신이 들이받음 (Last = 문이 부서짐)
+		-- 숨은 집의 살창을 귀신이 잡아 흔듦 (Last = 살이 뜯겨 나감)
 		if data.Last then
 			Effects.shake(0.7, 12)
 			Effects.flash(0.45, 0.6)

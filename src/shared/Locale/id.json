@@ -250,15 +250,15 @@
   "숨기": "Sembunyi",
   "나가기": "Keluar",
   "초가집": "Gubuk jerami",
-  "문밖에 무언가 서 있다...": "Ada sesuatu yang berdiri di luar pintu...",
-  "문이 부서져 더는 숨을 수 없다.": "Pintunya rusak. Tidak bisa bersembunyi di sini lagi.",
   "누군가 이미 안에 숨어 있다.": "Sudah ada yang bersembunyi di dalam.",
-  "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...": "Hantu melihatmu masuk! Pintunya tidak akan tahan...",
   "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Cahaya lentera bocor lewat pintu. Matikan!",
   "숨었다. 랜턴을 끄고 숨을 죽여라.": "Kamu bersembunyi. Matikan lentera dan tahan napas.",
-  "문이 덜컹거린다... 나갈 수 없다!": "Pintunya berguncang... Tidak bisa keluar!",
-  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau hantu melihatmu masuk, ia akan mendobrak pintu dan menyeretmu keluar. Lepas dulu dari kejarannya, baru bersembunyi.",
-  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 문을 부수고 끌어낸다.": "Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau perempuan itu melihatmu masuk, ia mendobrak pintu dan menyeretmu keluar."
+  "창밖에서 무언가 들여다본다...": "Ada sesuatu yang mengintip dari jendela...",
+  "창살이 뜯겨 나가 더는 숨을 수 없다.": "Jeruji jendela sudah dicabut. Tidak bisa bersembunyi di sini lagi.",
+  "귀신이 들어가는 것을 봤다! 창문으로 온다...": "Hantu melihatmu masuk! Ia datang ke jendela...",
+  "문이 열리지 않는다!": "Pintunya tidak mau terbuka!",
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 창문을 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau hantu melihatmu masuk, ia akan menjebol jendela dan menyeretmu keluar. Lepas dulu dari kejarannya, baru bersembunyi.",
+  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 창문을 뜯고 끌어낸다.": "Kamu bisa bersembunyi di gubuk jerami di tepi jalan. Tapi kalau perempuan itu melihatmu masuk, ia menjebol jendela dan menyeretmu keluar."
  },
  "Notes": [
   {
