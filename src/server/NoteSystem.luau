@@ -133,7 +133,7 @@ local function openFirst(player: Player, token: number)
 end
 
 -- 판이 시작될 때: 첫 쪽지는 찾을 필요 없이 처음부터 가진 것으로 치고(1/5 에서 시작), 시작하자마자 화면에 펼쳐 보여 줌.
--- (출발 자리 앞에 놓아둔 것조차 못 찾고 지나치는 사람이 많았음.) 다시 보려면 [N]
+-- (출발 자리 앞에 놓아둔 것조차 못 찾고 지나치는 사람이 많았음.) 다시 보려면 [N] 또는 땅의 종이
 function NoteSystem.startRun(players: { Player })
 	if not Config.Round.FirstNoteAuto then
 		return
@@ -141,7 +141,8 @@ function NoteSystem.startRun(players: { Player })
 	read[1] = true
 	gs:SetAttribute("Notes", countRead())
 	publishRead()
-	showPaper(1, false)
+	-- 땅의 종이는 그대로 둠: 랜턴을 비추면 흰 표시가 뜨고, 눌러서 다시 읽을 수 있음 (전에는 감췄는데 표시만 남아 눌러도 안 읽혔음)
+	showPaper(1, true)
 	for _, player in players do
 		openFirst(player, runToken)
 	end

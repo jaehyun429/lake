@@ -354,6 +354,21 @@ local function avoidHuts()
 	end
 end
 
+-- 상자 앞판 앞(Stand)으로 감. 옆이나 뒤에 있으면 곧장 가는 길이 상자에 막히므로(avoidHuts 가 도로 밀어내 제자리걸음) 모서리를 돌아서 감.
+-- 돌아가는 동안에는 도착으로 치지 않도록 넉넉한 거리를 돌려줌
+local function moveToHut(hut: any, speed: number, dt: number): number
+	local l = hut.Frame:PointToObjectSpace(Vector3.new(gPos.X, hut.Frame.Position.Y, gPos.Z))
+	local hw, hd = hut.HalfW, hut.HalfD
+	if l.Z <= -(hd + 1.2) then
+		return moveToward(hut.Stand, speed, dt)
+	end
+	local sx = if l.X < 0 then -1 else 1
+	-- 옆으로 충분히 비켜났으면 앞 모서리로, 아직 상자 뒤(또는 옆면에 붙어 있음)면 먼저 가까운 쪽 모서리 밖으로
+	local z = if math.abs(l.X) >= hw + 2.5 or l.Z <= 0 then -(hd + 3) else hd + 3
+	moveToward(hut.Frame:PointToWorldSpace(Vector3.new(sx * (hw + 3), 0, z)), speed, dt)
+	return math.max(4, hdist(gPos, hut.Stand))
+end
+
 -- 덫 등 외부 경보
 function GhostSystem.alert(player: Player, pos: Vector3)
 	if workspace:GetServerTimeNow() < shopSleepUntil or sealed or not ctx.isPlaying() or PlayerState.isAdmin(player) or (getState(player).Grace or 0) > 0 then
@@ -919,7 +934,7 @@ function GhostSystem.update(dt: number)
 			if thut then
 				if perceived[target] then
 					-- 들어가는 것을 봤음: 상자 틈 앞으로 감
-					if moveToward(thut.Stand, huntSpeed(), dt) < 1.2 then
+					if moveToHut(thut, huntSpeed(), dt) < 1.2 then
 						startBreak(target, thut)
 					end
 				else
@@ -927,7 +942,8 @@ function GhostSystem.update(dt: number)
 					if hdist(dest, thut.Center) < 8 then
 						dest = thut.Stand
 					end
-					if moveToward(dest, huntSpeed(), dt) < 3 then
+					local left = if dest == thut.Stand then moveToHut(thut, huntSpeed(), dt) else moveToward(dest, huntSpeed(), dt)
+					if left < 3 then
 						if hdist(gPos, thut.Stand) < H.PeekRange then
 							startPeek(thut)
 						else
@@ -987,7 +1003,7 @@ function GhostSystem.update(dt: number)
 			-- 들여다보는 동안 랜턴을 켜거나 밖으로 나오면 들킴 (숨어 있었다면 곧바로 상자 틈을 뜯음)
 			gHut = nil
 		elseif gHutStage == 0 then
-			if moveToward(hut.Stand, G.InvestigateSpeed * huntSpeed() / G.HuntSpeed, dt) < 1.2 then
+			if moveToHut(hut, G.InvestigateSpeed * huntSpeed() / G.HuntSpeed, dt) < 1.2 then
 				gHutStage = 1
 				gTimer = H.PeekTime
 				gKnocks = 0
