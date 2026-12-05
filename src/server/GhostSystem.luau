@@ -1049,6 +1049,8 @@ function GhostSystem.update(dt: number)
 					gTimer = 0
 					ctx.hutBreak(hut)
 					Net.send(target, "HutKnock", { Last = true })
+					troot.Anchored = true
+					troot.AssemblyLinearVelocity = Vector3.zero
 					local pull = hut.DoorPos + Vector3.new(0, troot.Position.Y - hut.DoorPos.Y, 0)
 					Util.tween(troot, H.PullTime, { CFrame = CFrame.lookAt(pull, pull + toDoor) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 				end

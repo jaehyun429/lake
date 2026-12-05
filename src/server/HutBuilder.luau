@@ -70,7 +70,9 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	local function p(props: { [string]: any }): Part
 		props.Parent = model
 		props.Material = props.Material or Enum.Material.Wood
-		props.CanQuery = false -- 귀신의 지면 검사나 다른 광선에 걸리지 않게
+		if props.CanQuery == nil then
+			props.CanQuery = false -- 귀신의 지면 검사나 다른 광선에 걸리지 않게
+		end
 		return Util.part(props)
 	end
 	-- 앞에서 봤을 때 x0~x1, 높이 y0~y1 을 채우는 벽 조각 (z 는 벽 가운데)
@@ -91,6 +93,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		CFrame = frame * CFrame.new(0, FLOOR / 2, 0),
 		Color = STONE,
 		Material = Enum.Material.Slate,
+		CanQuery = true, -- 안에서 걸어 다니는 사람의 바닥
 	})
 	p({
 		Name = "Step",

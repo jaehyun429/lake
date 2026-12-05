@@ -80,9 +80,10 @@ local function enter(player: Player, hut: Hut)
 	hiding[player] = hut
 	player:SetAttribute("Hiding", hut.Index)
 	hut.Prompt.ActionText = "나가기"
+	-- 안에서는 걸어 다닐 수 있음 (벽과 닫힌 문이 막고 있어 밖으로는 단추로만 나감)
 	root.AssemblyLinearVelocity = Vector3.zero
-	root.Anchored = true
 	root.CFrame = hut.Inside
+	AntiCheat.allow(player) -- 서버가 옮긴 것
 	swing(hut)
 	if spotted then
 		Net.notify(player, "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...", 4)
@@ -191,7 +192,13 @@ function HutSystem.update(dt: number)
 	-- 숨어 있던 사람이 쓰러지거나 캐릭터가 사라지면 자리를 비움
 	for player, hut in hiding do
 		local root = PlayerState.getRoot(player)
-		if not root or not player.Parent or (not PlayerState.isAlive(player) and occupant[hut] == player) then
+		local gone = not root or not player.Parent or not PlayerState.isAlive(player)
+		if root and not gone then
+			-- 어쩌다 벽 밖으로 빠져나왔으면 숨은 것으로 치지 않음
+			local l = hut.Frame:PointToObjectSpace(root.Position)
+			gone = math.abs(l.X) > hut.HalfW + 1 or math.abs(l.Z) > hut.HalfD + 1
+		end
+		if gone then
 			clear(player)
 			ctx.onLeave(player)
 		end
