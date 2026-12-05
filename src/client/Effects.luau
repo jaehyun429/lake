@@ -698,6 +698,14 @@ end
 
 -- 놀래키기: 팀원이 건 장난. 귀신 얼굴이 화면 가득 확 다가왔다 사라짐 (같은 얼굴 장면을 더 가깝고 짧게)
 -- 물 긷는 자리의 물결: 고리 셋이 가운데서 가장자리로 번갈아 퍼지며 옅어짐 (서버가 만든 고리를 내 화면에서 움직임)
+-- 숨은 상자의 뚜껑이 뜯긴 직후: 덮쳐 오는 귀신 얼굴이 화면 가득 확 다가옴
+function Effects.hutFace(seconds: number)
+	local S = Config.Scare
+	faceFrom, faceTo, faceFov, faceBright = S.HutFaceDistance, S.HutFaceClose, S.HutFaceFov, S.KillFaceLight
+	killFaceStart = os.clock()
+	killFaceUntil = killFaceStart + seconds
+end
+
 local function animateRipples()
 	local T = Config.Fill.RippleTime
 	while true do

@@ -622,74 +622,6 @@ local function killPose(r: Rig, w: number, pivotCf: CFrame)
 	end
 end
 
--- 씨익 웃는 입: 숨은 사람을 알아챘을 때 얼굴 앞에 띄우는 이빨 드러낸 웃음 (리그에 턱뼈가 없어 따로 그림).
--- 항상 보는 사람 쪽을 향하고, 상자 널빤지 같은 것에는 가려짐
-local GS = Config.Scare
-local grinPart: Part? = nil
-local grinGui: BillboardGui? = nil
-local function buildGrin(): (Part, BillboardGui)
-	local part = Instance.new("Part")
-	part.Name = "WraithGrin"
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Transparency = 1
-	part.Size = Vector3.new(0.2, 0.2, 0.2)
-	local gui = Instance.new("BillboardGui")
-	gui.LightInfluence = 0
-	gui.Brightness = 1
-	gui.AlwaysOnTop = false
-	gui.MaxDistance = 60
-	gui.Parent = part
-	-- 입꼬리가 올라간 호를 따라 검은 입술 조각과 누런 이를 늘어놓음
-	local teeth = GS.GrinTeeth
-	for i = 1, teeth do
-		local x = (i - 0.5) / teeth
-		local u = 2 * x - 1
-		local y = 0.72 - 0.5 * u * u
-		for layer = 1, 2 do
-			local f = Instance.new("Frame")
-			f.AnchorPoint = Vector2.new(0.5, 0.5)
-			f.Position = UDim2.fromScale(x, y)
-			f.Rotation = -u * 38
-			f.BorderSizePixel = 0
-			f.ZIndex = layer
-			if layer == 1 then
-				f.Size = UDim2.fromScale(1.25 / teeth, 0.46)
-				f.BackgroundColor3 = Color3.fromRGB(14, 2, 2)
-			else
-				f.Size = UDim2.fromScale(0.72 / teeth, 0.3)
-				f.BackgroundColor3 = Color3.fromRGB(226, 214, 180)
-				local corner = Instance.new("UICorner")
-				corner.CornerRadius = UDim.new(0.3, 0)
-				corner.Parent = f
-			end
-			f.Parent = gui
-		end
-	end
-	part.Parent = workspace
-	return part, gui
-end
-
--- amount = 0(없음) ~ 1(활짝). 입이 옆으로 벌어지며 나타남
-local function updateGrin(r: Rig, amount: number)
-	if amount <= 0 or not r.Head then
-		if grinGui then
-			grinGui.Enabled = false
-		end
-		return
-	end
-	if not grinPart or not grinGui or not grinPart.Parent then
-		grinPart, grinGui = buildGrin()
-	end
-	local part, gui = grinPart :: Part, grinGui :: BillboardGui
-	part.Position = r.Head.TransformedWorldCFrame.Position - Vector3.new(0, GS.GrinDrop, 0)
-	gui.StudsOffset = Vector3.new(0, 0, GS.GrinForward) -- 보는 사람 쪽으로 내밀어 얼굴에 묻히지 않게
-	gui.Size = UDim2.fromScale(GS.GrinWidth * (0.25 + 0.75 * amount), GS.GrinWidth * 0.5)
-	gui.Enabled = true
-end
-
 local function step(dt: number)
 	if Config.Assets.WraithAnimation ~= "Baked" then
 		return
@@ -792,9 +724,6 @@ local function step(dt: number)
 	else
 		foundAt = nil
 	end
-	-- 고개가 크게 꺾인 직후부터 씨익 웃음
-	local grinFrom = Gait.FoundPause + Gait.FoundFirst + GS.GrinDelay
-	updateGrin(r, if foundAt then math.clamp((now - foundAt - grinFrom) / GS.GrinTime, 0, 1) else 0)
 	local killBefore = killWeight
 	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)
 	if kill then
