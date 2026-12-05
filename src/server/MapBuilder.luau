@@ -1,4 +1,4 @@
--- 살목지 맵 생성기. 서버 시작 시 지형·호수·검은 버드나무·캠프·물가 3곳·항아리 사당 3곳·출구를 코드로 만듭니다.
+-- 살목지 맵 생성기. 서버 시작 시 지형·호수·검은 버드나무·캠프·물가 5곳·항아리 사당 3곳·출구를 코드로 만듭니다.
 -- Studio 편집 모드에서 미리 보고 싶으면 명령줄에서:
 --   require(game.ServerScriptService.DeadLake.MapBuilder).build()
 local Workspace = game:GetService("Workspace")
