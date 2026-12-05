@@ -298,7 +298,7 @@ function GhostSystem.onHide(player: Player): boolean
 		elseif gState == "Hunting" then
 			spotted = lastPerceived[player] == true and d < H.SpotRange
 		elseif gState == "Stunned" or gState == "Searching" or gState == "Peeking" then
-			spotted = d < G.HearRange
+			spotted = d < math.min(H.SpotRange, G.HearRange)
 		end
 	end
 	s.Spotted = spotted
