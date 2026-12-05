@@ -553,35 +553,27 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- 상자에 숨으면 시점이 바로 뚜껑 틈 쪽을 향하고, 숨어 있는 동안에는 그 둘레(Config.Hut.LookLimit)로만 둘러볼 수 있음
+-- 상자에 숨는 순간 시점을 뚜껑 틈 정면으로 돌려 줌 (처음 한 번만. 그 뒤로는 자유롭게 둘러볼 수 있음)
 do
-	local snapped = false
+	local frames = 0 -- 남은 맞춤 프레임 수 (몸이 눕혀지는 사이 카메라 자리가 바뀌므로 몇 프레임 동안 다시 맞춤)
+	player:GetAttributeChangedSignal("HideLook"):Connect(function()
+		frames = if typeof(player:GetAttribute("HideLook")) == "Vector3" then 6 else 0
+	end)
 	RunService:BindToRenderStep("DeadLakeHideLook", Enum.RenderPriority.Camera.Value + 1, function()
+		if frames <= 0 then
+			return
+		end
+		frames -= 1
 		local target = player:GetAttribute("HideLook")
 		local cam = workspace.CurrentCamera
 		if typeof(target) ~= "Vector3" or not cam then
-			snapped = false
+			frames = 0
 			return
 		end
 		local from = cam.CFrame.Position
 		local to = target - from
-		if to.Magnitude < 0.3 then
-			return
-		end
-		local want = to.Unit
-		local look = cam.CFrame.LookVector
-		local limit = math.rad(Config.Hut.LookLimit)
-		local angle = math.acos(math.clamp(look:Dot(want), -1, 1))
-		if not snapped then
-			-- 들어간 순간: 틈을 정면으로
-			snapped = true
-			cam.CFrame = CFrame.lookAt(from, from + want)
-		elseif angle > limit then
-			-- 너무 돌아갔으면 한도까지만
-			local dir = if limit <= 0 then want else want:Lerp(look, limit / angle)
-			if dir.Magnitude > 0.01 then
-				cam.CFrame = CFrame.lookAt(from, from + dir.Unit)
-			end
+		if to.Magnitude > 0.3 then
+			cam.CFrame = CFrame.lookAt(from, from + to.Unit)
 		end
 	end)
 end
