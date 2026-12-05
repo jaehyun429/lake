@@ -61,6 +61,13 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	local ground = Vector3.new(position.X, (if hit then hit.Position.Y else 0) + 0.15, position.Z)
 	local dir = Vector3.new(face.X, 0, face.Z).Unit
 	local frame = CFrame.lookAt(ground, ground + dir)
+	-- 상자 둘레(특히 앞쪽)는 풀이 자라지 않는 맨땅으로: 지형의 풀잎이 틈으로 내다보는 시야를 가리지 않게
+	if H.BareRadius > 0 then
+		local c = ground + dir * (H.BareRadius * 0.35)
+		local r = H.BareRadius
+		local region = Region3.new(c - Vector3.new(r, 6, r), c + Vector3.new(r, 3, r)):ExpandToGrid(4)
+		workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.Grass, Enum.Material.Ground)
+	end
 	local hw, hd = H.Width / 2, H.Depth / 2
 	local top = H.Height -- 옆판·뒤판 높이
 	local t = 0.3 -- 널 두께

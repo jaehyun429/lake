@@ -514,6 +514,32 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
+-- 상자에 숨어 있는 동안에는 내 화면에서만 풀을 감춤 (틈으로 내다보는 시야를 가리지 않게)
+do
+	local hidden: { BasePart } = {}
+	local function refreshGrass()
+		for _, part in hidden do
+			part.LocalTransparencyModifier = 0
+		end
+		table.clear(hidden)
+		if player:GetAttribute("Hiding") == nil or not Config.Hut.HideGrass then
+			return
+		end
+		local map = workspace:FindFirstChild("DeadLake")
+		local foliage = map and map:FindFirstChild("Foliage")
+		local grass = foliage and foliage:FindFirstChild("Grass")
+		if grass then
+			for _, d in grass:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.LocalTransparencyModifier = 1
+					table.insert(hidden, d)
+				end
+			end
+		end
+	end
+	player:GetAttributeChangedSignal("Hiding"):Connect(refreshGrass)
+end
+
 toClient.OnClientEvent:Connect(function(kind: string, data: any)
 	if kind == "Notify" then
 		HUD.banner(data.Text, data.Time or 3)
