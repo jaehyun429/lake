@@ -263,7 +263,9 @@
   "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "Puoi saltare alla fase di fuga solo durante una partita.",
   "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test: salto alla fase di fuga a partire dalla scena del sigillo.",
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Gli spiriti che lei teneva prigionieri sono liberi! Corri al cancello prima che ti prendano!",
-  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Uno spirito ti si è aggrappato! Premi a raffica per staccarlo. Con cinque ti trascinano via!"
+  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Uno spirito ti si è aggrappato! Premi a raffica per staccarlo. Con cinque ti trascinano via!",
+  "가라앉은 나룻배": "la Barca affondata",
+  "쓰러진 고목": "l'Albero caduto"
  },
  "Notes": [
   {

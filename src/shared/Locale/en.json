@@ -263,7 +263,9 @@
   "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "You can only skip to the escape phase during a run.",
   "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test: skipping to the escape phase, starting from the sealing scene.",
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "The spirits she held captive are loose! Run for the gate before they catch you!",
-  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "A spirit is clinging to you! Mash to shake it off. Five of them and you're dragged away!"
+  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "A spirit is clinging to you! Mash to shake it off. Five of them and you're dragged away!",
+  "가라앉은 나룻배": "the Sunken Boat",
+  "쓰러진 고목": "the Fallen Tree"
  },
  "Notes": [
   {

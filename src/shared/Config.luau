@@ -259,11 +259,14 @@ Config.Map = {
 		{ Name = "서쪽 돌탑", Position = Vector3.new(-160, 0, -40), Kind = "Cairn" },
 		{ Name = "동쪽 무너진 사당", Position = Vector3.new(160, 0, 10), Kind = "Ruin" },
 	},
-	-- 물을 뜰 수 있는 지점 3곳. FillMult: 긷는 속도 (선착장은 귀신 코앞이라 빠름)
+	-- 물을 뜰 수 있는 지점 5곳. FillMult: 긷는 속도 (선착장은 귀신 코앞이라 빠름). Direction: 호수 중심에서 본 방향
+	-- Kind: Pier(선착장) / Reeds(갈대밭) / Rocks(바위) / Boat(가라앉은 나룻배) / Log(물로 쓰러진 고목). 줄을 지우면 그 물가가 없어짐
 	Stations = {
 		{ Name = "낡은 선착장", Kind = "Pier", Direction = Vector3.new(0, 0, 1), FillMult = 1.4 },
 		{ Name = "갈대밭 물가", Kind = "Reeds", Direction = Vector3.new(-0.8, 0, 0.6), FillMult = 1.0 },
 		{ Name = "검은 바위", Kind = "Rocks", Direction = Vector3.new(0.95, 0, -0.31), FillMult = 0.9 },
+		{ Name = "가라앉은 나룻배", Kind = "Boat", Direction = Vector3.new(-0.71, 0, -0.71), FillMult = 1.0 }, -- 호수 건너편 서쪽 (서쪽 돌탑과 건너편 제단 사이)
+		{ Name = "쓰러진 고목", Kind = "Log", Direction = Vector3.new(0.57, 0, -0.82), FillMult = 1.0 }, -- 호수 건너편 동쪽 (건너편 제단과 동쪽 사당 사이)
 	},
 }
 

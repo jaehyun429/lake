@@ -635,7 +635,7 @@ local function buildGate(folder: Folder, info: MapInfo)
 	info.ExitZone = exitZone
 end
 
----------------------------------------------------------------- 물가 3곳
+---------------------------------------------------------------- 물가 5곳
 local function buildStations(folder: Folder, info: MapInfo)
 	local c = M.LakeCenter
 	local R = M.LakeRadius
@@ -724,6 +724,73 @@ local function buildStations(folder: Folder, info: MapInfo)
 				Material = Enum.Material.WoodPlanks,
 				Parent = m,
 			})
+			markerPos = point
+		elseif def.Kind == "Boat" then
+			-- 물가에 반쯤 가라앉은 나룻배: 뱃전이 물가와 나란하고, 호수 쪽으로 기울어 한쪽이 잠김
+			local br = R - 2.5
+			local bpos = c + dir * br + Vector3.new(0, M.WaterLevel + 0.15, 0)
+			local bf = CFrame.lookAt(bpos, bpos + side) * CFrame.Angles(math.rad(5), 0, 0) * CFrame.Angles(0, 0, math.rad(-13))
+			local function plank(name: string, size: Vector3, offset: CFrame, color: Color3)
+				Util.part({ Name = name, Size = size, CFrame = bf * offset, Color = color, Material = Enum.Material.WoodPlanks, Parent = m })
+			end
+			plank("Hull", Vector3.new(3.4, 0.3, 10), CFrame.new(0, 0, 0), COL.OldWood)
+			for _, s in { -1, 1 } do
+				plank("Gunwale", Vector3.new(0.3, 1.5, 10), CFrame.new(s * 1.85, 0.6, 0) * CFrame.Angles(0, 0, math.rad(-s * 14)), COL.Wood)
+				plank("Bow", Vector3.new(3.6, 1.4, 0.3), CFrame.new(0, 0.6, s * 5) * CFrame.Angles(math.rad(s * 16), 0, 0), COL.OldWood)
+			end
+			plank("Seat", Vector3.new(3.6, 0.2, 1), CFrame.new(0, 0.85, -1.5), COL.Wood)
+			-- 물가의 말뚝과 배를 맨 밧줄
+			local stakeR = R + 4
+			local stake = c + dir * stakeR + side * 3.5 + Vector3.new(0, groundAt(stakeR), 0)
+			Util.segment(
+				stake - Vector3.new(0, 1, 0),
+				stake + Vector3.new(0, 2.6, 0),
+				0.6,
+				{ Name = "Stake", Color = COL.Bark, Material = Enum.Material.Wood, Parent = m }
+			)
+			Util.segment(stake + Vector3.new(0, 2.1, 0), bf:PointToWorldSpace(Vector3.new(0, 1, -4.8)), 0.14, {
+				Name = "Rope",
+				Color = Color3.fromRGB(92, 80, 58),
+				Material = Enum.Material.Fabric,
+				CanCollide = false,
+				Parent = m,
+			})
+			point = c + dir * (R + 1.5) + Vector3.new(0, groundAt(R + 1.5) + 0.45, 0)
+			markerPos = point
+		elseif def.Kind == "Log" then
+			-- 물로 쓰러진 고목: 뿌리는 뭍에, 줄기는 물속으로 비스듬히 잠김. 그 옆 물가에서 뜸
+			local off = side * 4.2
+			local rootP = c + dir * (R + 11) + off + Vector3.new(0, 1.3, 0)
+			local tipP = c + dir * (R - 13) + off + Vector3.new(0, M.WaterLevel - 0.6, 0)
+			local trunk = Util.segment(rootP, tipP, 2.6, { Name = "Trunk", Color = COL.Bark, Material = Enum.Material.Wood, Parent = m })
+			local tf = trunk.CFrame
+			-- 뽑혀 나온 뿌리
+			for k = 1, 7 do
+				local a = k / 7 * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
+				local from = tf:PointToWorldSpace(Vector3.new(0, 0, trunk.Size.Z / 2 - 0.4))
+				local to = tf:PointToWorldSpace(
+					Vector3.new(math.cos(a) * rng:NextNumber(2, 3.4), math.sin(a) * rng:NextNumber(2, 3.4), trunk.Size.Z / 2 + rng:NextNumber(0.4, 1.6))
+				)
+				Util.segment(
+					from,
+					to,
+					rng:NextNumber(0.35, 0.7),
+					{ Name = "Root", Color = COL.Bark, Material = Enum.Material.Wood, CanCollide = false, Parent = m }
+				)
+			end
+			-- 물 위로 뻗은 마른 가지
+			for k = 1, 4 do
+				local z = -trunk.Size.Z / 2 + 2 + k * 3.2
+				local from = tf:PointToWorldSpace(Vector3.new(0, 0.8, z))
+				local to = tf:PointToWorldSpace(Vector3.new(rng:NextNumber(-2.5, 2.5), rng:NextNumber(3, 5.5), z - rng:NextNumber(0.5, 2.5)))
+				Util.segment(
+					from,
+					to,
+					rng:NextNumber(0.25, 0.45),
+					{ Name = "Branch", Color = COL.Bark, Material = Enum.Material.Wood, CanCollide = false, Parent = m }
+				)
+			end
+			point = c + dir * (R + 1.5) + Vector3.new(0, groundAt(R + 1.5) + 0.45, 0)
 			markerPos = point
 		else -- Rocks
 			local slabPos = c + dir * (R + 2) + Vector3.new(0, groundAt(R + 2), 0)
@@ -963,7 +1030,10 @@ function MapBuilder.build(): MapInfo
 	for _, st in info.Stations do
 		local dir = (st.Def.Direction :: Vector3).Unit
 		local shore = M.LakeCenter + dir * (M.LakeRadius + M.BeachWidth + 1)
-		buildPath(pathFolder, M.CampCenter, shore, true)
+		-- 호수 건너편 물가는 캠프에서 곧장 가는 길이 호수를 가로지르므로 내지 않음 (가까운 사당과 사당 고리로 이어짐)
+		if clearOfLake(flat(M.CampCenter), flat(shore)) then
+			buildPath(pathFolder, M.CampCenter, shore, true)
+		end
 		local nearest, best = nil, math.huge
 		for _, sp in shrinePos do
 			local d = (sp - flat(shore)).Magnitude

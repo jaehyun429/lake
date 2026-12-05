@@ -263,7 +263,9 @@
   "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "Solo puedes saltar a la fase de escape durante una partida.",
   "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Prueba: saltando a la fase de escape desde la escena del sellado.",
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "¡Los espíritus que ella tenía atrapados están libres! ¡Corre a la puerta antes de que te alcancen!",
-  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "¡Un espíritu se te ha pegado! Pulsa rápido para quitártelo. ¡Con cinco te arrastran!"
+  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "¡Un espíritu se te ha pegado! Pulsa rápido para quitártelo. ¡Con cinco te arrastran!",
+  "가라앉은 나룻배": "el Bote Hundido",
+  "쓰러진 고목": "el Árbol Caído"
  },
  "Notes": [
   {

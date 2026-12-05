@@ -263,7 +263,9 @@
   "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "On ne peut passer à la phase de fuite que pendant une partie.",
   "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Test : passage à la phase de fuite à partir de la scène du scellement.",
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Les esprits qu'elle retenait sont libres ! Courez vers le portail avant qu'ils ne vous attrapent !",
-  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Un esprit s'accroche à vous ! Martelez pour le décrocher. À cinq, ils vous emportent !"
+  "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Un esprit s'accroche à vous ! Martelez pour le décrocher. À cinq, ils vous emportent !",
+  "가라앉은 나룻배": "la Barque engloutie",
+  "쓰러진 고목": "l'Arbre tombé"
  },
  "Notes": [
   {
