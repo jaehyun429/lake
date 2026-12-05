@@ -1030,6 +1030,12 @@ function GhostSystem.update(dt: number)
 			-- 엎드린 채 다가가 얼굴을 상자 틈에 들이밂 (back = 아직 덜 다가간 거리)
 			-- 처음에는 천천히 다가가다가, 알아챈 순간(고개가 꺾이는 때) 얼굴을 틈에 확 들이댐
 			local back = if gHutStage ~= 1 then 0 elseif gTimer < H.SnapTime then 1.6 - gTimer * 0.5 else 0
+			if gHutStage == 1 and gTimer >= H.SnapTime and gKnocks == 0 then
+				-- 알아챈 순간: 상자를 두 손으로 내리치며 비명
+				gKnocks = -1
+				ctx.hutKnock(hut, 1)
+				Util.playAt(gPos + Vector3.new(0, 3, 0), Config.Sounds.Scream, 0.9, 1.25)
+			end
 			if gHutStage == 1 then
 				-- 노려본 뒤(StareTime), 살을 잡아 흔들기를 Knocks 번
 				local t = gTimer - H.StareTime
@@ -1041,7 +1047,7 @@ function GhostSystem.update(dt: number)
 					if ph > 0.5 then
 						back += 0.7 * (1 - (ph - 0.5) / 0.5)
 					end
-					if ph >= 0.5 and k + 1 > gKnocks then
+					if ph >= 0.5 and k + 1 > math.max(0, gKnocks) then
 						gKnocks = k + 1
 						ctx.hutKnock(hut, gKnocks / H.Knocks)
 						Net.send(target, "HutKnock", { Last = false })

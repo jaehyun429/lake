@@ -410,6 +410,12 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 		pitchBase = Gait.Pitch + (90 - math.deg(rearAngle) - Gait.Pitch) * rw
 		bodyBack = Gait.BodyBack * math.cos(rearAngle)
 	end
+	-- 알아챈 뒤: 몸통도 뚝뚝 끊기며 좌우로 뒤틀림
+	if rw > 0.3 and foundAt and now - foundAt >= Gait.FoundPause + Gait.FoundFirst then
+		local q = math.floor(now * 10) / 10
+		twistRoll += math.noise(q * 6.3, 2.2) * 2 * math.rad(Gait.FoundBodyRoll)
+		twistSpine -= math.noise(q * 4.9, 7.1) * 2 * math.rad(Gait.FoundBodyRoll)
+	end
 	local hipHeight = hipBase + (Gait.CollapseHeight - hipBase) * collapse
 	local pitch = pitchBase + (90 - pitchBase) * collapse
 	local bodyRot = CFrame.fromAxisAngle(look, (math.sin(phase) * math.rad(Gait.Slither) + math.rad(Gait.CollapseRoll) * collapse + twistRoll) * w)
@@ -444,13 +450,22 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 			if found then
 				-- 알아챔: 멈칫했다가 고개가 한쪽으로 뚝, 이어서 반대쪽으로 더 크게 뚝 꺾인 채 굳음. 이따금 파르르 떪
 				local ft = now - found
+				local snap = Gait.FoundPause + Gait.FoundFirst
 				if ft < Gait.FoundPause then
 					tilt = 0
-				elseif ft < Gait.FoundPause + Gait.FoundFirst then
+				elseif ft < snap then
 					tilt = math.rad(Gait.FoundTilt * 0.55)
+				elseif ft < snap + Gait.FoundShake then
+					-- 반대쪽으로 크게 꺾인 채 머리를 미친 듯이 떪
+					local q = math.floor(now * 22)
+					tilt = -math.rad(Gait.FoundTilt) + (if q % 2 == 0 then 1 else -1) * math.rad(Gait.FoundShakeAngle)
+					yaw = (if q % 3 == 0 then 1 else -1) * math.rad(Gait.FoundShakeAngle * 0.8)
 				else
-					local q = math.floor(now * 14) / 14
-					tilt = -math.rad(Gait.FoundTilt) + (if math.noise(q * 3.1, 4.4) > 0.25 then math.rad(7) else 0)
+					-- 꺾인 채 굳음. 이따금 반대쪽으로 홱 꺾였다 돌아옴
+					local q = math.floor(now * 12) / 12
+					local n = math.noise(q * 2.7, 4.4)
+					tilt = if n > 0.3 then math.rad(Gait.FoundTilt * 0.7) else -math.rad(Gait.FoundTilt)
+					yaw = math.rad(Gait.FoundTwist)
 				end
 			else
 				-- 모름: 고개를 좌우로 천천히 돌리며 두리번거림

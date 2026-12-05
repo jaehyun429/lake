@@ -591,9 +591,13 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		-- 숨은 상자 앞에 온 귀신이 나를 알아챔: 고개가 꺾이며 얼굴을 들이대는 순간에 맞춰 화면이 움찔함
 		task.delay(data.Snap or 1, function()
 			if player:GetAttribute("Hiding") ~= nil then
-				playUi(Config.Sounds.Stinger, 0.9, 1.25)
-				Effects.shake(0.45, 6)
-				Effects.flash(0.6, 0.5)
+				playUi(Config.Sounds.Stinger, 1, 1.25)
+				Effects.shake(0.9, 13)
+				Effects.flash(0.35, 0.7)
+				Effects.setWarning(true)
+				task.delay(1.2, function()
+					Effects.setWarning(false)
+				end)
 			end
 		end)
 	elseif kind == "HutKnock" then

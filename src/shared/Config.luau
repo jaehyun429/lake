@@ -588,7 +588,11 @@ Config.Gait = {
 	-- 안에 있는 것을 알아챘을 때: 멈칫(FoundPause) → 고개가 한쪽으로 뚝(FoundFirst 동안) → 반대쪽으로 크게 뚝 꺾인 채 굳음
 	FoundPause = 0.45,
 	FoundFirst = 0.55,
-	FoundTilt = 68, -- 마지막에 꺾이는 각도
+	FoundTilt = 100, -- 크게 꺾이는 각도 (도). 90 을 넘으면 목이 부러진 듯 꺾임
+	FoundShake = 0.6, -- 크게 꺾인 직후 머리를 미친 듯이 떠는 시간 (초)
+	FoundShakeAngle = 22, -- 그때 떠는 폭 (도)
+	FoundTwist = 30, -- 굳은 뒤 고개를 옆으로 비튼 각도 (도)
+	FoundBodyRoll = 16, -- 그동안 몸통이 뚝뚝 끊기며 뒤틀리는 폭 (도)
 	RearHandSide = 1.6, -- 두 손을 틈 가운데에서 옆으로 얼마나 벌려 짚는지
 	RearHandDrop = 0.5, -- 두 손을 틈 가운데보다 얼마나 아래에 짚는지 (앞판 위 끝)
 	SlitherLength = 6, -- 몇 스터드 갈 때마다 한 번 뒤틀리는지
