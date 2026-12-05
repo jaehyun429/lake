@@ -1,4 +1,4 @@
--- 숨는 초가집: 돌 기단 위 흙벽·나무 기둥·초가지붕. 앞쪽에 틈이 벌어진 널문과 살창이 있어 안에서 밖이 내다보임.
+-- 숨는 초가집(움집): 돌 기단 위 흙벽·나무 기둥·초가지붕, 안쪽 바닥은 땅보다 낮음. 앞쪽에 틈이 벌어진 널문과 살창이 있어 안에서 밖이 내다보임.
 -- 안으로는 걸어 들어갈 수 없고 문의 단추로만 들어감 (HutSystem). 파트로만 만듦.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -104,15 +104,68 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		})
 	end
 
-	-- 돌 기단과 문 앞 디딤돌
+	-- 움집: 안쪽 바닥이 땅보다 FloorSink 만큼 낮음. 밖에서는 살창이 땅 가까이(기어 온 귀신의 머리 높이)에 나 있지만
+	-- 안에 선 사람에게는 눈높이가 됨. 집 자리의 땅을 파내고 돌로 벽과 바닥을 댐
+	local pitY = -H.FloorSink -- 안쪽 바닥 높이
+	workspace.Terrain:FillBlock(frame * CFrame.new(0, (pitY - 0.4 + 1) / 2, 0), Vector3.new(H.Width - 0.6, 1 - (pitY - 0.4), H.Depth - 0.6), Enum.Material.Air)
 	p({
-		Name = "Footing",
-		Size = Vector3.new(H.Width + 1.4, FLOOR, H.Depth + 1.4),
-		CFrame = frame * CFrame.new(0, FLOOR / 2, 0),
-		Color = STONE,
-		Material = Enum.Material.Slate,
+		Name = "PitFloor",
+		Size = Vector3.new(H.Width, 0.6, H.Depth),
+		CFrame = frame * CFrame.new(0, pitY - 0.3, 0),
+		Color = Color3.fromRGB(44, 37, 30),
+		Material = Enum.Material.Ground,
 		CanQuery = true, -- 안에서 걸어 다니는 사람의 바닥
 	})
+	-- 파낸 자리의 돌 벽 (땅 아래 부분) 과 땅 위로 두른 돌 기단
+	for _, z in { -hd + t / 2, hd - t / 2 } do
+		p({
+			Name = "PitWall",
+			Size = Vector3.new(H.Width, FLOOR - pitY + 0.6, t),
+			CFrame = frame * CFrame.new(0, (FLOOR + pitY - 0.6) / 2, z),
+			Color = STONE,
+			Material = Enum.Material.Slate,
+		})
+	end
+	for _, x in { -hw + t / 2, hw - t / 2 } do
+		p({
+			Name = "PitWall",
+			Size = Vector3.new(t, FLOOR - pitY + 0.6, H.Depth),
+			CFrame = frame * CFrame.new(x, (FLOOR + pitY - 0.6) / 2, 0),
+			Color = STONE,
+			Material = Enum.Material.Slate,
+		})
+	end
+	for _, z in { -hd - 0.05, hd + 0.05 } do
+		p({
+			Name = "Footing",
+			Size = Vector3.new(H.Width + 1.4, FLOOR, 1.3),
+			CFrame = frame * CFrame.new(0, FLOOR / 2, z),
+			Color = STONE,
+			Material = Enum.Material.Slate,
+		})
+	end
+	for _, x in { -hw - 0.05, hw + 0.05 } do
+		p({
+			Name = "Footing",
+			Size = Vector3.new(1.3, FLOOR, H.Depth + 1.4),
+			CFrame = frame * CFrame.new(x, FLOOR / 2, 0),
+			Color = STONE,
+			Material = Enum.Material.Slate,
+		})
+	end
+	-- 문 안쪽에서 바닥으로 내려가는 디딤단
+	local drop = FLOOR - pitY
+	local steps = math.max(1, math.ceil(drop / 0.75))
+	for i = 1, steps - 1 do
+		local top = FLOOR - drop * i / steps
+		p({
+			Name = "InnerStep",
+			Size = Vector3.new(3.2, top - pitY, 1),
+			CFrame = frame * CFrame.new(DOOR_X, (top + pitY) / 2, -hd + t + 0.5 + (i - 1)),
+			Color = STONE,
+			Material = Enum.Material.Slate,
+		})
+	end
 	p({
 		Name = "Step",
 		Size = Vector3.new(3.6, 0.3, 1.7),
@@ -124,7 +177,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	p({
 		Name = "Mat",
 		Size = Vector3.new(6, 0.08, 4),
-		CFrame = frame * CFrame.new(0.8, FLOOR + 0.04, 1),
+		CFrame = frame * CFrame.new(0.8, pitY + 0.04, 1.2),
 		Color = THATCH_DARK,
 		Material = Enum.Material.Fabric,
 		CanCollide = false,
@@ -338,7 +391,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	-- 귀신은 기어서 오므로 살창은 기는 머리 높이에 낮게 나 있음
 	local wy = (wy0 + wy1) / 2
 	local wx = (w0 + w1) / 2
-	local inside = frame:PointToWorldSpace(Vector3.new(0.8, FLOOR + 3, 1))
+	local inside = frame:PointToWorldSpace(Vector3.new(0.8, pitY + 3, 1.2))
 	local doorAt = frame:PointToWorldSpace(Vector3.new(DOOR_X, FLOOR + 3, -hd))
 	local out = frame:PointToWorldSpace(Vector3.new(DOOR_X, 3, -hd - 3.6))
 	return {
