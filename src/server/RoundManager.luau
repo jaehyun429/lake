@@ -526,6 +526,7 @@ local function applyDifficulty(key: string)
 	A.FillRate = base.FillRate * level.Awareness
 	A.SwimRate = base.SwimRate * level.Awareness
 	R.BucketsPerJar = level.BucketsPerJar
+	Config.Hut.SpotRange = level.HideRange
 	trapMult = level.Traps
 	gs:SetAttribute("Difficulty", if Config.Difficulty.Levels[key] then key else Config.Difficulty.Default)
 end

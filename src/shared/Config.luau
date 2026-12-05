@@ -88,9 +88,10 @@ Config.Difficulty = {
 			GrabTime = 5, -- 붙잡힌 뒤 끌려가기까지 (초)
 			BucketsPerJar = 2, -- 항아리 하나에 필요한 양동이 수
 			Traps = 0.7, -- 덫 개수 배율
+			HideRange = 12, -- 상자에 숨는 순간 귀신이 이 거리 안에 있으면 들킴 (스터드). 귀신이 빠른 난이도일수록 달려서 벌릴 수 있는 거리가 짧으므로 작게
 		},
-		Normal = { Name = "중간", GhostSpeed = 1.06, Awareness = 1, Lives = 2, Mash = 10, GrabTime = 4, BucketsPerJar = 3, Traps = 1 },
-		Hard = { Name = "어려움", GhostSpeed = 1.15, Awareness = 1.35, Lives = 2, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4 },
+		Normal = { Name = "중간", GhostSpeed = 1.06, Awareness = 1, Lives = 2, Mash = 10, GrabTime = 4, BucketsPerJar = 3, Traps = 1, HideRange = 12 },
+		Hard = { Name = "어려움", GhostSpeed = 1.15, Awareness = 1.35, Lives = 2, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4, HideRange = 8 },
 	},
 }
 
@@ -289,7 +290,7 @@ Config.Hut = {
 	HideGrass = true, -- 숨어 있는 동안 내 화면에서만 풀(Assets/Grass 로 심은 것)을 안 보이게 함
 	Clear = 10, -- 상자 둘레 이 거리 안에는 나무·풀을 심지 않음
 	PromptRange = 10, -- 숨기/나가기 단추가 뜨는 거리
-	SpotRange = 12, -- 들어가는 순간 귀신이 이 거리 안에 있으면 들킴 (쫓는 중이거나 둘레를 뒤지는 중일 때). 이보다 멀면 쫓기던 중이라도 숨을 수 있음. 크게 할수록 숨기 어려움
+	SpotRange = 12, -- (난이도별 값으로 덮어씀: Difficulty.Levels 의 HideRange) 들어가는 순간 귀신이 이 거리 안에 있으면 들킴 (쫓는 중이거나 둘레를 뒤지는 중일 때). 이보다 멀면 쫓기던 중이라도 숨을 수 있음. 크게 할수록 숨기 어려움
 	PeekRange = 50, -- 놓친 사람이 숨은 집이 이 거리 안이면 귀신이 그 상자까지 와서 틈으로 들여다봄
 	PeekTime = 4, -- 틈에 얼굴을 들이밀고 들여다보는 시간 (초). 그동안 랜턴을 켜거나 나오면 들킴
 	SnapTime = 1.0, -- 상자 앞에 도착한 뒤 이만큼 지나 알아챈 티를 냄 (고개가 뚝 꺾이며 얼굴을 확 들이댐). Gait.FoundPause + FoundFirst 와 맞출 것
