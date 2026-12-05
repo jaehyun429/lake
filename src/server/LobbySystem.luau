@@ -305,22 +305,22 @@ local function buildGuideBoard(parent: Instance)
 	end
 	-- 땅에 박은 기둥 두 개에 큰 판자를 건 표지판. 기둥이 판자 위아래로 조금씩 나와 있음
 	for _, x in { -6.9, 6.9 } do
-		part({ Name = "Post", Size = Vector3.new(0.7, 12.4, 0.7), CFrame = frame * CFrame.new(x, 6.2, 0.1), Color = WOOD, Material = Enum.Material.Wood })
+		part({ Name = "Post", Size = Vector3.new(0.7, 14.1, 0.7), CFrame = frame * CFrame.new(x, 7.05, 0.1), Color = WOOD, Material = Enum.Material.Wood })
 	end
 	local board = part({
 		Name = "Board",
-		Size = Vector3.new(13, 9, 0.3),
-		CFrame = frame * CFrame.new(0, 6.6, -0.2),
+		Size = Vector3.new(13, 10.7, 0.3), -- 높이 = 안내 줄 수에 맞춤 (제목 + 네 줄 + 붉은 글씨)
+		CFrame = frame * CFrame.new(0, 7.45, -0.2),
 		Color = Color3.fromRGB(104, 84, 60),
 		Material = Enum.Material.WoodPlanks,
 	})
 	-- 판자 위로 내민 등 (글씨를 비춤)
-	part({ Name = "LampArm", Size = Vector3.new(0.25, 0.25, 2.2), CFrame = frame * CFrame.new(0, 11.9, -1), Color = WOOD, Material = Enum.Material.Wood })
+	part({ Name = "LampArm", Size = Vector3.new(0.25, 0.25, 2.2), CFrame = frame * CFrame.new(0, 13.6, -1), Color = WOOD, Material = Enum.Material.Wood })
 	local lamp = part({
 		Name = "Lamp",
 		Shape = Enum.PartType.Ball,
 		Size = Vector3.new(0.7, 0.7, 0.7),
-		CFrame = frame * CFrame.new(0, 11.5, -2),
+		CFrame = frame * CFrame.new(0, 13.2, -2),
 		Color = Color3.fromRGB(255, 205, 140),
 		Material = Enum.Material.Neon,
 		CanCollide = false,

@@ -257,7 +257,8 @@
   "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "A luz da lanterna está vazando pela porta. Apague!",
   "숨었다. 랜턴을 끄고 숨을 죽여라.": "Você se escondeu. Apague a lanterna e prenda a respiração.",
   "문이 덜컹거린다... 나갈 수 없다!": "A porta está tremendo... Não dá para sair!",
-  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Você pode se esconder nas cabanas de palha à beira do caminho. Mas se o fantasma vir você entrar, ele quebra a porta e arrasta você para fora. Despiste-o antes de se esconder."
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Você pode se esconder nas cabanas de palha à beira do caminho. Mas se o fantasma vir você entrar, ele quebra a porta e arrasta você para fora. Despiste-o antes de se esconder.",
+  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 문을 부수고 끌어낸다.": "Dá para se esconder nas cabanas de palha à beira do caminho. Mas se ela vir você entrar, quebra a porta e arrasta você para fora."
  },
  "Notes": [
   {

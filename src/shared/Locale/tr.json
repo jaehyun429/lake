@@ -257,7 +257,8 @@
   "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Fener ışığı kapıdan sızıyor. Feneri kapat!",
   "숨었다. 랜턴을 끄고 숨을 죽여라.": "Saklandın. Feneri kapat ve nefesini tut.",
   "문이 덜컹거린다... 나갈 수 없다!": "Kapı sarsılıyor... Çıkamazsın!",
-  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama hayalet içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler. Önce izini kaybettir, sonra saklan."
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama hayalet içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler. Önce izini kaybettir, sonra saklan.",
+  "길가 초가집에 숨을 수 있다. 다만 그 여자가 보는 앞에서 들어가면 문을 부수고 끌어낸다.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama o kadın içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler."
  },
  "Notes": [
   {
