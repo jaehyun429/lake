@@ -15,7 +15,7 @@ local player = Players.LocalPlayer
 
 local Tide = {}
 local folder: Folder? = nil
-local rings: { { BasePart } } = {} -- 물결마다 고리를 이루는 조각들
+local rings: { { any } } = {} -- 물결마다 고리를 이루는 조각들
 local arms: { { Arm: BasePart, Hand: BasePart, Angle: number, Phase: number } } = {}
 local tint: ColorCorrectionEffect? = nil
 
@@ -54,35 +54,92 @@ local function ensure()
 	end
 end
 
-local function hideRing(ring: { BasePart })
+type Seg = { Part: BasePart, Mist: ParticleEmitter, Low: ParticleEmitter, Light: PointLight? }
+
+local function hideRing(ring: { Seg })
 	for _, seg in ring do
-		seg.Transparency = 1
+		seg.Mist.Enabled = false
+		seg.Low.Enabled = false
+		if seg.Light then
+			seg.Light.Enabled = false
+		end
 	end
 end
 
--- 고리 하나를 조각들로 그림 (안쪽 반지름 ~ 바깥 반지름)
-local function drawRing(index: number, inner: number, outer: number, now: number)
+-- 안개 입자: 조각(보이지 않는 얇은 판) 안 아무 데서나 피어올라 제자리에 남음. 판이 바깥으로 나아가므로 뒤에 띠가 남음
+local function emitter(parent: BasePart, low: boolean): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	e.Color = ColorSequence.new(T.Color, T.ColorDark)
+	e.LightEmission = if low then 0.25 else 0.5
+	e.LightInfluence = 0 -- 밤에도 제 색으로 보임
+	e.Size = if low
+		then NumberSequence.new({ NumberSequenceKeypoint.new(0, 9), NumberSequenceKeypoint.new(1, 16) })
+		else NumberSequence.new({ NumberSequenceKeypoint.new(0, 7), NumberSequenceKeypoint.new(0.4, 15), NumberSequenceKeypoint.new(1, 22) })
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, if low then T.Transparency - 0.15 else T.Transparency),
+		NumberSequenceKeypoint.new(0.7, if low then T.Transparency else T.Transparency + 0.15),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	e.Rotation = NumberRange.new(0, 360)
+	e.RotSpeed = NumberRange.new(-25, 25)
+	e.Speed = if low then NumberRange.new(0, 0.6) else NumberRange.new(0.5, 2.5)
+	e.SpreadAngle = Vector2.new(35, 35)
+	e.EmissionDirection = Enum.NormalId.Top
+	e.Acceleration = if low then Vector3.zero else Vector3.new(0, 0.6, 0)
+	e.Drag = 0.4
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	e.Enabled = false
+	e.Parent = parent
+	return e
+end
+
+-- 고리 하나: 물결의 앞머리를 따라 도는 보이지 않는 조각들이 안개를 피워 냄. 띠 두께는 입자가 남아 있는 시간으로 맞춤
+local function drawRing(index: number, inner: number, outer: number)
 	local ring = rings[index]
 	if not ring then
 		ring = {}
 		for i = 1, T.Segments do
-			ring[i] = part(Vector3.one, T.Color, Enum.Material.Neon, 1)
+			local p = part(Vector3.one, T.Color, Enum.Material.SmoothPlastic, 1)
+			local light: PointLight? = nil
+			if i % T.LightEvery == 0 then
+				local l = Instance.new("PointLight")
+				l.Color = T.LightColor
+				l.Range = T.LightRange
+				l.Brightness = T.LightBrightness
+				l.Shadows = false
+				l.Enabled = false
+				l.Parent = p
+				light = l
+			end
+			ring[i] = { Part = p, Mist = emitter(p, false), Low = emitter(p, true), Light = light }
 		end
 		rings[index] = ring
 	end
-	local mid = (inner + outer) / 2
-	local width = math.max(0.5, outer - inner)
-	-- 조각 길이는 바깥 둘레에 맞춰 살짝 겹치게
-	local length = 2 * outer * math.tan(math.pi / T.Segments) + 0.6
+	local i0 = index - 1
+	local life = (T.Width + T.WidthGrow * i0) / (T.Speed + T.SpeedGrow * i0) -- 입자가 남는 시간 = 띠 두께 ÷ 퍼지는 속도
+	local front = math.max(1, outer - 2)
+	local length = 2 * front * math.tan(math.pi / T.Segments) + 1
+	local fading = outer >= T.MaxRadius -- 끝까지 퍼졌으면 더 피우지 않고 남은 것만 스러짐
 	local c = M.LakeCenter
 	for i, seg in ring do
 		local a = (i - 0.5) / T.Segments * math.pi * 2
-		local pos = Vector3.new(c.X + math.cos(a) * mid, T.BaseY + T.Height / 2, c.Z + math.sin(a) * mid)
-		seg.Size = Vector3.new(length, T.Height, width)
-		seg.CFrame = CFrame.lookAt(pos, Vector3.new(c.X, pos.Y, c.Z))
-		-- 숨 쉬듯 일렁임
-		seg.Transparency = T.Transparency + 0.06 * math.sin(now * 2.3 + i * 0.9)
+		local pos = Vector3.new(c.X + math.cos(a) * front, T.BaseY + T.Height / 2, c.Z + math.sin(a) * front)
+		seg.Part.Size = Vector3.new(length, T.Height, 3)
+		seg.Part.CFrame = CFrame.lookAt(pos, Vector3.new(c.X, pos.Y, c.Z))
+		seg.Mist.Lifetime = NumberRange.new(life * 0.85, life * 1.1)
+		seg.Low.Lifetime = NumberRange.new(life * 0.9, life * 1.1)
+		seg.Mist.Rate = length * T.MistPerStud
+		seg.Low.Rate = length * T.MistPerStud * 0.6
+		seg.Mist.Enabled = not fading
+		seg.Low.Enabled = not fading
+		if seg.Light then
+			seg.Light.Enabled = not fading
+		end
 	end
+	local _ = inner
 end
 
 local function update()
@@ -104,7 +161,7 @@ local function update()
 	local used: { [number]: boolean } = {}
 	for _, w in waves do
 		used[w.Index + 1] = true
-		drawRing(w.Index + 1, w.Inner, w.Outer, now)
+		drawRing(w.Index + 1, w.Inner, w.Outer)
 	end
 	for index, ring in rings do
 		if not used[index] then

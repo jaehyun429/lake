@@ -674,11 +674,17 @@ Config.Tide = {
 	SlowMax = 0.45, -- 다 붙들렸을 때 줄어드는 이동 속도 비율
 	TakeTime = 1.4, -- 끌려 들어가는 시간 (초)
 	-- 아래는 보이는 모양 (내 화면에서만 그림)
-	Height = 7, -- 안개 띠의 높이 (스터드)
-	BaseY = -2, -- 안개 띠의 바닥 높이 (물 높이쯤)
+	Height = 5, -- 안개가 피어오르는 높이 (스터드). 입자가 커서 실제로는 더 높이 보임
+	BaseY = -1, -- 안개가 피어오르는 바닥 높이
 	Segments = 48, -- 고리 하나를 이루는 조각 수 (많을수록 둥글지만 무거움)
-	Color = Color3.fromRGB(120, 12, 20),
-	Transparency = 0.62, -- 안개의 투명도 (0 불투명 ~ 1 안 보임)
+	MistPerStud = 0.3, -- 고리 둘레 1스터드마다 초당 피우는 안개 입자 수 (짙기. 휴대폰에서 무거우면 줄임)
+	Color = Color3.fromRGB(165, 18, 28), -- 갓 피어난 안개
+	ColorDark = Color3.fromRGB(55, 4, 10), -- 스러져 가는 안개
+	Transparency = 0.5, -- 안개의 투명도 (0 불투명 ~ 1 안 보임)
+	LightEvery = 4, -- 조각 몇 개마다 붉은 빛을 하나씩 (땅이 붉게 물듦)
+	LightColor = Color3.fromRGB(255, 40, 40),
+	LightRange = 26,
+	LightBrightness = 1.6,
 	Arms = 6, -- 붙들렸을 때 발밑에서 솟는 팔의 수
 	ArmColor = Color3.fromRGB(150, 158, 165),
 }
