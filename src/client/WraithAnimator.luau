@@ -793,8 +793,8 @@ local function step(dt: number)
 		foundAt = nil
 	end
 	-- 고개가 크게 꺾인 직후부터 씨익 웃음
-	local grinFrom = Gait.FoundPause + Gait.FoundFirst + S.GrinDelay
-	updateGrin(r, if foundAt then math.clamp((now - foundAt - grinFrom) / S.GrinTime, 0, 1) else 0)
+	local grinFrom = Gait.FoundPause + Gait.FoundFirst + GS.GrinDelay
+	updateGrin(r, if foundAt then math.clamp((now - foundAt - grinFrom) / GS.GrinTime, 0, 1) else 0)
 	local killBefore = killWeight
 	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)
 	if kill then
