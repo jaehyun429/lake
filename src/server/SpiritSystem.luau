@@ -25,6 +25,7 @@ type Spirit = {
 	Target: Player?, -- 쫓는 사람, 또는 달라붙은 사람
 	Slot: number, -- 달라붙은 자리 (몸 둘레 몇 번째)
 	Seed: number,
+	Height: number, -- 몸의 높이 (메시와 임시 모습이 다름)
 	Ground: number, -- 마지막으로 잰 땅 높이
 	GroundAt: number,
 }
@@ -126,7 +127,7 @@ local function build(pos: Vector3): Spirit?
 		Parent = model,
 	})
 	model.PrimaryPart = root
-	local mesh = Assets.spawn("Spirit", model, { Height = S.Height, CanCollide = false, CanQuery = false, Anchored = false, Massless = true })
+	local mesh = Assets.spawn("Spirit", model, { Height = S.MeshHeight, CanCollide = false, CanQuery = false, Anchored = false, Massless = true })
 	if mesh then
 		-- 메시: 발밑을 루트에 맞추고 통째로 붙임
 		local size = mesh:GetExtentsSize()
@@ -160,6 +161,7 @@ local function build(pos: Vector3): Spirit?
 		Target = nil,
 		Slot = 0,
 		Seed = rng:NextNumber(0, 100),
+		Height = if mesh then S.MeshHeight else S.Height,
 		Ground = pos.Y,
 		GroundAt = 0,
 	}
@@ -333,7 +335,7 @@ function SpiritSystem.update(dt: number)
 			-- 땅속에서 서서히 솟음
 			local a = math.clamp(spirit.Timer / S.RiseTime, 0, 1)
 			setLook(spirit.Model, 1 - (1 - S.Transparency) * a)
-			place(spirit, spirit.Pos.Y - S.Height * (1 - a) * 0.8, 0)
+			place(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.8, 0)
 			if a >= 1 then
 				spirit.State = "Chasing"
 				spirit.Timer = 0
@@ -358,7 +360,7 @@ function SpiritSystem.update(dt: number)
 					local ny = spirit.Pos.Y + math.clamp(spirit.Ground - spirit.Pos.Y, -dt * 16, dt * 16)
 					spirit.Pos = Vector3.new(nx, ny, nz)
 				end
-				place(spirit, spirit.Pos.Y + S.Hover + bob, -8)
+				place(spirit, spirit.Pos.Y + S.Hover + bob, if spirit.Height == S.Height then -8 else 0)
 				if d <= S.AttachRange and math.abs(root.Position.Y - 3 - spirit.Pos.Y) < 9 then
 					-- 달라붙음
 					local n = attached(target)
@@ -391,7 +393,7 @@ function SpiritSystem.update(dt: number)
 				local feet = root.Position - Vector3.new(0, 3, 0)
 				spirit.Pos = feet + off
 				spirit.Look = flat(root.Position - spirit.Pos)
-				place(spirit, feet.Y - S.Height * S.ClingSink + bob * 0.4, -22)
+				place(spirit, feet.Y - spirit.Height * S.ClingSink + bob * 0.4, if spirit.Height == S.Height then -22 else -6)
 				if attached(target) >= S.MaxAttached and not taking[target] then
 					take(target, root, hum)
 				end
