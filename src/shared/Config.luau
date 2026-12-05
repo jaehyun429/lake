@@ -78,7 +78,7 @@ Config.Difficulty = {
 	Levels = {
 		Easy = {
 			Name = "쉬움",
-			GhostSpeed = 0.96, -- 귀신 추격 속도 배율 (기본 16.5 에 곱함. 걷기 14, 달리기 21)
+			GhostSpeed = 0.96, -- 귀신 추격 속도 배율 (기본 17 에 곱함. 걷기 14, 달리기 21)
 			Awareness = 0.75, -- 발각 게이지가 차는 속도 배율
 			Lives = 3, -- 스스로 뿌리칠 수 있는 횟수
 			Mash = 8, -- 뿌리치는 데 필요한 연타 수
@@ -96,7 +96,7 @@ Config.Player = {
 	SprintSpeed = 21,
 	CarrySpeedMult = 0.7, -- 양동이 들면 70%
 	TrapSlowTime = 3.0, -- 덫 밟은 뒤 발이 묶이는 시간(초)
-	SprintStaminaTime = 5.0, -- 쉬지 않고 달릴 수 있는 시간(초)
+	SprintStaminaTime = 4.5, -- 쉬지 않고 달릴 수 있는 시간(초)
 	SprintRegenTime = 7.0, -- 0 에서 가득 차는 데 걸리는 시간(초)
 	SprintMinToStart = 0.25, -- 바닥난 뒤 다시 달리려면 이만큼(비율) 회복돼야 함
 }
@@ -146,7 +146,7 @@ Config.Awareness = {
 
 -- 귀신 (사냥꾼)
 Config.Ghost = {
-	HuntSpeed = 16.5, -- 걷기(14)보다 빠르고 달리기(21)보다 느림. 양동이 들면 못 도망침 → 버려야 함
+	HuntSpeed = 17, -- 걷기(14)보다 빠르고 달리기(21)보다 느림. 양동이 들면 못 도망침 → 버려야 함
 	ReturnSpeed = 11,
 	SearchTime = 6, -- 마지막 목격 지점에서 두리번거리는 시간
 	InvestigateSpeed = 9, -- 물소리를 듣고 살피러 갈 때 속도 (걷기 14 보다 느림: 다 긷고 자리를 뜰 시간은 있음)
@@ -180,7 +180,7 @@ Config.Ghost = {
 -- 호수 가운데 버드나무 뿌리에 묶으면 봉인
 Config.Relic = {
 	CalmSpeedMult = 0.55, -- 항아리를 다 채운 뒤 귀신 속도 배율 (느려짐)
-	FrenzySpeedMult = 1.1, -- 배냇저고리를 찾은 뒤 귀신 속도 배율. 랜턴을 꺼도 쫓아옴
+	FrenzySpeedMult = 1.07, -- 배냇저고리를 찾은 뒤 귀신 속도 배율. 랜턴을 꺼도 쫓아옴
 	DigSpots = 5, -- 돌탑 둘레 흙무더기 수 (그중 하나에 묻혀 있음)
 	DigRadius = { 8, 13 }, -- 돌탑 중심에서 흙무더기까지 거리 범위
 	DigTime = 3, -- 한 곳을 파는 시간 (초, 누르고 있기)
