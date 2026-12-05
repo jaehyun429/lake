@@ -59,7 +59,7 @@ end
 ---------------------------------------------------------------- 생김새
 local function setLook(model: Model, alpha: number)
 	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and d.Name ~= "SpiritRoot" then
+		if d:IsA("BasePart") and d.Name ~= "SpiritRoot" and string.sub(d.Name, 1, 5) ~= "Pivot" then
 			d.Transparency = alpha
 		end
 	end
@@ -134,6 +134,29 @@ local function build(pos: Vector3): Spirit?
 		local size = mesh:GetExtentsSize()
 		mesh:PivotTo(root.CFrame * CFrame.Angles(0, math.rad(S.MeshYaw), 0) * CFrame.new(0, size.Y / 2, 0))
 		Assets.weldTo(mesh, root)
+		-- 몸통·두 팔로 나뉜 메시면 팔은 어깨에 관절로 붙임 (클라이언트의 SpiritAnimator 가 번갈아 휘저음).
+		-- 어깨 자리는 메시에 함께 들어 있는 작은 표시 조각(PivotL/PivotR)의 위치
+		for _, side in { "L", "R" } do
+			local arm = mesh:FindFirstChild("Arm" .. side, true)
+			local pivot = mesh:FindFirstChild("Pivot" .. side, true)
+			if pivot and pivot:IsA("BasePart") then
+				pivot.Transparency = 1
+			end
+			if arm and arm:IsA("BasePart") and pivot and pivot:IsA("BasePart") then
+				local weld = arm:FindFirstChildOfClass("WeldConstraint")
+				if weld then
+					weld:Destroy()
+				end
+				local at = CFrame.new(pivot.Position) * root.CFrame.Rotation
+				local motor = Instance.new("Motor6D")
+				motor.Name = "Shoulder" .. side
+				motor.Part0 = root
+				motor.Part1 = arm
+				motor.C0 = root.CFrame:ToObjectSpace(at)
+				motor.C1 = arm.CFrame:ToObjectSpace(at)
+				motor.Parent = root
+			end
+		end
 		for _, d in mesh:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.CastShadow = false
@@ -151,6 +174,8 @@ local function build(pos: Vector3): Spirit?
 	light.Shadows = false
 	light.Parent = root
 	setLook(model, 1)
+	local seed = rng:NextNumber(0, 100)
+	model:SetAttribute("Seed", seed)
 	model.Parent = parent
 	return {
 		Model = model,
@@ -161,7 +186,7 @@ local function build(pos: Vector3): Spirit?
 		Timer = 0,
 		Target = nil,
 		Slot = 0,
-		Seed = rng:NextNumber(0, 100),
+		Seed = seed,
 		Height = if mesh then S.MeshHeight else S.Height,
 		Mesh = mesh ~= nil,
 		Ground = pos.Y,
@@ -274,7 +299,7 @@ end
 -- 메시 원령이 기는 자세: 앞으로 기울여 손을 땅에 대고, 박자에 맞춰 뒤뚱거리며 내려앉음. beat = 끌어당기기 박자의 위상 (0~1)
 local function placeCrawl(spirit: Spirit, groundY0: number, beat: number, strength: number)
 	local pull = math.sin(beat * math.pi * 2)
-	local side = math.sin((beat + spirit.Seed) * math.pi) -- 한 번은 왼쪽, 한 번은 오른쪽
+	local side = math.sin(beat * math.pi) -- 한 번은 왼쪽, 한 번은 오른쪽 (두 박자에 한 바퀴. 팔 동작과 같은 박자)
 	place(
 		spirit,
 		groundY0 + spirit.Height * S.CrawlLift - math.max(0, pull) * S.CrawlDip * strength,
@@ -351,7 +376,7 @@ function SpiritSystem.update(dt: number)
 			setLook(spirit.Model, 1 - (1 - S.Transparency) * a)
 			if spirit.Mesh then
 				-- 땅을 헤집고 기어 나옴
-				placeCrawl(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.9, a * 0.5, a)
+				placeCrawl(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.9, now / S.CrawlBeat + spirit.Seed, a)
 			else
 				place(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.8, 0)
 			end
@@ -368,7 +393,7 @@ function SpiritSystem.update(dt: number)
 				local to = flat(root.Position - spirit.Pos)
 				local d = to.Magnitude
 				-- 메시 원령은 팔로 몸을 끌어당기듯: 확 나아갔다 멈칫하기를 되풀이 (평균 속도는 같음)
-				local beat = (spirit.Timer / S.CrawlBeat + spirit.Seed) % 1
+				local beat = now / S.CrawlBeat + spirit.Seed -- 클라이언트의 팔 동작과 같은 박자 (서버 시각 기준)
 				local pace = if spirit.Mesh then 1 + S.CrawlSurge * math.sin(beat * math.pi * 2) else 1
 				if d > 0.05 then
 					local dir = to.Unit
@@ -391,6 +416,7 @@ function SpiritSystem.update(dt: number)
 					-- 달라붙음
 					local n = attached(target)
 					spirit.State = "Clinging"
+					spirit.Model:SetAttribute("Cling", true)
 					spirit.Timer = 0
 					spirit.Slot = n
 					publish(target)
@@ -422,7 +448,7 @@ function SpiritSystem.update(dt: number)
 				spirit.Look = flat(root.Position - spirit.Pos)
 				if spirit.Mesh then
 					-- 땅에 엎드린 채 두 손으로 다리를 붙들고 버둥거림
-					placeCrawl(spirit, feet.Y, (now * 1.6 + spirit.Seed) % 1, 0.6)
+					placeCrawl(spirit, feet.Y, (now / S.CrawlBeat + spirit.Seed) * 1.7, 0.6)
 				else
 					place(spirit, feet.Y - spirit.Height * S.ClingSink + bob * 0.4, -22)
 				end

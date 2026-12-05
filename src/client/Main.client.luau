@@ -23,6 +23,7 @@ local Localizer = require(script.Parent.Localizer)
 local TouchControls = require(script.Parent.TouchControls)
 local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
+local SpiritAnimator = require(script.Parent.SpiritAnimator)
 
 local player = Players.LocalPlayer
 local grabbed = false
@@ -42,6 +43,7 @@ Ambience.init()
 WraithAnimator.init()
 Weather.init()
 BloodMoon.init()
+SpiritAnimator.init()
 
 local function send(kind: string, data: any?)
 	toServer:FireServer(kind, data)

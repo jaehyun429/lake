@@ -106,7 +106,7 @@ Rojo 연결이 안 되면 `rojo build -o Deadlake.rbxl` 로 만든 파일을 Stu
 | `Pagoda.obj` | 서쪽 돌탑의 큰 석탑 (있으면 파트 돌탑 대신 사용, 둘레 작은 돌탑은 그대로) | 17,640 |
 | `Basin.obj` | 건너편 제단의 돌 수반 (있으면 그 제단은 항아리 대신 수반에 물을 부음) | 13,720 |
 | `Gate.obj` | 출구 대문 (실제 한국식 대문 스캔. 있으면 파트로 지은 문 대신 사용. 이름은 `Gate`) | 19,110 |
-| `Spirit.obj` | 탈출 단계의 원령 (얼굴 없는 검은 형체. 있으면 파트로 만든 임시 모습 대신 사용. 이름에 `Spirit` 이 들어가면 됨) | 8,000 |
+| `Spirit.obj` | 탈출 단계의 원령 (얼굴 없는 검은 형체). 몸통 `Body` 와 두 팔 `ArmL`·`ArmR`, 어깨 자리를 표시하는 작은 조각 `PivotL`·`PivotR` 로 나뉘어 있음: 가져온 모델을 통째로 `Assets` 에 넣을 것 (이름에 `Spirit`). 있으면 파트로 만든 임시 모습 대신 사용 | 13,000 |
 
 1. Studio 상단 **Home → Import 3D** 로 `.obj` 를 하나씩 가져옵니다 (텍스처는 같은 폴더의 `.png` 를 자동으로 읽음).
 2. Workspace 에 들어온 모델을 **ReplicatedStorage → DeadLake → Assets** 로 드래그합니다. 이름은 파일명 그대로면 됩니다.
