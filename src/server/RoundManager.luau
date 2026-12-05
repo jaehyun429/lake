@@ -59,6 +59,9 @@ local spawnIndex = 0
 local function setPhase(p: string)
 	phase = p
 	gs:SetAttribute("Phase", p)
+	if p ~= "Escape" then
+		gs:SetAttribute("TideStart", nil) -- 붉은 안개는 탈출 단계에서만 (TideSystem)
+	end
 end
 
 local function setTime(t: number)
@@ -312,6 +315,11 @@ local function beginEscape()
 	setObjective("캠프의 문으로 탈출하자")
 	Net.notifyAll("귀신이 봉인됐습니다! 출구 문이 열립니다. 캠프의 문으로 탈출하세요!", 6)
 	Net.broadcast("Sfx", "Gate")
+	if Config.Tide.Enabled then
+		-- 풀려난 원령들: 호수에서 붉은 안개가 물결처럼 퍼져 나옴
+		gs:SetAttribute("TideStart", workspace:GetServerTimeNow())
+		Net.notifyAll("호수에서 붉은 안개가 밀려온다! 닿으면 원령에게 붙들린다. 앞서 달리거나 뚫고 지나가라!", 6)
+	end
 end
 
 local function sealGhost()
@@ -758,6 +766,19 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "Default", false)
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyWall", false)
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyPlayer", true)
+	-- 테스트: 관리자가 U 를 누르면 봉인 장면부터 탈출 단계로 건너뜀 (붉은 안개를 바로 시험하는 용도)
+	Net.on("EscapeTest", function(player)
+		if not require(script.Parent.AdminSystem).isAdmin(player) then
+			return
+		end
+		if phase ~= "Playing" then
+			Net.notify(player, "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.", 3)
+			return
+		end
+		player:SetAttribute("AdminUsed", true) -- 이번 판의 탈출 기록은 명예의 전당에 올리지 않음
+		Net.notify(player, "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.", 3)
+		sealGhost()
+	end)
 	setPhase("Waiting")
 	gs:SetAttribute("TimeLeft", 0)
 	gs:SetAttribute("Buckets", 0)

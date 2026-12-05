@@ -17,6 +17,7 @@ local StatsSystem = require(script.Parent.StatsSystem)
 local ReviveSystem = require(script.Parent.ReviveSystem)
 local AntiCheat = require(script.Parent.AntiCheat)
 local HutSystem = require(script.Parent.HutSystem)
+local TideSystem = require(script.Parent.TideSystem)
 
 local map = MapBuilder.build()
 
@@ -80,6 +81,7 @@ if ReviveSystem.enabled() then
 	RoundManager.offerRevive = ReviveSystem.offer
 	RoundManager.revivePending = ReviveSystem.pending
 end
+TideSystem.init({ onTaken = RoundManager.onPlayerDied })
 RoundManager.init(map, WaterSystem, GhostSystem, NoteSystem, RelicSystem)
 -- 방(멍석)은 로비 서버에만 깖. 팀 전용 서버에서는 들어오는 대로 시작
 if not RoundManager.isMatchServer() then
@@ -94,6 +96,7 @@ RunService.Heartbeat:Connect(function(dt)
 	WaterSystem.update(dt)
 	GhostSystem.update(dt)
 	HutSystem.update(dt)
+	TideSystem.update(dt)
 	StaminaSystem.update(dt)
 	AntiCheat.update(dt)
 end)

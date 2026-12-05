@@ -258,7 +258,12 @@
   "길가의 나무 상자에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 숨으면 상자를 뜯고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Puedes esconderte en los cajones de madera junto al camino. Pero si el fantasma te ve esconderte, destroza el cajón y te saca a rastras. Despístalo primero y luego escóndete.",
   "길가의 나무 상자에 숨을 수 있다. 다만 그 여자가 보는 앞에서 숨으면 상자를 뜯고 끌어낸다.": "Puedes esconderte en los cajones de madera junto al camino. Pero si ella te ve esconderte, destroza el cajón y te saca a rastras.",
   "숨었다. 숨을 죽여라.": "Estás escondido. Contén la respiración.",
-  "상자 안에서는 랜턴을 켤 수 없다.": "No puedes encender el farol dentro del cajón."
+  "상자 안에서는 랜턴을 켤 수 없다.": "No puedes encender el farol dentro del cajón.",
+  "호수에서 붉은 안개가 밀려온다! 닿으면 원령에게 붙들린다. 앞서 달리거나 뚫고 지나가라!": "¡Una niebla roja avanza desde el lago! Si te toca, los espíritus te atrapan. ¡Corre por delante o atraviésala!",
+  "원령들이 발목을 붙든다! 안개에서 벗어나라!": "¡Los espíritus te agarran los tobillos! ¡Sal de la niebla!",
+  "%s님이 원령들에게 끌려갔습니다...": "Los espíritus se llevaron a {1}...",
+  "판이 진행 중일 때만 탈출 단계로 건너뛸 수 있습니다.": "Solo puedes saltar a la fase de escape durante una partida.",
+  "테스트: 봉인 장면부터 탈출 단계로 건너뜁니다.": "Prueba: saltando a la fase de escape desde la escena del sellado."
  },
  "Notes": [
   {

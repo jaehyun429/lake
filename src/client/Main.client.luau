@@ -23,6 +23,7 @@ local Localizer = require(script.Parent.Localizer)
 local TouchControls = require(script.Parent.TouchControls)
 local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
+local Tide = require(script.Parent.Tide)
 
 local player = Players.LocalPlayer
 local grabbed = false
@@ -42,6 +43,7 @@ Ambience.init()
 WraithAnimator.init()
 Weather.init()
 BloodMoon.init()
+Tide.init()
 
 local function send(kind: string, data: any?)
 	toServer:FireServer(kind, data)
@@ -776,6 +778,14 @@ ContextActionService:BindAction("DeadLakeEndingTest", function(_, state, input)
 	end
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.L, Enum.KeyCode.O)
+
+-- 탈출 단계 바로 시험: U. 서버가 허용된 사람(Studio 에서는 누구나)인지 확인한 뒤 봉인 장면부터 탈출 단계로 건너뜀
+ContextActionService:BindAction("DeadLakeEscapeTest", function(_, state)
+	if state == Enum.UserInputState.Begin then
+		send("EscapeTest")
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.U)
 
 -- 관리자(테스트) 모드: P. 서버가 허용된 사람인지 확인한 뒤 Admin 속성을 바꿈
 ContextActionService:BindAction("DeadLakeAdmin", function(_, state)
