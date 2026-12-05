@@ -246,7 +246,18 @@
   "취소": "İptal",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1}, {2} adlı oyuncuyu kurtardı! (Kalan kurtarma: {3})",
   "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} yakalandı! Kurtarma hakkı bitti, artık kurtarılamaz.",
-  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Satın alma işleniyor. Lütfen biraz bekle."
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Satın alma işleniyor. Lütfen biraz bekle.",
+  "숨기": "Saklan",
+  "나가기": "Çık",
+  "초가집": "Saz damlı kulübe",
+  "문밖에 무언가 서 있다...": "Kapının dışında bir şey duruyor...",
+  "문이 부서져 더는 숨을 수 없다.": "Kapı kırıldı. Artık burada saklanamazsın.",
+  "누군가 이미 안에 숨어 있다.": "İçeride zaten biri saklanıyor.",
+  "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...": "Hayalet içeri girdiğini gördü! Kapı dayanmayacak...",
+  "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Fener ışığı kapıdan sızıyor. Feneri kapat!",
+  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Saklandın. Feneri kapat ve nefesini tut.",
+  "문이 덜컹거린다... 나갈 수 없다!": "Kapı sarsılıyor... Çıkamazsın!",
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Yol kenarındaki saz damlı kulübelere saklanabilirsin. Ama hayalet içeri girdiğini görürse kapıyı kırıp seni dışarı sürükler. Önce izini kaybettir, sonra saklan."
  },
  "Notes": [
   {

@@ -101,6 +101,11 @@ local function allowed(pos: Vector3, rule: any, segments: { { Vector3 } }): bool
 	if pos.Z > M.GatePosition.Z - 10 and math.abs(pos.X - M.GatePosition.X) < 14 then
 		return false
 	end
+	for _, site in Config.Hut.Sites do
+		if (flat(pos) - flat(site.Position)).Magnitude < Config.Hut.Clear then
+			return false
+		end
+	end
 	return pathDistance(pos, segments) >= rule.PathClear
 end
 

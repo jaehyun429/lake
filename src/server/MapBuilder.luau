@@ -11,6 +11,7 @@ local TreeBuilder = require(script.Parent.TreeBuilder)
 local Assets = require(script.Parent.Assets)
 local Foliage = require(script.Parent.Foliage)
 local ShrineBuilder = require(script.Parent.ShrineBuilder)
+local HutBuilder = require(script.Parent.HutBuilder)
 
 local M = Config.Map
 local MapBuilder = {}
@@ -55,6 +56,7 @@ export type MapInfo = {
 	Folder: Folder,
 	Stations: { Station },
 	Shrines: { Shrine },
+	Huts: { HutBuilder.Hut }, -- 숨는 초가집
 	PathSegments: { { Vector3 } }, -- {a, b} 덫 배치용 길 중심선
 	GatePanel: BasePart,
 	Gate: any,
@@ -843,6 +845,11 @@ local function buildForest(folder: Folder)
 		if ok and pos.Z > M.GatePosition.Z - 8 and math.abs(pos.X) < 14 then
 			ok = false -- 문 뒤의 길 비워둠
 		end
+		for _, site in Config.Hut.Sites do
+			if (flat(pos) - flat(site.Position)).Magnitude < Config.Hut.Clear then
+				ok = false
+			end
+		end
 		if ok then
 			for _, seg in pathSegments do
 				local a2, b2 = seg[1], seg[2]
@@ -935,6 +942,13 @@ function MapBuilder.build(): MapInfo
 	buildShrines(folder, info)
 	buildGate(folder, info)
 	buildStations(folder, info)
+	info.Huts = {}
+	local hutFolder = Instance.new("Folder")
+	hutFolder.Name = "Huts"
+	hutFolder.Parent = folder
+	for i, site in Config.Hut.Sites do
+		table.insert(info.Huts, HutBuilder.build(hutFolder, i, site.Position, site.Face))
+	end
 
 	-- 길: 캠프 → 각 물가, 각 물가 → 가장 가까운 사당, 사당끼리 호수를 도는 고리, 캠프 → 출구.
 	-- (숲보다 먼저 만들어 나무가 길을 피하게)

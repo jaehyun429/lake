@@ -246,7 +246,18 @@
   "취소": "Anuluj",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} ratuje {2}! (Pozostałe ratunki: {3})",
   "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} został złapany! Ratunki się skończyły – nie da się już pomóc.",
-  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Przetwarzanie zakupu. Poczekaj chwilę."
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Przetwarzanie zakupu. Poczekaj chwilę.",
+  "숨기": "Ukryj się",
+  "나가기": "Wyjdź",
+  "초가집": "Chata kryta strzechą",
+  "문밖에 무언가 서 있다...": "Coś stoi za drzwiami...",
+  "문이 부서져 더는 숨을 수 없다.": "Drzwi są wyłamane. Tu już się nie ukryjesz.",
+  "누군가 이미 안에 숨어 있다.": "Ktoś już się tu ukrywa.",
+  "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...": "Duch widział, jak wchodzisz! Drzwi nie wytrzymają...",
+  "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Światło latarni przebija przez drzwi. Zgaś ją!",
+  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Jesteś w ukryciu. Zgaś latarnię i wstrzymaj oddech.",
+  "문이 덜컹거린다... 나갈 수 없다!": "Drzwi się trzęsą... Nie możesz wyjść!",
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Możesz ukryć się w chatach przy ścieżce. Ale jeśli duch zobaczy, jak wchodzisz, wyłamie drzwi i wyciągnie cię na zewnątrz. Najpierw go zgub, potem się ukryj."
  },
  "Notes": [
   {

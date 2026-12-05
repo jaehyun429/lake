@@ -561,6 +561,14 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 			Effects.flash(0.2, total - stare)
 			Effects.dragBlackout(total - stare)
 		end)
+	elseif kind == "HutKnock" then
+		-- 숨은 집의 문을 귀신이 들이받음 (Last = 문이 부서짐)
+		if data.Last then
+			Effects.shake(0.7, 12)
+			Effects.flash(0.45, 0.6)
+		else
+			Effects.shake(0.35, 7)
+		end
 	elseif kind == "Lantern" then
 		playUi(Config.Sounds.Click, 0.5, if data.On then 1.1 else 0.95)
 	elseif kind == "Trapped" then

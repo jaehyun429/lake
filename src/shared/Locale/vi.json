@@ -246,7 +246,18 @@
   "취소": "Hủy",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} đã cứu {2}! (Còn {3} lần cứu)",
   "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} đã bị bắt! Đã hết lượt cứu nên không thể cứu nữa.",
-  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Đang xử lý giao dịch. Vui lòng chờ giây lát."
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Đang xử lý giao dịch. Vui lòng chờ giây lát.",
+  "숨기": "Trốn",
+  "나가기": "Ra ngoài",
+  "초가집": "Nhà tranh",
+  "문밖에 무언가 서 있다...": "Có thứ gì đó đang đứng ngoài cửa...",
+  "문이 부서져 더는 숨을 수 없다.": "Cửa đã vỡ. Không thể trốn ở đây nữa.",
+  "누군가 이미 안에 숨어 있다.": "Đã có người trốn bên trong.",
+  "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...": "Con ma đã thấy bạn vào! Cánh cửa sẽ không trụ nổi...",
+  "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Ánh đèn lọt qua khe cửa. Tắt đèn đi!",
+  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Bạn đã trốn. Tắt đèn và nín thở.",
+  "문이 덜컹거린다... 나갈 수 없다!": "Cửa đang rung bần bật... Không ra được!",
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Bạn có thể trốn trong những ngôi nhà tranh ven đường. Nhưng nếu con ma thấy bạn vào, nó sẽ phá cửa và lôi bạn ra. Hãy cắt đuôi nó rồi mới trốn."
  },
  "Notes": [
   {

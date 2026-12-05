@@ -246,7 +246,18 @@
   "취소": "Abbrechen",
   "%s님이 %s님을 구조했습니다! (남은 구조 %d번)": "{1} hat {2} gerettet! (Rettungen übrig: {3})",
   "%s님이 붙잡혔습니다! 구조 횟수를 다 써서 더는 구조할 수 없습니다.": "{1} wurde gepackt! Keine Rettungen mehr übrig – Hilfe ist nicht mehr möglich.",
-  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Dein Kauf wird verarbeitet. Bitte einen Moment warten."
+  "결제를 처리하는 중입니다. 잠시만 기다려 주세요.": "Dein Kauf wird verarbeitet. Bitte einen Moment warten.",
+  "숨기": "Verstecken",
+  "나가기": "Rausgehen",
+  "초가집": "Strohhütte",
+  "문밖에 무언가 서 있다...": "Etwas steht draußen vor der Tür...",
+  "문이 부서져 더는 숨을 수 없다.": "Die Tür ist kaputt. Hier kannst du dich nicht mehr verstecken.",
+  "누군가 이미 안에 숨어 있다.": "Drinnen versteckt sich schon jemand.",
+  "귀신이 들어가는 것을 봤다! 문이 버티지 못한다...": "Der Geist hat dich hineingehen sehen! Die Tür hält nicht...",
+  "랜턴 불빛이 문틈으로 새어 나간다. 랜턴을 꺼라!": "Das Laternenlicht dringt durch die Tür. Mach sie aus!",
+  "숨었다. 랜턴을 끄고 숨을 죽여라.": "Du bist versteckt. Laterne aus und Atem anhalten.",
+  "문이 덜컹거린다... 나갈 수 없다!": "Die Tür rüttelt... Du kommst nicht raus!",
+  "길가의 초가집에 숨을 수 있습니다. 하지만 귀신이 보는 앞에서 들어가면 문을 부수고 끌어냅니다. 따돌린 뒤에 숨으세요.": "Du kannst dich in den Strohhütten am Weg verstecken. Sieht der Geist dich aber hineingehen, bricht er die Tür auf und zerrt dich heraus. Erst abhängen, dann verstecken."
  },
  "Notes": [
   {

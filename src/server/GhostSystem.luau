@@ -14,6 +14,7 @@ local GhostBuilder = require(script.Parent.GhostBuilder)
 local G = Config.Ghost
 local A = Config.Awareness
 local M = Config.Map
+local H = Config.Hut
 local FEET = GhostBuilder.FEET -- 몸통 중심에서 발까지
 
 type PState = {
@@ -31,6 +32,7 @@ type PState = {
 	SafeLeft: number?, -- 모닥불이 이 사람을 지켜 줄 수 있는 남은 시간 (초). 캠프에 머물면 줄고, 떠나 있으면 다시 참
 	SafeWarned: boolean?,
 	Lifted: boolean?, -- 마지막 순간 귀신 손에 들어 올려져 있는 중
+	Spotted: boolean?, -- 초가집에 들어가는 것을 귀신이 봤음: 숨어 있어도 찾아와 문을 부숨
 }
 
 local GhostSystem = {}
@@ -43,6 +45,13 @@ local ctx: {
 	relicCarrier: () -> Player?,
 	dropBucket: (Player, boolean?) -> (),
 	onPlayerDragged: (Player) -> (),
+	-- 숨는 초가집 (HutSystem)
+	hutOf: (Player) -> any?,
+	hutKnock: (any, number) -> (),
+	hutLock: (any, boolean) -> (),
+	hutBreak: (any) -> (),
+	hutRelease: (Player) -> (),
+	hutEject: (Player, boolean?) -> (),
 }
 local states: { [Player]: PState } = {}
 local body: Model
@@ -65,6 +74,10 @@ local nextSubmerge = 0
 local shopSleepUntil = 0
 local sealedAt = 0 -- 봉인된 때 (소멸 장면 동안에는 물에 가라앉지 않고 떠 있음)
 local sealed = false
+local lastPerceived: { [Player]: boolean } = {} -- 바로 앞 프레임에 귀신이 알아챈 사람들
+local gHut: any = nil -- 문 앞에 서 있거나(Peeking) 문을 부수는(Breaking) 집
+local gHutStage = 0 -- Peeking: 0 가는 중, 1 문 앞에 섬 / Breaking: 1 노려보고 들이받음, 2 끌어냄
+local gKnocks = 0
 local mood = "Normal" -- Normal | Calm(항아리를 다 채운 뒤 느려짐) | Frenzy(배냇저고리를 파낸 뒤 폭주: 랜턴을 꺼도 쫓아옴)
 
 local function huntSpeed(): number
@@ -235,6 +248,110 @@ local function startReturn()
 	gTarget = nil
 	gLastKnown = nil
 	Net.broadcast("Hunt", { State = "Returning" })
+end
+
+---------------------------------------------------------------- 숨는 초가집
+-- 문을 부수던 중에 다른 일(봉인, 잠듦, 판 끝)이 생기면 정리. 이미 문이 부서져 끌려 나오던 사람은 밖에 세워 줌
+local function cancelHut()
+	local hut = gHut
+	if hut and gState == "Breaking" then
+		ctx.hutLock(hut, false)
+		if gHutStage == 2 and gTarget then
+			ctx.hutEject(gTarget, true)
+		end
+	end
+	gHut = nil
+	gHutStage = 0
+end
+
+-- 놓친 사람이 숨은 집 문 앞으로 가서 한동안 서서 들여다봄. 그동안 들키지 않으면 둘레를 뒤지다 돌아감
+local function startPeek(hut: any)
+	gState = "Peeking"
+	gTarget = nil
+	gHut = hut
+	gHutStage = 0
+	gTimer = H.PeekTime
+	Net.broadcast("Hunt", { State = "Searching" })
+end
+
+-- 들어가는 것을 본 집: 문 앞에 서서 노려본 뒤 문을 들이받아 부수고 끌어냄
+local function startBreak(player: Player, hut: any)
+	gState = "Breaking"
+	gTarget = player
+	gHut = hut
+	gHutStage = 1
+	gTimer = 0
+	gKnocks = 0
+	gPos = Vector3.new(hut.Front.X, gPos.Y, hut.Front.Z)
+	ctx.hutLock(hut, true)
+end
+
+-- 누군가 초가집에 들어가려는 순간(아직 밖에 있음) 불림. 귀신이 그것을 봤으면 true
+function GhostSystem.onHide(player: Player): boolean
+	local s = getState(player)
+	local root = PlayerState.getRoot(player)
+	local d = if root then hdist(gPos, root.Position) else math.huge
+	local spotted = false
+	if not sealed and workspace:GetServerTimeNow() >= shopSleepUntil and not PlayerState.isAdmin(player) then
+		if mood == "Frenzy" then
+			spotted = true -- 폭주 중에는 숨을 수 없음
+		elseif gState == "Hunting" then
+			spotted = lastPerceived[player] == true and d < H.SpotRange
+		elseif gState == "Stunned" or gState == "Searching" or gState == "Peeking" then
+			spotted = d < G.HearRange
+		end
+	end
+	s.Spotted = spotted
+	return spotted
+end
+
+function GhostSystem.onLeave(player: Player)
+	local s = states[player]
+	if s then
+		s.Spotted = false
+	end
+end
+
+-- 알아챈 사람 가운데 가장 가까운 사람을 쫓기 시작. 쫓기 시작했으면 true
+local function huntNearest(perceived: { [Player]: boolean }): boolean
+	local bestP: Player? = nil
+	local bestD = math.huge
+	for player, seen in perceived do
+		if seen and getState(player).Immune <= 0 then
+			local r = PlayerState.getRoot(player)
+			if r then
+				local d = hdist(gPos, r.Position)
+				if d < bestD then
+					bestD = d
+					bestP = player
+				end
+			end
+		end
+	end
+	local r = bestP and PlayerState.getRoot(bestP)
+	if bestP and r then
+		startHunt(bestP, r.Position)
+		return true
+	end
+	return false
+end
+
+-- 귀신이 초가집 안으로 파고들지 않게 벽 밖으로 밀어냄
+local function avoidHuts()
+	for _, hut in map.Huts or {} do
+		local l = hut.Frame:PointToObjectSpace(Vector3.new(gPos.X, hut.Frame.Position.Y, gPos.Z))
+		local mx, mz = hut.HalfW + 1.5, hut.HalfD + 1.5
+		if math.abs(l.X) < mx and math.abs(l.Z) < mz then
+			local out: Vector3
+			if mx - math.abs(l.X) < mz - math.abs(l.Z) then
+				out = Vector3.new(if l.X < 0 then -mx else mx, 0, l.Z)
+			else
+				out = Vector3.new(l.X, 0, if l.Z < 0 then -mz else mz)
+			end
+			local w = hut.Frame:PointToWorldSpace(out)
+			gPos = Vector3.new(w.X, gPos.Y, w.Z)
+		end
+	end
 end
 
 -- 덫 등 외부 경보
@@ -491,6 +608,7 @@ end
 
 ---------------------------------------------------------------- 봉인
 function GhostSystem.seal()
+	cancelHut()
 	sealed = true
 	sealedAt = os.clock()
 	gState = "Sealed"
@@ -524,8 +642,11 @@ function GhostSystem.resetAll()
 	shopSleepUntil = 0
 	ReplicatedStorage.DeadLake.GameState:SetAttribute("ShopSleepUntil", 0)
 	mood = "Normal"
+	cancelHut()
 	body:SetAttribute("Kill", false)
+	body:SetAttribute("Peek", false)
 	for player, s in states do
+		s.Spotted = false
 		if s.Phase == "Grabbed" then
 			release(player, s, "Reset")
 		end
@@ -589,6 +710,7 @@ function GhostSystem.update(dt: number)
 	if workspace:GetServerTimeNow() < shopSleepUntil then
 		GhostBuilder.setMoving(body, false)
 		body:SetAttribute("State", "Stunned")
+		body:SetAttribute("Peek", false)
 		for _, p in Players:GetPlayers() do
 			p:SetAttribute("Awareness", 0)
 			p:SetAttribute("Threat", 0)
@@ -680,21 +802,24 @@ function GhostSystem.update(dt: number)
 		end
 
 		local d = hdist(gPos, root.Position)
+		local hut = ctx.hutOf(player) -- 초가집에 숨어 있음: 랜턴 불빛만 새어 나감 (발소리·물소리는 안 남)
 		local rate = 0
 		if not protected(player, root.Position) then
 			if ctx.isLanternOn(player) then
 				local vis = math.clamp(1 - (d - A.LanternNear) / (A.LanternFar - A.LanternNear), 0, 1)
 				rate += A.LanternRate * vis
 			end
-			if ctx.isSprinting(player) and hum.MoveDirection.Magnitude > 0.1 and d < A.SprintRange then
-				rate += A.SprintRate
-			end
-			if ctx.isFilling(player) and d < A.FillRange then
-				rate += A.FillRate
-			end
-			local swimming = hum:GetState() == Enum.HumanoidStateType.Swimming or root.Position.Y < M.WaterLevel + 1.5
-			if swimming and d < A.SwimRange then
-				rate += A.SwimRate
+			if not hut then
+				if ctx.isSprinting(player) and hum.MoveDirection.Magnitude > 0.1 and d < A.SprintRange then
+					rate += A.SprintRate
+				end
+				if ctx.isFilling(player) and d < A.FillRange then
+					rate += A.FillRate
+				end
+				local swimming = hum:GetState() == Enum.HumanoidStateType.Swimming or root.Position.Y < M.WaterLevel + 1.5
+				if swimming and d < A.SwimRange then
+					rate += A.SwimRate
+				end
 			end
 		end
 		if rate > 0 then
@@ -704,10 +829,15 @@ function GhostSystem.update(dt: number)
 		end
 		-- 폭주 중에는 숨을 수 없음 (안전지대만 예외)
 		local frenzy = mood == "Frenzy"
-		if frenzy and not protected(player, root.Position) then
+		if (frenzy and not protected(player, root.Position)) or (hut and s.Spotted) then
 			s.Awareness = 1
 		end
-		perceived[player] = (frenzy or perceives(player, root, hum)) and not protected(player, root.Position)
+		if hut then
+			-- 숨어 있으면 가까이 와도 모름. 들어가는 것을 들켰거나 랜턴을 켜 두었을 때만 알아챔
+			perceived[player] = s.Spotted == true or frenzy or (ctx.isLanternOn(player) and d < G.SeeRange)
+		else
+			perceived[player] = (frenzy or perceives(player, root, hum)) and not protected(player, root.Position)
+		end
 
 		-- 사냥 시작. 폭주 중이면 배냇저고리를 든 사람부터 (없거나 안전지대에 있으면 아무나)
 		local carrier = if frenzy then ctx.relicCarrier() else nil
@@ -725,6 +855,8 @@ function GhostSystem.update(dt: number)
 		player:SetAttribute("Awareness", s.Awareness)
 		player:SetAttribute("Threat", math.max(prox, s.Awareness * 0.5))
 	end
+
+	lastPerceived = perceived
 
 	-- 귀신 상태 머신
 	if gState == "Lurking" or gState == "Sealed" then
@@ -780,7 +912,27 @@ function GhostSystem.update(dt: number)
 				end
 			end
 			local dest = gLastKnown or troot.Position
-			if inSafe(dest) and protected(target, troot.Position) then
+			local thut = ctx.hutOf(target)
+			if thut then
+				if perceived[target] then
+					-- 들어가는 것을 봤음: 문 앞으로 가서 부숨
+					if moveToward(thut.Front, huntSpeed(), dt) < 1.2 then
+						startBreak(target, thut)
+					end
+				else
+					-- 놓쳤음: 마지막으로 본 곳까지 가 보고, 그 집이 가까우면 문 앞에 서서 들여다봄
+					if hdist(dest, thut.Center) < H.Width then
+						dest = thut.Front
+					end
+					if moveToward(dest, huntSpeed(), dt) < 3 then
+						if hdist(gPos, thut.Front) < H.PeekRange then
+							startPeek(thut)
+						else
+							startSearch(dest)
+						end
+					end
+				end
+			elseif inSafe(dest) and protected(target, troot.Position) then
 				-- 안전지대 경계에서 서성이다 포기
 				local edge = M.CampCenter + flat(dest - M.CampCenter).Unit * (M.SafeRadius + 3)
 				moveToward(edge, huntSpeed(), dt)
@@ -821,27 +973,94 @@ function GhostSystem.update(dt: number)
 			end
 			moveToward(gLastKnown or gPos, huntSpeed() * 0.5, dt)
 		end
-		local bestP: Player? = nil
-		local bestD = math.huge
-		for player, seen in perceived do
-			if seen and getState(player).Immune <= 0 then
-				local r = PlayerState.getRoot(player)
-				if r then
-					local d = hdist(gPos, r.Position)
-					if d < bestD then
-						bestD = d
-						bestP = player
+		if not huntNearest(perceived) and gTimer <= 0 then
+			startReturn()
+		end
+	elseif gState == "Peeking" then
+		local hut = gHut
+		if not hut then
+			startSearch(gPos)
+		elseif huntNearest(perceived) then
+			-- 문 앞에 있는 동안 랜턴을 켜거나 밖으로 나오면 들킴 (숨어 있었다면 곧바로 문을 부숨)
+			gHut = nil
+		elseif gHutStage == 0 then
+			if moveToward(hut.Front, G.InvestigateSpeed * huntSpeed() / G.HuntSpeed, dt) < 1.2 then
+				gHutStage = 1
+				gTimer = H.PeekTime
+				gKnocks = 0
+				for _, p in Players:GetPlayers() do
+					if ctx.hutOf(p) == hut then
+						Net.notify(p, "문밖에 무언가 서 있다...", 3)
 					end
 				end
 			end
-		end
-		if bestP then
-			local r = PlayerState.getRoot(bestP)
-			if r then
-				startHunt(bestP, r.Position)
+		else
+			gLook = gLook:Lerp(flat(hut.DoorPos - gPos).Unit, math.min(1, dt * 5))
+			gTimer -= dt
+			-- 한 번 문을 흔들어 봄
+			if gKnocks == 0 and gTimer <= H.PeekTime * 0.45 then
+				gKnocks = 1
+				ctx.hutKnock(hut, 0.2)
 			end
-		elseif gTimer <= 0 then
-			startReturn()
+			if gTimer <= 0 then
+				gHut = nil
+				startSearch(hut.Front + flat(hut.Front - hut.DoorPos).Unit * 8)
+			end
+		end
+	elseif gState == "Breaking" then
+		local hut, target = gHut, gTarget
+		local troot, thum = nil, nil
+		if target then
+			troot, thum = PlayerState.getRoot(target)
+		end
+		if not hut or not target or not troot or not thum or ctx.hutOf(target) ~= hut or PlayerState.getStatus(target) ~= "Alive" then
+			cancelHut()
+			startSearch(gPos)
+		else
+			gTimer += dt
+			local toDoor = flat(hut.DoorPos - hut.Front).Unit
+			gLook = toDoor
+			if gHutStage == 1 then
+				-- 서서 노려본 뒤(StareTime), 물러났다가 몸으로 들이받기를 Knocks 번
+				local t = gTimer - H.StareTime
+				local lunge = 0
+				if t >= 0 then
+					local per = (H.BreakTime - H.StareTime) / H.Knocks
+					local k = math.min(H.Knocks - 1, math.floor(t / per))
+					local ph = math.clamp((t - k * per) / per, 0, 1)
+					if ph < 0.6 then
+						lunge = -0.6 * ph / 0.6
+					elseif ph < 0.75 then
+						lunge = -0.6 + 2.4 * (ph - 0.6) / 0.15
+					else
+						lunge = 1.8 * (1 - (ph - 0.75) / 0.25)
+					end
+					if ph >= 0.75 and k + 1 > gKnocks then
+						gKnocks = k + 1
+						ctx.hutKnock(hut, gKnocks / H.Knocks)
+						Net.send(target, "HutKnock", { Last = false })
+					end
+				end
+				local at = hut.Front + toDoor * lunge
+				gPos = Vector3.new(at.X, gPos.Y, at.Z)
+				if gTimer >= H.BreakTime then
+					-- 문이 부서짐: 안에 있던 사람을 문지방까지 잡아당김
+					gHutStage = 2
+					gTimer = 0
+					ctx.hutBreak(hut)
+					Net.send(target, "HutKnock", { Last = true })
+					local pull = hut.DoorPos + Vector3.new(0, troot.Position.Y - hut.DoorPos.Y, 0)
+					Util.tween(troot, H.PullTime, { CFrame = CFrame.lookAt(pull, pull + toDoor) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				end
+			elseif gTimer >= H.PullTime then
+				local s = getState(target)
+				gHut = nil
+				gHutStage = 0
+				s.Spotted = false
+				ctx.hutRelease(target)
+				gPos = Vector3.new(hut.Front.X, gPos.Y, hut.Front.Z)
+				grab(target, s, troot, thum)
+			end
 		end
 	elseif gState == "Returning" then
 		local d = moveToward(idleFeet(), G.ReturnSpeed, dt)
@@ -852,7 +1071,15 @@ function GhostSystem.update(dt: number)
 		end
 	end
 
-	GhostBuilder.setMoving(body, gState == "Hunting" or gState == "Returning" or gState == "Searching")
+	if gState ~= "Breaking" and gState ~= "Holding" and gState ~= "Lurking" and gState ~= "Sealed" then
+		avoidHuts()
+	end
+	-- 문 앞에 서서 들여다보는 동안은 일어서 있음 (클라이언트가 자세를 고름)
+	local peek = (gState == "Peeking" and gHutStage == 1) or (gState == "Breaking" and gHutStage == 1 and gTimer < H.StareTime)
+	if body:GetAttribute("Peek") ~= peek then
+		body:SetAttribute("Peek", peek)
+	end
+	GhostBuilder.setMoving(body, gState == "Hunting" or gState == "Returning" or gState == "Searching" or gState == "Peeking")
 	-- 클라이언트가 자세(서 있음/기어감/쓰러짐)를 고를 수 있게 상태를 알려줌
 	if body:GetAttribute("State") ~= gState then
 		body:SetAttribute("State", gState)
@@ -908,7 +1135,9 @@ function GhostSystem.init(mapInfo: any, context: typeof(ctx))
 			s.RescuePrompt:Destroy()
 		end
 		states[player] = nil
+		lastPerceived[player] = nil
 		if gTarget == player then
+			cancelHut()
 			startSearch(gLastKnown or gPos)
 		end
 	end)
@@ -935,6 +1164,7 @@ function GhostSystem.shopSleep(seconds)
 		end
 		s.Awareness = 0
 	end
+	cancelHut()
 	shopSleepUntil = workspace:GetServerTimeNow() + seconds
 	ReplicatedStorage.DeadLake.GameState:SetAttribute("ShopSleepUntil", shopSleepUntil)
 	gState = "Stunned"

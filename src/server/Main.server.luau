@@ -16,6 +16,7 @@ local LobbySystem = require(script.Parent.LobbySystem)
 local StatsSystem = require(script.Parent.StatsSystem)
 local ReviveSystem = require(script.Parent.ReviveSystem)
 local AntiCheat = require(script.Parent.AntiCheat)
+local HutSystem = require(script.Parent.HutSystem)
 
 local map = MapBuilder.build()
 
@@ -42,6 +43,18 @@ GhostSystem.init(map, {
 	relicCarrier = RelicSystem.getCarrier,
 	dropBucket = WaterSystem.dropBucket,
 	onPlayerDragged = RoundManager.onPlayerDied,
+	hutOf = HutSystem.hutOf,
+	hutKnock = HutSystem.knock,
+	hutLock = HutSystem.lock,
+	hutBreak = HutSystem.breakDoor,
+	hutRelease = HutSystem.release,
+	hutEject = HutSystem.exit,
+})
+
+HutSystem.init(map, {
+	isPlaying = RoundManager.isPlaying,
+	onHide = GhostSystem.onHide,
+	onLeave = GhostSystem.onLeave,
 })
 
 TrapSystem.init(map, {
@@ -80,6 +93,7 @@ AntiCheat.init()
 RunService.Heartbeat:Connect(function(dt)
 	WaterSystem.update(dt)
 	GhostSystem.update(dt)
+	HutSystem.update(dt)
 	StaminaSystem.update(dt)
 	AntiCheat.update(dt)
 end)
