@@ -283,6 +283,7 @@ local function startBreak(player: Player, hut: any)
 	gKnocks = 0
 	gPos = Vector3.new(hut.Stand.X, gPos.Y, hut.Stand.Z)
 	ctx.hutLock(hut, true)
+	Net.send(player, "HutFound", { Snap = H.SnapTime })
 end
 
 -- 누군가 나무 상자에 숨으려는 순간(아직 밖에 있음) 불림. 귀신이 그것을 봤으면 true
@@ -645,6 +646,7 @@ function GhostSystem.resetAll()
 	body:SetAttribute("Kill", false)
 	body:SetAttribute("Peek", false)
 	body:SetAttribute("Rear", nil)
+	body:SetAttribute("Found", false)
 	for player, s in states do
 		s.Spotted = false
 		if s.Phase == "Grabbed" then
@@ -1026,7 +1028,8 @@ function GhostSystem.update(dt: number)
 			gTimer += dt
 			gLook = flat(hut.WindowPos - hut.Stand).Unit
 			-- 엎드린 채 다가가 얼굴을 상자 틈에 들이밂 (back = 아직 덜 다가간 거리)
-			local back = if gHutStage == 1 then math.max(0, 1.5 - gTimer * 1.5) else 0
+			-- 처음에는 천천히 다가가다가, 알아챈 순간(고개가 꺾이는 때) 얼굴을 틈에 확 들이댐
+			local back = if gHutStage ~= 1 then 0 elseif gTimer < H.SnapTime then 1.6 - gTimer * 0.5 else 0
 			if gHutStage == 1 then
 				-- 노려본 뒤(StareTime), 살을 잡아 흔들기를 Knocks 번
 				local t = gTimer - H.StareTime
@@ -1100,6 +1103,11 @@ function GhostSystem.update(dt: number)
 	local rear: Vector3? = if atWindow and gHut and not (gState == "Breaking" and gHutStage == 2) then gHut.WindowPos else nil
 	if body:GetAttribute("Rear") ~= rear then
 		body:SetAttribute("Rear", rear)
+	end
+	-- 숨은 사람을 알아챈 채 온 것인지 (클라이언트가 고개를 뚝뚝 꺾는 동작을 함). 모르고 들여다볼 때는 두리번거림
+	local found = gState == "Breaking" and gHutStage == 1
+	if body:GetAttribute("Found") ~= found then
+		body:SetAttribute("Found", found)
 	end
 	if not atWindow and gState ~= "Holding" and gState ~= "Lurking" and gState ~= "Sealed" then
 		avoidHuts()

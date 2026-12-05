@@ -132,6 +132,7 @@ local wanderWeight = 0 -- 들키기 전 물 위를 걷는 자세
 local wanderClock = 0
 local rearWeight = 0 -- 숨은 상자 앞에서 몸을 일으킨 정도 (0~1)
 local rearTarget: Vector3? = nil -- 그때 얼굴을 맞출 곳 (상자 앞판의 틈)
+local foundAt: number? = nil -- 상자 안의 사람을 알아챈 때 (그 뒤 고개를 뚝뚝 꺾음). 모르고 들여다볼 때는 nil
 local killWeight = 0 -- 마지막 순간: 일어서서 한 손으로 들어 올리고 쳐다보는 자세
 
 local function key(name: string): string
@@ -437,7 +438,29 @@ local function crawl(r: Rig, w: number, now: number, pivotCf: CFrame, ankles: Ve
 		local headRest = rest(r.Head).Rotation
 		-- 쓰러져 있을 때는 고개를 떨구고, 뒤틀 때는 목이 홱 돌아감
 		local tilt = if stun then twistHead else headTilt(now)
-		local turn = CFrame.fromAxisAngle(look, tilt * w) * CFrame.fromAxisAngle(right, (math.rad(Gait.HeadUp) - rearAngle) * (1 - collapse) * w)
+		local yaw = 0
+		if rw > 0.3 and not stun then
+			local found = foundAt
+			if found then
+				-- 알아챔: 멈칫했다가 고개가 한쪽으로 뚝, 이어서 반대쪽으로 더 크게 뚝 꺾인 채 굳음. 이따금 파르르 떪
+				local ft = now - found
+				if ft < Gait.FoundPause then
+					tilt = 0
+				elseif ft < Gait.FoundPause + Gait.FoundFirst then
+					tilt = math.rad(Gait.FoundTilt * 0.55)
+				else
+					local q = math.floor(now * 14) / 14
+					tilt = -math.rad(Gait.FoundTilt) + (if math.noise(q * 3.1, 4.4) > 0.25 then math.rad(7) else 0)
+				end
+			else
+				-- 모름: 고개를 좌우로 천천히 돌리며 두리번거림
+				tilt *= 0.4
+				yaw = math.sin(now * Gait.SearchLookSpeed) * math.rad(Gait.SearchLook) * rw
+			end
+		end
+		local turn = CFrame.fromAxisAngle(up, yaw * w)
+			* CFrame.fromAxisAngle(look, tilt * w)
+			* CFrame.fromAxisAngle(right, (math.rad(Gait.HeadUp) - rearAngle) * (1 - collapse) * w)
 		r.Head.Transform = headRest:Inverse() * chestRot:Inverse() * turn * chestRot * headRest
 	end
 
@@ -694,6 +717,12 @@ local function step(dt: number)
 	rearWeight += math.clamp((if typeof(rearAt) == "Vector3" then 1 else 0) - rearWeight, -dt * 2.5, dt * 2.5)
 	if rearWeight <= 0 then
 		rearTarget = nil
+	end
+	-- Found = 상자 안의 사람을 알아챘음
+	if r.Ghost:GetAttribute("Found") == true then
+		foundAt = foundAt or now
+	else
+		foundAt = nil
 	end
 	local killBefore = killWeight
 	killWeight += math.clamp((if kill then 1 else 0) - killWeight, -dt * 4, dt * 4)
