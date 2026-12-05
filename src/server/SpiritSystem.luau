@@ -26,6 +26,7 @@ type Spirit = {
 	Slot: number, -- 달라붙은 자리 (몸 둘레 몇 번째)
 	Seed: number,
 	Height: number, -- 몸의 높이 (메시와 임시 모습이 다름)
+	Mesh: boolean, -- 메시 원령 (기어서 옴). 임시 모습은 떠서 옴
 	Ground: number, -- 마지막으로 잰 땅 높이
 	GroundAt: number,
 }
@@ -162,6 +163,7 @@ local function build(pos: Vector3): Spirit?
 		Slot = 0,
 		Seed = rng:NextNumber(0, 100),
 		Height = if mesh then S.MeshHeight else S.Height,
+		Mesh = mesh ~= nil,
 		Ground = pos.Y,
 		GroundAt = 0,
 	}
@@ -263,10 +265,22 @@ local function spawnNear(player: Player, root: BasePart)
 	end
 end
 
-local function place(spirit: Spirit, y: number, pitch: number)
+local function place(spirit: Spirit, y: number, pitch: number, roll: number?)
 	local look = if spirit.Look.Magnitude > 0.1 then spirit.Look.Unit else Vector3.zAxis
 	local at = Vector3.new(spirit.Pos.X, y, spirit.Pos.Z)
-	spirit.Root.CFrame = CFrame.lookAt(at, at + look) * CFrame.Angles(math.rad(pitch), 0, 0)
+	spirit.Root.CFrame = CFrame.lookAt(at, at + look) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll or 0))
+end
+
+-- 메시 원령이 기는 자세: 앞으로 기울여 손을 땅에 대고, 박자에 맞춰 뒤뚱거리며 내려앉음. beat = 끌어당기기 박자의 위상 (0~1)
+local function placeCrawl(spirit: Spirit, groundY0: number, beat: number, strength: number)
+	local pull = math.sin(beat * math.pi * 2)
+	local side = math.sin((beat + spirit.Seed) * math.pi) -- 한 번은 왼쪽, 한 번은 오른쪽
+	place(
+		spirit,
+		groundY0 + spirit.Height * S.CrawlLift - math.max(0, pull) * S.CrawlDip * strength,
+		-S.CrawlPitch - pull * 4 * strength,
+		side * S.CrawlRoll * strength
+	)
 end
 
 local function count(player: Player): number
@@ -335,7 +349,12 @@ function SpiritSystem.update(dt: number)
 			-- 땅속에서 서서히 솟음
 			local a = math.clamp(spirit.Timer / S.RiseTime, 0, 1)
 			setLook(spirit.Model, 1 - (1 - S.Transparency) * a)
-			place(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.8, 0)
+			if spirit.Mesh then
+				-- 땅을 헤집고 기어 나옴
+				placeCrawl(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.9, a * 0.5, a)
+			else
+				place(spirit, spirit.Pos.Y - spirit.Height * (1 - a) * 0.8, 0)
+			end
 			if a >= 1 then
 				spirit.State = "Chasing"
 				spirit.Timer = 0
@@ -348,10 +367,13 @@ function SpiritSystem.update(dt: number)
 			else
 				local to = flat(root.Position - spirit.Pos)
 				local d = to.Magnitude
+				-- 메시 원령은 팔로 몸을 끌어당기듯: 확 나아갔다 멈칫하기를 되풀이 (평균 속도는 같음)
+				local beat = (spirit.Timer / S.CrawlBeat + spirit.Seed) % 1
+				local pace = if spirit.Mesh then 1 + S.CrawlSurge * math.sin(beat * math.pi * 2) else 1
 				if d > 0.05 then
 					local dir = to.Unit
 					spirit.Look = spirit.Look:Lerp(dir, math.min(1, dt * 5))
-					local step = math.min(d, speed * dt)
+					local step = math.min(d, speed * pace * dt)
 					local nx, nz = spirit.Pos.X + dir.X * step, spirit.Pos.Z + dir.Z * step
 					if now - spirit.GroundAt > 0.12 then
 						spirit.Ground = groundY(nx, nz)
@@ -360,7 +382,11 @@ function SpiritSystem.update(dt: number)
 					local ny = spirit.Pos.Y + math.clamp(spirit.Ground - spirit.Pos.Y, -dt * 16, dt * 16)
 					spirit.Pos = Vector3.new(nx, ny, nz)
 				end
-				place(spirit, spirit.Pos.Y + S.Hover + bob, if spirit.Height == S.Height then -8 else 0)
+				if spirit.Mesh then
+					placeCrawl(spirit, spirit.Pos.Y, beat, 1)
+				else
+					place(spirit, spirit.Pos.Y + S.Hover + bob, -8)
+				end
 				if d <= S.AttachRange and math.abs(root.Position.Y - 3 - spirit.Pos.Y) < 9 then
 					-- 달라붙음
 					local n = attached(target)
@@ -389,11 +415,17 @@ function SpiritSystem.update(dt: number)
 			else
 				-- 등 뒤와 양옆에 매달려 끌려감
 				local a = math.rad(180 + (spirit.Slot - (S.MaxAttached - 1) / 2) * 52)
-				local off = root.CFrame:VectorToWorldSpace(Vector3.new(math.sin(a), 0, -math.cos(a))) * S.ClingDistance
+				local off = root.CFrame:VectorToWorldSpace(Vector3.new(math.sin(a), 0, -math.cos(a)))
+					* (if spirit.Mesh then S.MeshClingDistance else S.ClingDistance)
 				local feet = root.Position - Vector3.new(0, 3, 0)
 				spirit.Pos = feet + off
 				spirit.Look = flat(root.Position - spirit.Pos)
-				place(spirit, feet.Y - spirit.Height * S.ClingSink + bob * 0.4, if spirit.Height == S.Height then -22 else -6)
+				if spirit.Mesh then
+					-- 땅에 엎드린 채 두 손으로 다리를 붙들고 버둥거림
+					placeCrawl(spirit, feet.Y, (now * 1.6 + spirit.Seed) % 1, 0.6)
+				else
+					place(spirit, feet.Y - spirit.Height * S.ClingSink + bob * 0.4, -22)
+				end
 				if attached(target) >= S.MaxAttached and not taking[target] then
 					take(target, root, hum)
 				end
@@ -402,7 +434,8 @@ function SpiritSystem.update(dt: number)
 			-- 스러짐
 			local a = math.clamp(spirit.Timer / S.FadeTime, 0, 1)
 			setLook(spirit.Model, S.Transparency + (1 - S.Transparency) * a)
-			place(spirit, spirit.Root.Position.Y + dt * 2.5, -8)
+			-- 메시 원령은 땅속으로 가라앉으며, 임시 모습은 떠오르며 스러짐
+			spirit.Root.CFrame += Vector3.new(0, if spirit.Mesh then -dt * 3 else dt * 2.5, 0)
 			if a >= 1 then
 				spirit.Model:Destroy()
 				table.remove(spirits, i)
