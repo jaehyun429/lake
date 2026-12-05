@@ -77,6 +77,18 @@ function Spectate.init(callback: (string) -> ())
 	end)
 end
 
+function Spectate.isActive(): boolean
+	return active
+end
+
+-- 관전 대상을 다음(1)·이전(-1) 사람으로 (터치 기기의 화면 버튼용. 키보드는 ← →)
+function Spectate.cycle(dir: number)
+	if active then
+		targetIndex += dir
+		apply()
+	end
+end
+
 function Spectate.setActive(on: boolean)
 	if on == active then
 		return

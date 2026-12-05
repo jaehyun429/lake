@@ -933,7 +933,8 @@ end
 -- paging = 다시 보기로 연 것 (닫기·넘기기 단추를 보임). canPrev/canNext = 앞·다음 쪽지가 있는지
 function HUD.showNote(title: string, body: string, hint: string?, paging: boolean?, canPrev: boolean?, canNext: boolean?)
 	noteHint.Text = hint or "[E] 닫기 · 멀어지면 닫힘"
-	noteClose.Visible = paging == true
+	-- 터치 기기에서는 땅의 종이를 직접 읽을 때도 닫기 단추를 보임 (키보드의 [E] 대신)
+	noteClose.Visible = paging == true or touchMode
 	notePrev.Visible = paging == true and canPrev == true
 	noteNext.Visible = paging == true and canNext == true
 	if not noteBody:FindFirstChildOfClass("UITextSizeConstraint") then

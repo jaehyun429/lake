@@ -885,6 +885,17 @@ if touch then
 			onReviveKey("", Enum.UserInputState.Begin)
 		end
 	end)
+	-- 관전 중: 대상 바꾸기 (키보드의 ← →). 부활 버튼과 겹치지 않게 그 왼쪽에 둠
+	TouchControls.add("SpecPrev", "‹", -3, 1, 1, DARK, function(down)
+		if down then
+			Spectate.cycle(-1)
+		end
+	end)
+	TouchControls.add("SpecNext", "›", -2, 1, 1, DARK, function(down)
+		if down then
+			Spectate.cycle(1)
+		end
+	end)
 	TouchControls.add("Journal", "쪽지", -2, 0, 1, Color3.fromRGB(70, 58, 40), function(down)
 		if down then
 			toggleJournal()
@@ -900,6 +911,8 @@ if touch then
 			TouchControls.show("Sprint", alive and not grabbed)
 			TouchControls.show("Drop", alive and not grabbed and player:GetAttribute("Carrying") == true)
 			TouchControls.show("Mash", grabbed or clung())
+			TouchControls.show("SpecPrev", Spectate.isActive())
+			TouchControls.show("SpecNext", Spectate.isActive())
 			TouchControls.show("Room", status == "Lobby" and roomKeyBound)
 			TouchControls.show("Revive", reviveBound)
 			TouchControls.show("Journal", status ~= "Lobby" and status ~= nil and not grabbed and ((gs:GetAttribute("Notes") :: number?) or 0) > 0)
