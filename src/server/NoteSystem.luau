@@ -14,6 +14,8 @@ local gs = ReplicatedStorage.DeadLake.GameState
 local NoteSystem = {}
 local ctx: { isLanternOn: (Player) -> boolean }
 local read: { [number]: boolean } = {}
+local papers: { [number]: BasePart } = {}
+local runToken = 0
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -99,10 +101,55 @@ function NoteSystem.isRead(index: number): boolean
 	return read[index] == true
 end
 
+-- 땅에 놓인 종이를 보이거나 감춤 (감추면 읽기 단추도 꺼짐)
+local function showPaper(index: number, visible: boolean)
+	local paper = papers[index]
+	if paper then
+		paper.Transparency = if visible then 0 else 1
+		local prompt = paper:FindFirstChildOfClass("ProximityPrompt")
+		if prompt then
+			prompt.Enabled = visible
+		end
+	end
+end
+
 function NoteSystem.resetAll()
+	runToken += 1
 	table.clear(read)
 	gs:SetAttribute("Notes", 0)
 	publishRead()
+	showPaper(1, true)
+end
+
+-- 첫 쪽지를 그 사람 화면에 바로 펼침
+local function openFirst(player: Player, token: number)
+	task.delay(Config.Round.FirstNoteDelay, function()
+		if token == runToken and player.Parent and PlayerState.isAlive(player) then
+			Net.send(player, "Note", { Index = 1 })
+		end
+	end)
+end
+
+-- 판이 시작될 때: 첫 쪽지는 찾을 필요 없이 처음부터 가진 것으로 치고(1/5 에서 시작), 시작하자마자 화면에 펼쳐 보여 줌.
+-- (출발 자리 앞에 놓아둔 것조차 못 찾고 지나치는 사람이 많았음.) 다시 보려면 [N]
+function NoteSystem.startRun(players: { Player })
+	if not Config.Round.FirstNoteAuto then
+		return
+	end
+	read[1] = true
+	gs:SetAttribute("Notes", countRead())
+	publishRead()
+	showPaper(1, false)
+	for _, player in players do
+		openFirst(player, runToken)
+	end
+end
+
+-- 진행 중인 판에 늦게 들어온 사람에게도 첫 쪽지를 보여 줌
+function NoteSystem.joinRun(player: Player)
+	if Config.Round.FirstNoteAuto and read[1] then
+		openFirst(player, runToken)
+	end
 end
 
 function NoteSystem.init(map: any, context: typeof(ctx))
@@ -131,6 +178,7 @@ function NoteSystem.init(map: any, context: typeof(ctx))
 			CastShadow = false,
 			Parent = folder,
 		})
+		papers[index] = paper
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "읽기"
 		prompt.ObjectText = "낡은 종이"

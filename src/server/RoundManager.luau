@@ -566,6 +566,7 @@ local function startRun(players: { Player }, difficulty: string)
 		PlayerState.setStatus(p, "Alive")
 		task.spawn(spawnPlayer, p)
 	end
+	Notes.startRun(players)
 	setTime(0)
 	setPhase("Playing")
 	setObjective(string.format("호수에서 물을 길어 항아리 %d개를 채우자", target()))
@@ -593,6 +594,7 @@ end
 local function joinRun(player: Player)
 	PlayerState.setStatus(player, "Alive")
 	task.spawn(spawnPlayer, player)
+	Notes.joinRun(player)
 	Net.notify(player, "밤이 이미 시작됐습니다. 캠프에서 합류합니다.", 4)
 end
 
