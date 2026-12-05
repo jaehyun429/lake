@@ -13,7 +13,7 @@ local PLANK_DARK = Color3.fromRGB(50, 40, 30)
 local POST = Color3.fromRGB(42, 33, 25)
 local IRON = Color3.fromRGB(30, 30, 32)
 
-export type DoorPiece = { Part: BasePart, Offset: CFrame }
+export type DoorPiece = { Part: BasePart, Offset: CFrame, OnLid: boolean? } -- OnLid: 뚜껑에 붙은 조각 (Offset 이 뚜껑 경첩 기준)
 export type Hut = {
 	Index: number,
 	Model: Model,
@@ -29,18 +29,20 @@ export type Hut = {
 	Inside: CFrame, -- 숨은 사람이 눕는 자리 (하늘을 보고 누움)
 	Out: CFrame, -- 나올 때 서는 자리
 	Lattice: { DoorPiece }, -- 뚜껑과 앞판 널 (Offset = 제자리). 귀신이 뜯어냄
+	LidHinge: CFrame, -- 뚜껑이 걸친 뒤판 위 끝
 	Prompt: ProximityPrompt,
 }
 
--- 뚜껑과 앞판을 흔들거나(shake) 치움(visible = false: 뜯겨 나감)
-function HutBuilder.setLattice(hut: Hut, shake: number, visible: boolean)
+-- 뚜껑과 앞판을 놓음. shake = 덜컹거림 세기, visible = false 면 뜯겨 나간 것, lift = 뚜껑이 들린 정도 (0 닫힘 ~ 1 안에 사람이 있어 들림)
+function HutBuilder.setLattice(hut: Hut, shake: number, visible: boolean, lift: number)
+	local lid = hut.LidHinge * CFrame.Angles(math.rad(H.LidTilt) * lift, 0, 0)
 	for _, piece in hut.Lattice do
 		local jitter = CFrame.identity
 		if shake > 0 then
 			jitter = CFrame.new((math.random() - 0.5) * 0.1 * shake, (math.random() - 0.5) * 0.06 * shake, (math.random() - 0.5) * 0.3 * shake)
 				* CFrame.Angles((math.random() - 0.5) * 0.1 * shake, 0, (math.random() - 0.5) * 0.06 * shake)
 		end
-		piece.Part.CFrame = piece.Offset * jitter
+		piece.Part.CFrame = (if piece.OnLid then lid * piece.Offset else piece.Offset) * jitter
 		piece.Part.Transparency = if visible then 0 else 1
 		piece.Part.CanCollide = visible
 	end
@@ -134,12 +136,20 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		frame * CFrame.new(0, 0.4 + ph + 0.1 + ph / 2, zf) * CFrame.Angles(0, 0, math.rad(-0.8)),
 		PLANK
 	)
-	-- 뚜껑: 뒤판 위에 걸친 채 앞쪽이 들려 있음 (LidTilt). 앞판과의 사이가 틈
+	-- 뚜껑: 평소에는 닫혀 있고, 사람이 들어가 누우면 몸이 상자보다 커서 앞쪽이 들림 (LidTilt). 뚜껑 앞 끝에는 아래로 내린 턱이 있어
+	-- 닫혔을 때 앞판 위를 가림. 들리면 앞판과 턱 사이가 틈
 	local tilt = math.rad(H.LidTilt)
-	local lidCf = frame * CFrame.new(0, top, hd) * CFrame.Angles(tilt, math.rad(2), 0) * CFrame.new(0, t / 2, -(H.Depth + 0.4) / 2)
-	piece("Lid", Vector3.new(H.Width + 0.4, t, H.Depth + 0.4), lidCf, PLANK_DARK)
+	local hinge = frame * CFrame.new(0, top, hd) * CFrame.Angles(0, math.rad(1.5), 0)
+	local lidLen = H.Depth + 0.4
+	local lipH = top - fh
+	local function lidPiece(name: string, size: Vector3, offset: CFrame, color: Color3)
+		local part = p({ Name = name, Size = size, CFrame = hinge * offset, Color = color })
+		table.insert(lattice, { Part = part, Offset = offset, OnLid = true })
+	end
+	lidPiece("Lid", Vector3.new(H.Width + 0.4, t, lidLen), CFrame.new(0, t / 2, -lidLen / 2), PLANK_DARK)
+	lidPiece("LidLip", Vector3.new(H.Width + 0.4, lipH, t * 0.8), CFrame.new(0, -lipH / 2, -lidLen + t * 0.4), PLANK)
 	for _, x in { -hw * 0.55, hw * 0.55 } do
-		piece("LidBatten", Vector3.new(0.5, 0.14, H.Depth), lidCf * CFrame.new(x, t / 2 + 0.07, 0), POST)
+		lidPiece("LidBatten", Vector3.new(0.5, 0.14, H.Depth), CFrame.new(x, t + 0.07, -lidLen / 2), POST)
 	end
 
 	-- 숨기 / 나가기 단추
@@ -162,7 +172,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	-- 누운 자리: 하늘을 보고, 머리는 상자 오른쪽(headX)
 	local along = frame.RightVector
 	local lie = frame:PointToWorldSpace(Vector3.new(headX - 1.5, bed + 1, 0.15))
-	local slitY = (fh + top + (H.Depth + 0.4) * math.sin(tilt)) / 2 -- 앞판 위 끝과 들린 뚜껑 앞 끝의 가운데
+	local slitY = (fh + fh + lidLen * math.sin(tilt)) / 2 -- 앞판 위 끝과, 들린 뚜껑 턱 아래 끝의 가운데
 	local out = frame:PointToWorldSpace(Vector3.new(0, 3, -hd - 3.4))
 	return {
 		Index = index,
@@ -179,6 +189,7 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		Inside = CFrame.fromMatrix(lie, Vector3.yAxis:Cross(along), along),
 		Out = CFrame.lookAt(out, out + dir),
 		Lattice = lattice,
+		LidHinge = hinge,
 		Prompt = prompt,
 	}
 end

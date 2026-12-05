@@ -14,6 +14,7 @@ local AntiCheat = require(script.Parent.AntiCheat)
 type Hut = HutBuilder.Hut
 type Door = {
 	Shake: number,
+	Lift: number, -- 뚜껑이 들린 정도 (0 닫힘 ~ 1). 안에 사람이 있으면 들림
 	Broken: boolean, -- 앞판이 뜯겨 나감
 	Locked: boolean, -- 귀신이 앞판을 뜯는 중: 나갈 수 없음
 }
@@ -140,7 +141,7 @@ function HutSystem.breakWindow(hut: Hut)
 	door.Locked = false
 	door.Shake = 0
 	hut.Prompt.Enabled = false
-	HutBuilder.setLattice(hut, 0, false)
+	HutBuilder.setLattice(hut, 0, false, door.Lift)
 	Util.playAt(hut.WindowPos, Config.Sounds.DoorBreak, 1, 1)
 	-- 뜯긴 널이 밖으로 튕겨 나가 떨어짐
 	local out = (hut.Stand - hut.WindowPos) * Vector3.new(1, 0, 1)
@@ -151,7 +152,7 @@ function HutSystem.breakWindow(hut: Hut)
 		chip.Transparency = 0
 		chip.Anchored = false
 		chip.CanCollide = true
-		chip.CFrame = piece.Offset + dir * 0.6
+		chip.CFrame = piece.Part.CFrame + dir * 0.6
 		chip.Parent = hut.Model
 		chip.AssemblyLinearVelocity = dir * (10 + math.random() * 10) + Vector3.new(math.random() * 6 - 3, 6 + math.random() * 6, math.random() * 6 - 3)
 		chip.AssemblyAngularVelocity = Vector3.new(math.random() * 16 - 8, math.random() * 16 - 8, math.random() * 16 - 8)
@@ -175,18 +176,21 @@ function HutSystem.resetAll()
 		door.Broken = false
 		door.Locked = false
 		door.Shake = 0
+		door.Lift = 0
 		hut.Prompt.Enabled = true
 		hut.Prompt.ActionText = "숨기"
-		HutBuilder.setLattice(hut, 0, true)
+		HutBuilder.setLattice(hut, 0, true, 0)
 	end
 end
 
 function HutSystem.update(dt: number)
 	for _, hut in huts do
 		local door = doors[hut]
-		if door.Shake > 0 and not door.Broken then
+		local goal = if occupant[hut] then 1 else 0
+		if (door.Shake > 0 or door.Lift ~= goal) and not door.Broken then
 			door.Shake = math.max(0, door.Shake - dt * 3.5)
-			HutBuilder.setLattice(hut, door.Shake, true)
+			door.Lift += math.clamp(goal - door.Lift, -dt * 4, dt * 4)
+			HutBuilder.setLattice(hut, door.Shake, true, door.Lift)
 		end
 	end
 	-- 숨어 있던 사람이 쓰러지거나 캐릭터가 사라지면 자리를 비움
@@ -209,7 +213,7 @@ function HutSystem.init(map: any, context: typeof(ctx))
 	ctx = context
 	huts = map.Huts or {}
 	for _, hut in huts do
-		doors[hut] = { Shake = 0, Broken = false, Locked = false }
+		doors[hut] = { Shake = 0, Lift = 0, Broken = false, Locked = false }
 		hut.Prompt.Triggered:Connect(function(player: Player)
 			local now = os.clock()
 			if now - (lastUse[player] or 0) < 0.8 then
