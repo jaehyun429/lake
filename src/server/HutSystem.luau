@@ -74,10 +74,11 @@ local function enter(player: Player, hut: Hut)
 	hiding[player] = hut
 	player:SetAttribute("Hiding", hut.Index)
 	hut.Prompt.ActionText = "나가기"
-	-- 고정하지는 않음 (상자가 좁아 거의 못 움직이고, 밖으로는 단추로만 나감)
+	-- 상자 안에 눕혀 고정 (고개는 돌릴 수 있음)
 	root.AssemblyLinearVelocity = Vector3.zero
+	root.Anchored = true
+	hum.PlatformStand = true
 	root.CFrame = hut.Inside
-	AntiCheat.allow(player) -- 서버가 옮긴 것
 	swing(hut)
 	if spotted then
 		Net.notify(player, "귀신이 숨는 것을 봤다! 이쪽으로 온다...", 4)
@@ -101,6 +102,10 @@ function HutSystem.exit(player: Player, force: boolean?)
 	clear(player)
 	ctx.onLeave(player)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.PlatformStand = false
+	end
 	if root then
 		root.CFrame = hut.Out
 		root.Anchored = false

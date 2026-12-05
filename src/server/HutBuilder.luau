@@ -1,5 +1,5 @@
--- 숨는 나무 상자(궤짝): 사람 하나가 서서 들어가는 큰 널빤지 상자. 앞판 널 사이가 벌어져 있어 안에서 밖이 내다보이고,
--- 눈높이에는 넓은 틈이 있음. 앞의 단추로만 들어가고 나옴 (HutSystem). 귀신에게 들키면 앞판이 뜯겨 나감. 파트로만 만듦.
+-- 숨는 나무 상자: 관처럼 낮고 옆으로 긴 널빤지 상자. 사람 하나가 누워서 들어감. 뚜껑이 앞쪽으로 살짝 들려 있어
+-- 그 틈으로 안에서 밖이 내다보임. 앞의 단추로만 들어가고 나옴 (HutSystem). 귀신에게 들키면 뚜껑과 앞판이 뜯겨 나감. 파트로만 만듦.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.DeadLake.Shared.Config)
@@ -23,16 +23,16 @@ export type Hut = {
 	Center: Vector3,
 	DoorPos: Vector3, -- 앞판 가운데 (땅 높이)
 	Front: Vector3, -- 앞판 앞
-	WindowPos: Vector3, -- 눈높이 틈 한가운데 (앞판 바깥 면)
+	WindowPos: Vector3, -- 뚜껑 틈 한가운데 (앞판 바깥 면, 누운 사람의 머리 앞)
 	Stand: Vector3, -- 귀신이 앞판 앞에 와서 얼굴을 들이미는 자리 (땅)
 	PullOut: Vector3, -- 끌려 나온 사람이 떨어지는 자리
-	Inside: CFrame, -- 숨은 사람이 서는 자리 (앞을 바라봄)
+	Inside: CFrame, -- 숨은 사람이 눕는 자리 (하늘을 보고 누움)
 	Out: CFrame, -- 나올 때 서는 자리
-	Lattice: { DoorPiece }, -- 앞판 널 (Offset = 제자리). 귀신이 뜯어냄
+	Lattice: { DoorPiece }, -- 뚜껑과 앞판 널 (Offset = 제자리). 귀신이 뜯어냄
 	Prompt: ProximityPrompt,
 }
 
--- 앞판 널을 흔들거나(shake) 치움(visible = false: 뜯겨 나감)
+-- 뚜껑과 앞판을 흔들거나(shake) 치움(visible = false: 뜯겨 나감)
 function HutBuilder.setLattice(hut: Hut, shake: number, visible: boolean)
 	for _, piece in hut.Lattice do
 		local jitter = CFrame.identity
@@ -54,8 +54,10 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	local dir = Vector3.new(face.X, 0, face.Z).Unit
 	local frame = CFrame.lookAt(ground, ground + dir)
 	local hw, hd = H.Width / 2, H.Depth / 2
-	local top = H.Height
+	local top = H.Height -- 옆판·뒤판 높이
 	local t = 0.3 -- 널 두께
+	local bed = 0.8 -- 안쪽 바닥 높이 (누운 사람의 눈이 틈 가까이 오게 돋움)
+	local headX = 1 -- 누운 사람의 머리 위치 (상자 가운데에서 옆으로)
 
 	local function p(props: { [string]: any }): Part
 		props.Parent = model
@@ -66,77 +68,79 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		return Util.part(props)
 	end
 
-	-- 바닥, 뒤판, 옆판, 뚜껑
-	p({ Name = "Floor", Size = Vector3.new(H.Width, t, H.Depth), CFrame = frame * CFrame.new(0, t / 2, 0), Color = PLANK_DARK, CanQuery = true })
-	p({ Name = "Back", Size = Vector3.new(H.Width, top, t), CFrame = frame * CFrame.new(0, top / 2, hd - t / 2), Color = PLANK })
-	for _, side in { -1, 1 } do
-		p({ Name = "Side", Size = Vector3.new(t, top, H.Depth), CFrame = frame * CFrame.new(side * (hw - t / 2), top / 2, 0), Color = PLANK })
-		-- 옆판에 엇댄 버팀목
-		p({
-			Name = "Brace",
-			Size = Vector3.new(0.12, 0.5, math.sqrt(top * top + H.Depth * H.Depth) - 0.6),
-			CFrame = frame * CFrame.new(side * (hw + 0.06), top / 2, 0) * CFrame.Angles(math.atan2(top, H.Depth) * side, 0, 0),
-			Color = POST,
-			Material = Enum.Material.Wood,
-			CanCollide = false,
-		})
+	-- 받침목 둘, 바닥, 뒤판, 옆판
+	for _, x in { -hw + 1.2, hw - 1.2 } do
+		p({ Name = "Skid", Size = Vector3.new(0.6, 0.4, H.Depth + 0.4), CFrame = frame * CFrame.new(x, 0.2, 0), Color = POST, Material = Enum.Material.Wood })
 	end
 	p({
-		Name = "Lid",
-		Size = Vector3.new(H.Width + 0.5, t, H.Depth + 0.5),
-		CFrame = frame * CFrame.new(0, top + t / 2, 0) * CFrame.Angles(0, math.rad(3), 0),
+		Name = "Floor",
+		Size = Vector3.new(H.Width, bed - 0.4, H.Depth),
+		CFrame = frame * CFrame.new(0, 0.4 + (bed - 0.4) / 2, 0),
 		Color = PLANK_DARK,
+		CanQuery = true,
 	})
-	-- 네 귀퉁이 각목과 쇠 띠
+	p({ Name = "Back", Size = Vector3.new(H.Width, top - 0.4, t), CFrame = frame * CFrame.new(0, 0.4 + (top - 0.4) / 2, hd - t / 2), Color = PLANK })
+	for _, side in { -1, 1 } do
+		p({
+			Name = "Side",
+			Size = Vector3.new(t, top - 0.4, H.Depth),
+			CFrame = frame * CFrame.new(side * (hw - t / 2), 0.4 + (top - 0.4) / 2, 0),
+			Color = PLANK,
+		})
+	end
+	-- 모서리 각목과 쇠 띠
 	for _, x in { -hw, hw } do
 		for _, z in { -hd, hd } do
 			p({
 				Name = "Post",
-				Size = Vector3.new(0.5, top + 0.2, 0.5),
-				CFrame = frame * CFrame.new(x, (top + 0.2) / 2, z),
+				Size = Vector3.new(0.4, top - 0.3, 0.4),
+				CFrame = frame * CFrame.new(x, 0.4 + (top - 0.3) / 2, z),
 				Color = POST,
 				Material = Enum.Material.Wood,
 			})
 		end
 	end
-	for _, y in { 0.9, top - 0.9 } do
-		for _, side in { -1, 1 } do
-			p({
-				Name = "Band",
-				Size = Vector3.new(0.08, 0.3, H.Depth + 0.1),
-				CFrame = frame * CFrame.new(side * (hw + 0.14), y, 0),
-				Color = IRON,
-				Material = Enum.Material.Metal,
-				CanCollide = false,
-				CastShadow = false,
-			})
-		end
+	for _, x in { -hw * 0.5, hw * 0.5 } do
+		p({
+			Name = "Band",
+			Size = Vector3.new(0.35, top - 0.5, 0.08),
+			CFrame = frame * CFrame.new(x, 0.4 + (top - 0.5) / 2, hd + 0.05),
+			Color = IRON,
+			Material = Enum.Material.Metal,
+			CanCollide = false,
+			CastShadow = false,
+		})
 	end
 
-	-- 앞판: 가로 널 사이가 벌어져 있고, 눈높이(H.SlitCenter)에는 넓은 틈. 귀신이 뜯어낼 수 있음
+	-- 귀신이 뜯어낼 수 있는 것: 앞판 널 둘(낮음)과 뚜껑
 	local zf = -hd + t / 2
 	local lattice: { DoorPiece } = {}
-	local s0, s1 = H.SlitCenter - H.SlitHeight / 2, H.SlitCenter + H.SlitHeight / 2
-	local function planks(y0: number, y1: number, count: number)
-		local gap = 0.14
-		local h = (y1 - y0 - gap * (count - 1)) / count
-		for i = 1, count do
-			local y = y0 + (i - 0.5) * h + (i - 1) * gap
-			local tilt = math.rad(((index * 7 + i * 13 + math.floor(y0)) % 5 - 2) * 0.5) -- 널마다 살짝 비뚤게
-			local cf = frame * CFrame.new(0, y, zf) * CFrame.Angles(0, 0, tilt)
-			local part =
-				p({ Name = "FrontPlank", Size = Vector3.new(H.Width - 0.5, h, t * 0.8), CFrame = cf, Color = if i % 2 == 0 then PLANK else PLANK_DARK })
-			table.insert(lattice, { Part = part, Offset = cf })
-		end
+	local function piece(name: string, size: Vector3, cf: CFrame, color: Color3)
+		local part = p({ Name = name, Size = size, CFrame = cf, Color = color })
+		table.insert(lattice, { Part = part, Offset = cf })
 	end
-	planks(t, s0, 4)
-	planks(s1, top, 2)
+	local fh = H.FrontHeight
+	local ph = (fh - 0.4 - 0.1) / 2
+	piece("FrontPlank", Vector3.new(H.Width - 0.3, ph, t * 0.8), frame * CFrame.new(0, 0.4 + ph / 2, zf) * CFrame.Angles(0, 0, math.rad(0.6)), PLANK_DARK)
+	piece(
+		"FrontPlank",
+		Vector3.new(H.Width - 0.3, ph, t * 0.8),
+		frame * CFrame.new(0, 0.4 + ph + 0.1 + ph / 2, zf) * CFrame.Angles(0, 0, math.rad(-0.8)),
+		PLANK
+	)
+	-- 뚜껑: 뒤판 위에 걸친 채 앞쪽이 들려 있음 (LidTilt). 앞판과의 사이가 틈
+	local tilt = math.rad(H.LidTilt)
+	local lidCf = frame * CFrame.new(0, top, hd) * CFrame.Angles(tilt, math.rad(2), 0) * CFrame.new(0, t / 2, -(H.Depth + 0.4) / 2)
+	piece("Lid", Vector3.new(H.Width + 0.4, t, H.Depth + 0.4), lidCf, PLANK_DARK)
+	for _, x in { -hw * 0.55, hw * 0.55 } do
+		piece("LidBatten", Vector3.new(0.5, 0.14, H.Depth), lidCf * CFrame.new(x, t / 2 + 0.07, 0), POST)
+	end
 
 	-- 숨기 / 나가기 단추
 	local anchor = p({
 		Name = "PromptAnchor",
 		Size = Vector3.new(0.5, 0.5, 0.5),
-		CFrame = frame * CFrame.new(0, 3, zf),
+		CFrame = frame * CFrame.new(0, 1.6, zf),
 		Transparency = 1,
 		CanCollide = false,
 		CastShadow = false,
@@ -149,7 +153,10 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
 
-	local inside = frame:PointToWorldSpace(Vector3.new(0, t + 3, 0.2))
+	-- 누운 자리: 하늘을 보고, 머리는 상자 오른쪽(headX)
+	local along = frame.RightVector
+	local lie = frame:PointToWorldSpace(Vector3.new(headX - 1.5, bed + 1, 0.15))
+	local slitY = (fh + top + (H.Depth + 0.4) * math.sin(tilt)) / 2 -- 앞판 위 끝과 들린 뚜껑 앞 끝의 가운데
 	local out = frame:PointToWorldSpace(Vector3.new(0, 3, -hd - 3.4))
 	return {
 		Index = index,
@@ -160,10 +167,10 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 		Center = ground,
 		DoorPos = frame:PointToWorldSpace(Vector3.new(0, 0, -hd)),
 		Front = frame:PointToWorldSpace(Vector3.new(0, 0, -hd - 4.2)),
-		WindowPos = frame:PointToWorldSpace(Vector3.new(0, H.SlitCenter, -hd)),
-		Stand = frame:PointToWorldSpace(Vector3.new(0, 0, -hd - H.FaceDistance)),
-		PullOut = frame:PointToWorldSpace(Vector3.new(0, 2.5, -hd - H.FaceDistance - 4.6)),
-		Inside = CFrame.lookAt(inside, inside + dir),
+		WindowPos = frame:PointToWorldSpace(Vector3.new(headX, slitY, -hd)),
+		Stand = frame:PointToWorldSpace(Vector3.new(headX, 0, -hd - H.FaceDistance)),
+		PullOut = frame:PointToWorldSpace(Vector3.new(headX, 2.5, -hd - H.FaceDistance - 4.6)),
+		Inside = CFrame.fromMatrix(lie, Vector3.yAxis:Cross(along), along),
 		Out = CFrame.lookAt(out, out + dir),
 		Lattice = lattice,
 		Prompt = prompt,
