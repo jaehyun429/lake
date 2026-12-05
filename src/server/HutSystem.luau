@@ -50,6 +50,7 @@ local function clear(player: Player)
 		occupant[hut] = nil
 	end
 	player:SetAttribute("Hiding", nil)
+	player:SetAttribute("HideLook", nil)
 	if not doors[hut].Broken then
 		hut.Prompt.ActionText = "숨기"
 	end
@@ -74,6 +75,7 @@ local function enter(player: Player, hut: Hut)
 	occupant[hut] = player
 	hiding[player] = hut
 	player:SetAttribute("Hiding", hut.Index)
+	player:SetAttribute("HideLook", hut.WindowPos) -- 내 화면의 시점을 뚜껑 틈 쪽으로 돌려 붙잡아 둠 (클라이언트)
 	hut.Prompt.ActionText = "나가기"
 	-- 상자 안에 눕혀 고정 (고개는 돌릴 수 있음)
 	root.AssemblyLinearVelocity = Vector3.zero
@@ -142,6 +144,11 @@ function HutSystem.breakWindow(hut: Hut)
 	door.Shake = 0
 	hut.Prompt.Enabled = false
 	HutBuilder.setLattice(hut, 0, false, door.Lift)
+	-- 이제부터는 덮쳐 오는 얼굴을 보여 주는 장면이 시점을 잡으므로 틈 쪽 고정을 풂
+	local inside = occupant[hut]
+	if inside then
+		inside:SetAttribute("HideLook", nil)
+	end
 	Util.playAt(hut.WindowPos, Config.Sounds.DoorBreak, 1, 1)
 	-- 뜯긴 널이 밖으로 튕겨 나가 떨어짐
 	local out = (hut.Stand - hut.WindowPos) * Vector3.new(1, 0, 1)

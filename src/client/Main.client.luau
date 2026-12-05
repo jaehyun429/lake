@@ -553,6 +553,39 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
+-- 상자에 숨으면 시점이 바로 뚜껑 틈 쪽을 향하고, 숨어 있는 동안에는 그 둘레(Config.Hut.LookLimit)로만 둘러볼 수 있음
+do
+	local snapped = false
+	RunService:BindToRenderStep("DeadLakeHideLook", Enum.RenderPriority.Camera.Value + 1, function()
+		local target = player:GetAttribute("HideLook")
+		local cam = workspace.CurrentCamera
+		if typeof(target) ~= "Vector3" or not cam then
+			snapped = false
+			return
+		end
+		local from = cam.CFrame.Position
+		local to = target - from
+		if to.Magnitude < 0.3 then
+			return
+		end
+		local want = to.Unit
+		local look = cam.CFrame.LookVector
+		local limit = math.rad(Config.Hut.LookLimit)
+		local angle = math.acos(math.clamp(look:Dot(want), -1, 1))
+		if not snapped then
+			-- 들어간 순간: 틈을 정면으로
+			snapped = true
+			cam.CFrame = CFrame.lookAt(from, from + want)
+		elseif angle > limit then
+			-- 너무 돌아갔으면 한도까지만
+			local dir = if limit <= 0 then want else want:Lerp(look, limit / angle)
+			if dir.Magnitude > 0.01 then
+				cam.CFrame = CFrame.lookAt(from, from + dir.Unit)
+			end
+		end
+	end)
+end
+
 -- 상자에 숨어 있는 동안에는 내 화면에서만 풀을 감춤 (틈으로 내다보는 시야를 가리지 않게)
 do
 	local hidden: { BasePart } = {}
