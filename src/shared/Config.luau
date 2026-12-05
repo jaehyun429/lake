@@ -77,7 +77,7 @@ Config.Difficulty = {
 	Levels = {
 		Easy = {
 			Name = "쉬움",
-			GhostSpeed = 0.9, -- 귀신 추격 속도 배율
+			GhostSpeed = 0.96, -- 귀신 추격 속도 배율 (기본 16.5 에 곱함. 걷기 14, 달리기 21)
 			Awareness = 0.75, -- 발각 게이지가 차는 속도 배율
 			Lives = 3, -- 스스로 뿌리칠 수 있는 횟수
 			Mash = 8, -- 뿌리치는 데 필요한 연타 수
@@ -85,8 +85,8 @@ Config.Difficulty = {
 			BucketsPerJar = 2, -- 항아리 하나에 필요한 양동이 수
 			Traps = 0.7, -- 덫 개수 배율
 		},
-		Normal = { Name = "중간", GhostSpeed = 1, Awareness = 1, Lives = 2, Mash = 10, GrabTime = 4, BucketsPerJar = 3, Traps = 1 },
-		Hard = { Name = "어려움", GhostSpeed = 1.1, Awareness = 1.35, Lives = 2, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4 },
+		Normal = { Name = "중간", GhostSpeed = 1.06, Awareness = 1, Lives = 2, Mash = 10, GrabTime = 4, BucketsPerJar = 3, Traps = 1 },
+		Hard = { Name = "어려움", GhostSpeed = 1.15, Awareness = 1.35, Lives = 2, Mash = 13, GrabTime = 3.5, BucketsPerJar = 3, Traps = 1.4 },
 	},
 }
 
