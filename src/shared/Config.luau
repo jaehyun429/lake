@@ -686,17 +686,18 @@ Config.Spirits = {
 	-- 생김새. Assets 에 이름에 Spirit 이 들어간 모델을 넣으면 그것을 쓰고, 없으면 파트로 만든 임시 모습
 	Height = 6.2, -- 키 (스터드). 사람은 5 남짓
 	MeshYaw = 0, -- 메시가 뒤를 보고 오면 180
-	Transparency = 0.25, -- 몸의 투명도 (0 불투명 ~ 1 안 보임)
+	Transparency = 0.08, -- 몸의 투명도 (0 불투명 ~ 1 안 보임). 검은 형체라 거의 불투명하게
 	Hover = 0.3, -- 땅에서 뜬 높이
 	ClingDistance = 1.7, -- 달라붙었을 때 몸에서 떨어진 거리
 	ClingSink = 0.45, -- 달라붙었을 때 몸이 땅에 잠긴 비율 (허리 아래를 붙드는 높이로)
-	Cloth = Color3.fromRGB(186, 190, 186), -- 임시 모습의 소복
-	ClothDark = Color3.fromRGB(120, 126, 126),
-	Skin = Color3.fromRGB(172, 180, 178),
-	Hair = Color3.fromRGB(10, 10, 12),
-	Glow = Color3.fromRGB(150, 190, 255), -- 몸에서 번지는 빛
-	GlowRange = 9,
-	GlowBrightness = 0.9,
+	-- 임시 모습의 색: 얼굴 없는 검은 형체 (봉인한 그 여자와 헷갈리지 않게 흰 소복·긴 머리 느낌을 피함)
+	Cloth = Color3.fromRGB(16, 16, 19),
+	ClothDark = Color3.fromRGB(7, 7, 9),
+	Skin = Color3.fromRGB(12, 12, 14),
+	Hair = Color3.fromRGB(5, 5, 6),
+	Glow = Color3.fromRGB(170, 195, 255), -- 발밑에 번지는 차가운 빛. 검은 몸이 밤에 묻히지 않고 윤곽으로 보이게 함
+	GlowRange = 11,
+	GlowBrightness = 1.3,
 }
 
 -- 놀래키기 (마켓 유료 상품): 팀원 전원의 화면에 귀신 얼굴을 갑자기 띄우는 장난 (잡히거나 하트가 줄지는 않음)
