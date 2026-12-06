@@ -766,7 +766,7 @@ local function step(dt: number)
 	elseif crawling then
 		crawl(r, weight, now, pivotCf, ankles, stun)
 	else
-		clock += dt * Data.Fps * Gait.RunSpeed
+		clock += dt * Data.Fps * Gait.RunSpeed * Config.Pace -- 빨라진 만큼 다리도 빨리 움직임
 		run(r, weight, now, pivotCf, ankles, holdWeight)
 	end
 	if killing then

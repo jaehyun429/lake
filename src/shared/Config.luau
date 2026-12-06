@@ -842,4 +842,19 @@ Config.Assets = {
 	GateSink = 0.0465, -- 메시 높이 중 땅에 묻히는 비율 (기단 윗면이 땅 높이에 오게)
 }
 
+-- 전체 이동 빠르기 배율: 사람(걷기·달리기)과 귀신(추격·살피기·돌아가기), 탈출 단계 원령의 속도에 똑같이 곱함.
+-- 서로의 빠르기 비율은 그대로라 난이도는 거의 같고, 움직임만 빨라 보임. 1 = 위에 적힌 숫자 그대로 (걷기 14, 달리기 21, 귀신 17)
+Config.Pace = 1.15
+do
+	local pace = Config.Pace
+	Config.Player.WalkSpeed *= pace
+	Config.Player.SprintSpeed *= pace
+	Config.Ghost.HuntSpeed *= pace
+	Config.Ghost.ReturnSpeed *= pace
+	Config.Ghost.InvestigateSpeed *= pace
+	Config.Spirits.Speed *= pace
+	Config.Spirits.SpeedGrow *= pace
+	Config.Spirits.SpeedMax *= pace
+end
+
 return Config
