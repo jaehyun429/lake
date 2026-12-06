@@ -33,6 +33,7 @@ WaterSystem.init(map, {
 })
 
 LanternSystem.init()
+require(script.Parent.LanternScare).init()
 
 GhostSystem.init(map, {
 	isPlaying = RoundManager.isPlaying,

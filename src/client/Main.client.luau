@@ -24,6 +24,7 @@ local TouchControls = require(script.Parent.TouchControls)
 local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
 local SpiritAnimator = require(script.Parent.SpiritAnimator)
+local SpiritFlash = require(script.Parent.SpiritFlash)
 
 local player = Players.LocalPlayer
 local grabbed = false
@@ -702,6 +703,8 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 		elseif data.State == "Sealed" then
 			Effects.setWarning(false)
 		end
+	elseif kind == "SpiritFlash" then
+		SpiritFlash.play()
 	elseif kind == "Sfx" then
 		if data == "Fill" then
 			playUi(Config.Sounds.Fill, 0.6, 1)

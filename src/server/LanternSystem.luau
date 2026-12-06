@@ -210,6 +210,9 @@ local function applyState(player: Player, on: boolean)
 	end
 end
 
+-- 누군가 랜턴을 켰을 때 불리는 것 (LanternScare 가 넣음)
+LanternSystem.onLit = nil :: ((Player) -> ())?
+
 function LanternSystem.isOn(player: Player): boolean
 	return player:GetAttribute("LanternOn") == true
 end
@@ -229,6 +232,9 @@ function LanternSystem.set(player: Player, on: boolean)
 		Util.playAt(root.Position, Config.Sounds.Click, 0.5, if on then 1.1 else 0.95)
 	end
 	Net.send(player, "Lantern", { On = on })
+	if on and LanternSystem.onLit then
+		LanternSystem.onLit(player)
+	end
 end
 
 -- 나무 상자에 숨을 때 랜턴을 끄고 손에서 내려놓음(on = true), 나오면 다시 듦(on = false)

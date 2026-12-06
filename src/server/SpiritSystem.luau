@@ -108,8 +108,8 @@ local function buildFallback(model: Model, root: BasePart)
 	end
 end
 
-local function build(pos: Vector3): Spirit?
-	local parent = folder
+local function build(pos: Vector3, into: Instance?): Spirit?
+	local parent = into or folder
 	if not parent then
 		return nil
 	end
@@ -470,8 +470,23 @@ function SpiritSystem.update(dt: number)
 	end
 end
 
+-- 랜턴을 켰을 때 코앞에 나타나는 원령(LanternScare)용 본보기: 한 번 만들어 ReplicatedStorage 에 두면 각자의 화면에서 복제해 씀
+function SpiritSystem.makeTemplate()
+	local dl = ReplicatedStorage.DeadLake
+	if dl:FindFirstChild("SpiritFlash") then
+		return
+	end
+	local spirit = build(Vector3.zero, dl)
+	if spirit then
+		spirit.Model.Name = "SpiritFlash"
+		spirit.Model:SetAttribute("Height", spirit.Height)
+		setLook(spirit.Model, S.Transparency)
+	end
+end
+
 function SpiritSystem.init(context: typeof(ctx))
 	ctx = context
+	SpiritSystem.makeTemplate()
 	-- 붙은 원령 떼어내기: MashPer 번 누를 때마다 한 마리
 	Net.on("SpiritMash", function(player)
 		if not PlayerState.isAlive(player) or taking[player] or attached(player) == 0 then
