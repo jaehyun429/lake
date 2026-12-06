@@ -143,9 +143,9 @@ local function orient(mesh: Model, root: BasePart)
 		end
 		local _, rot = mesh:GetPivot():ToOrientation()
 		print(
-			`[DeadLake] 원령 메시 방향: {if body and armL and armR then "조각 위치로 판정" else "조각 없음 → MeshYaw 사용"}, 앞=({math.round(
-				front.X * 100
-			) / 100},{math.round(front.Z * 100) / 100}), 기준축 회전={math.round(math.deg(rot))}도, 조각: {table.concat(names, " ")}`
+			`[DeadLake] 원령 메시 방향: {if body and armL and armR then "split" else "single (MeshYaw)"}, 앞=({math.round(front.X * 100) / 100},{math.round(
+				front.Z * 100
+			) / 100}), 기준축 회전={math.round(math.deg(rot))}도, 조각: {table.concat(names, " ")}`
 		)
 	end
 	local look = flat(root.CFrame.LookVector)
