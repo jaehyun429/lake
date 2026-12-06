@@ -49,6 +49,7 @@ function SpiritFlash.play(test: { Yaw: number?, Hold: number? }?)
 	end
 	local base = (template:GetAttribute("Height") :: number?) or Config.Spirits.Height
 	model:ScaleTo(model:GetScale() * C.Height / base)
+	local shown: { BasePart } = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.CanCollide = false
@@ -56,6 +57,8 @@ function SpiritFlash.play(test: { Yaw: number?, Hold: number? }?)
 			d.CanTouch = false
 			if d.Transparency < 1 then
 				d.Color = C.Color
+				d.Transparency = C.Transparency
+				table.insert(shown, d)
 			end
 		end
 	end
@@ -82,7 +85,7 @@ function SpiritFlash.play(test: { Yaw: number?, Hold: number? }?)
 	local conn: RBXScriptConnection
 	conn = RunService.RenderStepped:Connect(function()
 		local t = os.clock() - start
-		if t > C.Time + hold or not hrp.Parent then
+		if t > C.Time + hold + C.Fade or not hrp.Parent then
 			conn:Disconnect()
 			model:Destroy()
 			busy = false
@@ -98,7 +101,17 @@ function SpiritFlash.play(test: { Yaw: number?, Hold: number? }?)
 		-- 머리가 내 눈높이쯤에 오게 (덮쳐 오며 조금 솟음)
 		local y = cf.Position.Y + C.HeadAbove - C.Height * (1 - 0.04 * a)
 		local pos = Vector3.new(cf.Position.X, y, cf.Position.Z) + look * dist
-		local j = if still then 0 else C.Jitter
+		-- 사라질 때: 좌우로 흔들리며 옅어짐
+		local f = math.clamp((t - C.Time - hold) / C.Fade, 0, 1)
+		local j = (if still then 0 else C.Jitter) + C.FadeShake * f
+		if f > 0 then
+			local alpha = C.Transparency + (1 - C.Transparency) * f
+			for _, d in shown do
+				d.Transparency = alpha
+			end
+			light.Brightness = C.Light * (1 - f)
+			pos += cf.RightVector * math.sin(t * 38) * C.FadeSway * f
+		end
 		local jitter = CFrame.Angles(
 			math.rad(math.noise(t * 14, seed) * j - C.Lean * a),
 			math.rad(math.noise(t * 12, seed + 3) * j),
