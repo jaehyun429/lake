@@ -152,6 +152,27 @@ local function buildTool(): Tool
 	light.Brightness = 0
 	light.Shadows = false
 	light.Parent = handle
+	-- 전체 크기 (Config.Lantern.Size): 1인칭에서 화면을 너무 가리지 않게 줄임. 손잡이(원점)를 기준으로 부품의 크기와 자리를 함께 줄임
+	local k = L.Size
+	if math.abs(k - 1) > 1e-3 then
+		local welds: { WeldConstraint } = {}
+		for _, d in tool:GetDescendants() do
+			if d:IsA("WeldConstraint") then
+				d.Enabled = false
+				table.insert(welds, d)
+			end
+		end
+		for _, d in tool:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Size *= k
+				d.CFrame = d.CFrame.Rotation + d.CFrame.Position * k
+			end
+		end
+		for _, w in welds do
+			w.Enabled = true
+		end
+		tool.Grip = tool.Grip.Rotation + tool.Grip.Position * k
+	end
 	return tool
 end
 
