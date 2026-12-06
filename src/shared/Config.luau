@@ -844,7 +844,7 @@ Config.Assets = {
 
 -- 전체 이동 빠르기 배율: 사람(걷기·달리기)과 귀신(추격·살피기·돌아가기), 탈출 단계 원령의 속도에 똑같이 곱함.
 -- 서로의 빠르기 비율은 그대로라 난이도는 거의 같고, 움직임만 빨라 보임. 1 = 위에 적힌 숫자 그대로 (걷기 14, 달리기 21, 귀신 17)
-Config.Pace = 1.15
+Config.Pace = 1.25
 do
 	local pace = Config.Pace
 	Config.Player.WalkSpeed *= pace
