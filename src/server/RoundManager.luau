@@ -768,7 +768,12 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 	PhysicsService:CollisionGroupSetCollidable("LobbyWall", "LobbyPlayer", true)
 	-- 테스트: 관리자가 U 를 누르면 봉인 장면부터 탈출 단계로 건너뜀 (원령들을 바로 시험하는 용도)
 	Net.on("EscapeTest", function(player)
-		if not require(script.Parent.AdminSystem).isAdmin(player) or not Config.Spirits.Enabled then
+		if not require(script.Parent.AdminSystem).isAdmin(player) then
+			return
+		end
+		-- 탈출 단계의 원령을 꺼 둔 동안에는 U 가 랜턴 깜짝 장면(LanternScare)을 바로 보여 줌
+		if not Config.Spirits.Enabled then
+			Net.send(player, "SpiritFlash")
 			return
 		end
 		if phase ~= "Playing" then
