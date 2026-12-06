@@ -111,6 +111,7 @@ end
 -- 메시를 루트 위에 세움: 앞(두 팔을 뻗은 쪽)이 루트가 보는 쪽을 향하게 돌리고, 발밑 가운데를 루트에 맞춤.
 -- 가져온 형식(OBJ·GLB·FBX)이나 모델의 기준축에 따라 방향이 달라지므로, 조각의 실제 위치로 앞을 알아냄:
 -- 몸통(Body)에서 두 팔(ArmL·ArmR)의 가운데로 가는 쪽이 앞. 조각이 나뉘어 있지 않으면 MeshYaw 를 씀
+local orientLogged = false
 local function orient(mesh: Model, root: BasePart)
 	local body = mesh:FindFirstChild("Body", true)
 	local armL = mesh:FindFirstChild("ArmL", true)
@@ -130,6 +131,22 @@ local function orient(mesh: Model, root: BasePart)
 	if not front then
 		front = flat((mesh:GetPivot() * CFrame.Angles(0, -math.rad(S.MeshYaw), 0)).LookVector)
 		front = if front.Magnitude > 1e-3 then front.Unit else Vector3.zAxis
+	end
+	if not orientLogged then
+		-- 방향이 틀어졌을 때 원인을 찾기 위한 기록 (서버 출력에 한 번)
+		orientLogged = true
+		local names = {}
+		for _, d in mesh:GetDescendants() do
+			if d:IsA("BasePart") then
+				table.insert(names, `{d.Name}({math.round(d.Position.X * 10) / 10},{math.round(d.Position.Y * 10) / 10},{math.round(d.Position.Z * 10) / 10})`)
+			end
+		end
+		local _, rot = mesh:GetPivot():ToOrientation()
+		print(
+			`[DeadLake] 원령 메시 방향: {if body and armL and armR then "조각 위치로 판정" else "조각 없음 → MeshYaw 사용"}, 앞=({math.round(
+				front.X * 100
+			) / 100},{math.round(front.Z * 100) / 100}), 기준축 회전={math.round(math.deg(rot))}도, 조각: {table.concat(names, " ")}`
+		)
 	end
 	local look = flat(root.CFrame.LookVector)
 	look = if look.Magnitude > 1e-3 then look.Unit else -Vector3.zAxis
