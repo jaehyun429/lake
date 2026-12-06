@@ -50,6 +50,9 @@ function SpiritFlash.play()
 			d.CanCollide = false
 			d.CanQuery = false
 			d.CanTouch = false
+			if d.Transparency < 1 then
+				d.Color = C.Color
+			end
 		end
 	end
 	-- 랜턴 불빛이 닿기 전에도 윤곽이 보이게 얼굴 앞에서 비추는 빛

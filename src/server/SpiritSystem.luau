@@ -108,6 +108,54 @@ local function buildFallback(model: Model, root: BasePart)
 	end
 end
 
+-- 메시를 루트 위에 세움: 앞(두 팔을 뻗은 쪽)이 루트가 보는 쪽을 향하게 돌리고, 발밑 가운데를 루트에 맞춤.
+-- 가져온 형식(OBJ·GLB·FBX)이나 모델의 기준축에 따라 방향이 달라지므로, 조각의 실제 위치로 앞을 알아냄:
+-- 몸통(Body)에서 두 팔(ArmL·ArmR)의 가운데로 가는 쪽이 앞. 조각이 나뉘어 있지 않으면 MeshYaw 를 씀
+local function orient(mesh: Model, root: BasePart)
+	local body = mesh:FindFirstChild("Body", true)
+	local armL = mesh:FindFirstChild("ArmL", true)
+	local armR = mesh:FindFirstChild("ArmR", true)
+	local front: Vector3? = nil
+	if body and armL and armR and body:IsA("BasePart") and armL:IsA("BasePart") and armR:IsA("BasePart") then
+		local d = flat((armL.Position + armR.Position) / 2 - body.Position)
+		local r = flat(armR.Position - armL.Position)
+		if d.Magnitude > 1e-3 then
+			d = d.Unit
+			r -= d * r:Dot(d)
+			-- 팔 가운데가 왼팔 쪽으로 조금 치우쳐 있어, 그만큼(메시에서 잰 값) 오른팔 쪽으로 돌려 바로잡음
+			local trim = math.rad(S.MeshFrontTrim)
+			front = if r.Magnitude > 1e-3 then (d * math.cos(trim) + r.Unit * math.sin(trim)).Unit else d
+		end
+	end
+	if not front then
+		front = flat((mesh:GetPivot() * CFrame.Angles(0, -math.rad(S.MeshYaw), 0)).LookVector)
+		front = if front.Magnitude > 1e-3 then front.Unit else Vector3.zAxis
+	end
+	local look = flat(root.CFrame.LookVector)
+	look = if look.Magnitude > 1e-3 then look.Unit else -Vector3.zAxis
+	local turn = math.atan2(look.X, look.Z) - math.atan2(front.X, front.Z)
+	mesh:PivotTo(CFrame.Angles(0, turn, 0) * mesh:GetPivot())
+	-- 조각들의 실제 범위 (세계 좌표)
+	local lo = Vector3.new(math.huge, math.huge, math.huge)
+	local hi = -lo
+	for _, d in mesh:GetDescendants() do
+		if d:IsA("BasePart") then
+			local h = d.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local c = d.CFrame:PointToWorldSpace(Vector3.new(h.X * sx, h.Y * sy, h.Z * sz))
+						lo = lo:Min(c)
+						hi = hi:Max(c)
+					end
+				end
+			end
+		end
+	end
+	local p = root.Position
+	mesh:PivotTo(mesh:GetPivot() + Vector3.new(p.X - (lo.X + hi.X) / 2, p.Y - lo.Y, p.Z - (lo.Z + hi.Z) / 2))
+end
+
 local function build(pos: Vector3, into: Instance?): Spirit?
 	local parent = into or folder
 	if not parent then
@@ -131,8 +179,7 @@ local function build(pos: Vector3, into: Instance?): Spirit?
 	local mesh = Assets.spawn("Spirit", model, { Height = S.MeshHeight, CanCollide = false, CanQuery = false, Anchored = false, Massless = true })
 	if mesh then
 		-- 메시: 발밑을 루트에 맞추고 통째로 붙임
-		local size = mesh:GetExtentsSize()
-		mesh:PivotTo(root.CFrame * CFrame.Angles(0, math.rad(S.MeshYaw), 0) * CFrame.new(0, size.Y / 2, 0))
+		orient(mesh, root)
 		Assets.weldTo(mesh, root)
 		-- 몸통·두 팔로 나뉜 메시면 팔은 어깨에 관절로 붙임 (클라이언트의 SpiritAnimator 가 번갈아 휘저음).
 		-- 어깨 자리는 메시에 함께 들어 있는 작은 표시 조각(PivotL/PivotR)의 위치
