@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Une odeur de terre fraîche près du cairn de l'ouest. Comme si quelqu'un avait creusé là, puis rebouché...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Creusez les tas de terre autour du cairn de l'ouest",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "La note disait que les vêtements de l'enfant sont enterrés sous le cairn. Creusez autour du cairn de l'ouest.",
-  "아이의 것을 돌려주어야 한다...": "Ce qui appartient à l'enfant doit être rendu...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} a déterré la brassière du bébé... Le fantôme se déchaîne ! Il vous traque même lanterne éteinte !",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Quelque chose semble appeler depuis le milieu du lac...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "La brassière dans vos bras semble attirée vers le milieu du lac...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Nouez la brassière aux racines du saule au milieu du lac",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Rendez ce qui appartient à l'enfant. Nagez jusqu'au milieu du lac et nouez-le aux racines du saule !",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} a rempli la jarre : {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "Vous êtes sorti ! En attente du reste de l'équipe...",
   "%s님이 탈출했습니다!": "{1} s'est échappé !",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Les esprits qu'elle retenait sont libres ! Courez vers le portail avant qu'ils ne vous attrapent !",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Un esprit s'accroche à vous ! Martelez pour le décrocher. À cinq, ils vous emportent !",
   "가라앉은 나룻배": "la Barque engloutie",
-  "쓰러진 고목": "l'Arbre tombé"
+  "쓰러진 고목": "l'Arbre tombé",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "Le fantôme se déchaîne ! Nouez la brassière du bébé au saule au milieu du lac pour le sceller !",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} a déterré la brassière du bébé... Le fantôme se déchaîne ! Il vous traque même lanterne éteinte, même caché dans une caisse !",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "Le fantôme se déchaîne ! Inutile de se cacher. Il faut nouer la brassière du bébé au saule au milieu du lac pour le sceller !",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Inutile de se cacher du fantôme déchaîné ! Nouez la brassière du bébé au saule au milieu du lac !"
  },
  "Notes": [
   {

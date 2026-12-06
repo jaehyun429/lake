@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Batıdaki taş kulenin yanından taze toprak kokusu geliyor. Sanki biri orayı kazıp yeniden örtmüş...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Batıdaki taş kulenin çevresindeki toprak yığınlarını kaz",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "Notta çocuğun giysisinin taş kulenin altına gömüldüğü yazıyordu. Batıdaki taş kulenin çevresini kaz.",
-  "아이의 것을 돌려주어야 한다...": "Çocuğa ait olan geri verilmeli...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} bebek zıbınını kazıp çıkardı... Hayalet çılgına döndü! Fener kapalıyken bile peşinde!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Gölün ortasından bir şey sesleniyor gibi...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "Kucağındaki zıbın gölün ortasına doğru çekiliyor gibi...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Zıbını gölün ortasındaki söğüt köklerine bağla",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Çocuğa ait olanı geri ver. Yüzerek git ve gölün ortasındaki söğüt köklerine bağla!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} küpü doldurdu: {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "Kaçtın! Takımın geri kalanı bekleniyor...",
   "%s님이 탈출했습니다!": "{1} kaçtı!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Onun tutsak ettiği ruhlar serbest kaldı! Yakalanmadan kapıya koş!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Bir ruh sana yapıştı! Hızlıca basarak silkele. Beş tane olursa sürüklenirsin!",
   "가라앉은 나룻배": "Batık Kayık",
-  "쓰러진 고목": "Devrilmiş Ağaç"
+  "쓰러진 고목": "Devrilmiş Ağaç",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "Hayalet çılgına döndü! Mühürlemek için bebek zıbınını gölün ortasındaki söğüde bağla!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} bebek zıbınını kazıp çıkardı... Hayalet çılgına döndü! Fener kapalıyken de, sandıkta saklanırken de peşinde!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "Hayalet çılgına döndü! Saklanmak işe yaramaz. Mühürlemek için bebek zıbınını gölün ortasındaki söğüde bağlamak gerek!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Çılgına dönen hayaletten saklanmak işe yaramaz! Bebek zıbınını gölün ortasındaki söğüde bağla!"
  },
  "Notes": [
   {

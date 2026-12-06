@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Huele a tierra removida cerca de la torre de piedras del oeste. Como si alguien hubiera cavado y vuelto a tapar...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Cava los montones alrededor de la torre de piedras del oeste",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "La nota decía que la ropa del niño fue enterrada bajo la torre de piedras. Cava alrededor de la torre del oeste.",
-  "아이의 것을 돌려주어야 한다...": "Hay que devolver lo que es del niño...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} desenterró la ropita de bebé... ¡El fantasma se ha desatado! ¡Te persigue aunque apagues la linterna!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Algo parece llamar desde el centro del lago...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "La ropita que llevas en brazos parece tirar hacia el centro del lago...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Ata la ropita a las raíces del sauce en el centro del lago",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Devuelve lo que es del niño. ¡Nada hasta el centro del lago y átalo a las raíces del sauce!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} llenó la tinaja en {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "¡Escapaste! Esperando al resto del equipo...",
   "%s님이 탈출했습니다!": "¡{1} escapó!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "¡Los espíritus que ella tenía atrapados están libres! ¡Corre a la puerta antes de que te alcancen!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "¡Un espíritu se te ha pegado! Pulsa rápido para quitártelo. ¡Con cinco te arrastran!",
   "가라앉은 나룻배": "el Bote Hundido",
-  "쓰러진 고목": "el Árbol Caído"
+  "쓰러진 고목": "el Árbol Caído",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "¡El fantasma se ha desatado! ¡Ata la ropita de bebé al sauce del centro del lago para sellarlo!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} desenterró la ropita de bebé... ¡El fantasma se ha desatado! ¡Te persigue aunque apagues la linterna o te escondas en un cajón!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "¡El fantasma está desatado! Esconderse no sirve. ¡Hay que atar la ropita de bebé al sauce del centro del lago para sellarlo!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "¡Esconderse no sirve contra el fantasma desatado! ¡Ata la ropita de bebé al sauce del centro del lago!"
  },
  "Notes": [
   {

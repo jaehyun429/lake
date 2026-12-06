@@ -102,8 +102,10 @@ local function refreshShrine(shrine: any, animate: boolean)
 	end
 end
 
-local function setObjective(text: string)
+-- urgent = 화면 위의 할 일 줄을 붉게 깜빡이며 강조 (폭주 중)
+local function setObjective(text: string, urgent: boolean?)
 	gs:SetAttribute("Objective", text)
+	gs:SetAttribute("ObjectiveUrgent", urgent == true or nil)
 end
 
 local function publishProgress()
@@ -397,14 +399,28 @@ function RoundManager.onRelicFound(player: Player)
 		return
 	end
 	Ghost.setMood("Frenzy")
-	setObjective("아이의 것을 돌려주어야 한다...")
-	Net.notifyAll(string.format("%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!", player.DisplayName), 8)
-	stagedHint(Config.Relic.TieNote, Config.Relic.TieHalfHintTime, function()
-		return not Relic.isTied()
-	end, { "호수 한가운데에서 무언가 부르는 것 같다...", "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다..." }, {
-		"배냇저고리를 호수 가운데 버드나무 뿌리에 묶자",
-		"아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!",
-	})
+	-- 무엇을 해야 하는지 바로, 강하게 알림 (모르고 상자에 숨어 있는 일이 많았음). 묶을 때까지 되풀이해 알림
+	setObjective("귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!", true)
+	Net.notifyAll(
+		string.format(
+			"%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!",
+			player.DisplayName
+		),
+		8
+	)
+	local id = runId
+	task.spawn(function()
+		while true do
+			task.wait(Config.Relic.FrenzyRemind)
+			if id ~= runId or phase ~= "Playing" or Relic.isTied() then
+				return
+			end
+			Net.notifyAll(
+				"귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!",
+				6
+			)
+		end
+	end)
 end
 
 function RoundManager.onRelicTied(_player: Player)

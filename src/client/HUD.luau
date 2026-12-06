@@ -984,8 +984,28 @@ function HUD.setRoomCountdown(seconds: number)
 	end
 end
 
-function HUD.setObjective(text: string)
+-- urgent = 붉고 크게, 깜빡이며 강조
+local objectiveTween: Tween? = nil
+function HUD.setObjective(text: string, urgent: boolean?)
 	objectiveLabel.Text = text
+	local on = urgent == true and text ~= ""
+	if on == (objectiveTween ~= nil) then
+		return
+	end
+	if objectiveTween then
+		objectiveTween:Cancel()
+		objectiveTween = nil
+	end
+	objectiveLabel.TextTransparency = 0
+	objectiveLabel.TextSize = if on then 23 else 17
+	objectiveLabel.TextColor3 = if on then Color3.fromRGB(255, 84, 66) else Color3.fromRGB(215, 205, 180)
+	objectiveLabel.TextStrokeTransparency = if on then 0.15 else 0.5
+	if on then
+		local tween =
+			TweenService:Create(objectiveLabel, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { TextTransparency = 0.45 })
+		objectiveTween = tween
+		tween:Play()
+	end
 end
 
 function HUD.setNotes(count: number, total: number)

@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Przy zachodnim kopcu pachnie świeżą ziemią. Jakby ktoś tam kopał i zasypał dół z powrotem...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Rozkop kopczyki ziemi wokół zachodniego kopca",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "Ubranko dziecka zakopano pod kopcem - tak było napisane. Kop wokół zachodniego kopca.",
-  "아이의 것을 돌려주어야 한다...": "To, co należy do dziecka, trzeba zwrócić...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} wykopuje kaftanik niemowlęcia... Duch wpada w szał! Ściga cię nawet przy zgaszonej latarni!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Coś jakby wołało ze środka jeziora...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "Kaftanik w twoich ramionach jakby ciągnęło ku środkowi jeziora...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Przywiąż kaftanik do korzeni wierzby na środku jeziora",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Zwróć to, co należy do dziecka. Płyń na środek jeziora i przywiąż to do korzeni wierzby!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} napełnia dzban: {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "Ucieczka udana! Czekasz na resztę drużyny...",
   "%s님이 탈출했습니다!": "{1} jest już za bramą!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Duchy, które więziła, są wolne! Biegnij do bramy, zanim cię dopadną!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Duch się do ciebie przyczepił! Wciskaj szybko, by go strząsnąć. Pięć i cię porwą!",
   "가라앉은 나룻배": "Zatopiona łódź",
-  "쓰러진 고목": "Zwalone drzewo"
+  "쓰러진 고목": "Zwalone drzewo",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "Duch wpadł w szał! Przywiąż kaftanik niemowlęcia do wierzby na środku jeziora, aby go zapieczętować!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} wykopuje kaftanik niemowlęcia... Duch wpada w szał! Ściga cię nawet przy zgaszonej latarni i nawet w skrzyni!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "Duch szaleje! Ukrywanie się nic nie da. Trzeba przywiązać kaftanik niemowlęcia do wierzby na środku jeziora, aby go zapieczętować!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Przed oszalałym duchem nie da się ukryć! Przywiąż kaftanik niemowlęcia do wierzby na środku jeziora!"
  },
  "Notes": [
   {

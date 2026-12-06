@@ -643,6 +643,10 @@ function GhostSystem.grantGrace(player: Player, seconds: number)
 	getState(player).Grace = seconds
 end
 
+function GhostSystem.getMood(): string
+	return mood
+end
+
 function GhostSystem.setMood(m: string)
 	if mood == m then
 		return

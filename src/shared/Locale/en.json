@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "You smell fresh earth near the western cairn. As if someone dug there and filled it back in...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Dig the mounds around the western cairn",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "The child's clothes were buried under the cairn, the note said. Dig around the western cairn.",
-  "아이의 것을 돌려주어야 한다...": "What belongs to the child must be returned...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} dug up the baby's gown... The ghost is in a frenzy! It hunts you even with the lantern off!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Something seems to be calling from the middle of the lake...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "The gown in your arms seems to be pulled toward the middle of the lake...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Tie the gown to the willow roots in the middle of the lake",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Return what belongs to the child. Swim out and tie it to the willow roots in the middle of the lake!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} filled the jar at {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "You escaped! Waiting for the rest of the team...",
   "%s님이 탈출했습니다!": "{1} escaped!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "The spirits she held captive are loose! Run for the gate before they catch you!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "A spirit is clinging to you! Mash to shake it off. Five of them and you're dragged away!",
   "가라앉은 나룻배": "the Sunken Boat",
-  "쓰러진 고목": "the Fallen Tree"
+  "쓰러진 고목": "the Fallen Tree",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "The ghost is in a frenzy! Tie the baby's gown to the willow in the middle of the lake to seal it!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} dug up the baby's gown... The ghost is in a frenzy! It hunts you even with the lantern off, even inside a crate!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "The ghost is in a frenzy! Hiding is useless. Tie the baby's gown to the willow in the middle of the lake to seal it!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Hiding is useless against the frenzied ghost! Tie the baby's gown to the willow in the middle of the lake!"
  },
  "Notes": [
   {

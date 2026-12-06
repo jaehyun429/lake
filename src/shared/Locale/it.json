@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Vicino al cumulo di pietre a ovest c'è odore di terra smossa. Come se qualcuno avesse scavato e poi ricoperto...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Scava nei mucchi di terra attorno al cumulo di pietre a ovest",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "I vestiti del bambino furono sepolti sotto il cumulo di pietre, diceva il biglietto. Scava attorno al cumulo a ovest.",
-  "아이의 것을 돌려주어야 한다...": "Ciò che appartiene al bambino va restituito...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} ha dissotterrato il camicino da neonato... Il fantasma è in preda alla furia! Ti insegue anche a lanterna spenta!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Qualcosa sembra chiamare dal centro del lago...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "Il camicino che stringi tra le braccia sembra attratto verso il centro del lago...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Lega il camicino alle radici del salice al centro del lago",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Restituisci ciò che appartiene al bambino. Nuota fino al centro del lago e legalo alle radici del salice!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} ha riempito la giara: {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "Sei in salvo! In attesa del resto della squadra...",
   "%s님이 탈출했습니다!": "{1} è in salvo!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Gli spiriti che lei teneva prigionieri sono liberi! Corri al cancello prima che ti prendano!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Uno spirito ti si è aggrappato! Premi a raffica per staccarlo. Con cinque ti trascinano via!",
   "가라앉은 나룻배": "la Barca affondata",
-  "쓰러진 고목": "l'Albero caduto"
+  "쓰러진 고목": "l'Albero caduto",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "Il fantasma è in preda alla furia! Lega il camicino da neonato al salice al centro del lago per sigillarlo!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} ha dissotterrato il camicino da neonato... Il fantasma è in preda alla furia! Ti insegue anche a lanterna spenta, anche nascosto in una cassa!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "Il fantasma è in preda alla furia! Nascondersi è inutile. Bisogna legare il camicino da neonato al salice al centro del lago per sigillarlo!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Nascondersi è inutile contro il fantasma infuriato! Lega il camicino da neonato al salice al centro del lago!"
  },
  "Notes": [
   {

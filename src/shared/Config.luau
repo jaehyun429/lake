@@ -196,8 +196,7 @@ Config.Relic = {
 	HintDelay = 6,
 	DigNote = 4, -- "옷을 돌탑 밑에 묻었다"가 적힌 쪽지 번호
 	DigHalfHintTime = 40,
-	TieNote = 5, -- "아이의 것을 못 한가운데로 돌려주어야 한다"가 적힌 쪽지 번호
-	TieHalfHintTime = 25, -- 폭주 중이라 더 짧게
+	FrenzyRemind = 18, -- 폭주 중 "버드나무에 저고리를 묶어야 한다"는 알림을 되풀이하는 간격 (초)
 }
 
 -- 처음 시작할 때 차례로 뜨는 안내. Time = 시작 후 몇 초에 뜨는지

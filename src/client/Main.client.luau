@@ -80,7 +80,8 @@ local function refreshState()
 	if inLobby then
 		HUD.setObjective(if Config.Lobby.Enabled then Config.Lobby.HintText else "")
 	else
-		HUD.setObjective(if phase == "Ended" or phase == "Waiting" then "" else (gs:GetAttribute("Objective") :: string?) or "")
+		local idle = phase == "Ended" or phase == "Waiting"
+		HUD.setObjective(if idle then "" else (gs:GetAttribute("Objective") :: string?) or "", not idle and gs:GetAttribute("ObjectiveUrgent") == true)
 	end
 	if phase == "Ended" then
 		local result = gs:GetAttribute("Result")
@@ -95,7 +96,7 @@ local function refreshState()
 		send("ToLobby")
 	end)
 end
-for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal", "Objective" } do
+for _, name in { "Phase", "TimeLeft", "Buckets", "Target", "Result", "Notes", "NotesTotal", "Objective", "ObjectiveUrgent" } do
 	gs:GetAttributeChangedSignal(name):Connect(refreshState)
 end
 player:GetAttributeChangedSignal("Status"):Connect(refreshState)

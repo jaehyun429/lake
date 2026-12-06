@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Há um cheiro de terra revirada perto da torre de pedras do oeste. Como se alguém tivesse cavado e coberto de novo...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Cave os montes de terra ao redor da torre de pedras do oeste",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "O bilhete dizia que a roupa da criança foi enterrada sob a torre de pedras. Cave ao redor da torre do oeste.",
-  "아이의 것을 돌려주어야 한다...": "O que é da criança precisa ser devolvido...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} desenterrou a roupinha de bebê... O fantasma entrou em fúria! Ele persegue você mesmo com a lanterna apagada!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Algo parece chamar do meio do lago...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "A roupinha em seus braços parece ser puxada para o meio do lago...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Amarre a roupinha às raízes do salgueiro no meio do lago",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Devolva o que é da criança. Nade até o meio do lago e amarre nas raízes do salgueiro!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} encheu o pote: {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "Você escapou! Aguardando o resto da equipe...",
   "%s님이 탈출했습니다!": "{1} escapou!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Os espíritos que ela mantinha presos estão soltos! Corra para o portão antes que te peguem!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Um espírito grudou em você! Aperte rápido para se soltar. Com cinco, você é arrastado!",
   "가라앉은 나룻배": "o Barco Afundado",
-  "쓰러진 고목": "a Árvore Caída"
+  "쓰러진 고목": "a Árvore Caída",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "O fantasma entrou em fúria! Amarre a roupinha de bebê no salgueiro do meio do lago para selá-lo!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} desenterrou a roupinha de bebê... O fantasma entrou em fúria! Ele persegue você mesmo com a lanterna apagada ou escondido no caixote!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "O fantasma está em fúria! Não adianta se esconder. É preciso amarrar a roupinha de bebê no salgueiro do meio do lago para selá-lo!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Não adianta se esconder do fantasma em fúria! Amarre a roupinha de bebê no salgueiro do meio do lago!"
  },
  "Notes": [
   {

@@ -56,6 +56,9 @@ GhostSystem.init(map, {
 HutSystem.init(map, {
 	isPlaying = RoundManager.isPlaying,
 	onHide = GhostSystem.onHide,
+	isFrenzy = function()
+		return GhostSystem.getMood() == "Frenzy"
+	end,
 	onLeave = GhostSystem.onLeave,
 })
 

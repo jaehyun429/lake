@@ -30,6 +30,7 @@ local ctx: {
 	isPlaying: () -> boolean,
 	onHide: (Player) -> boolean, -- 귀신이 들어가는 것을 봤으면 true
 	onLeave: (Player) -> (),
+	isFrenzy: () -> boolean, -- 귀신이 폭주 중 (숨어도 소용없음)
 }
 
 local function swing(hut: Hut)
@@ -86,7 +87,9 @@ local function enter(player: Player, hut: Hut)
 	hum.PlatformStand = true
 	root.CFrame = hut.Inside
 	swing(hut)
-	if spotted then
+	if ctx.isFrenzy() then
+		Net.notify(player, "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!", 6)
+	elseif spotted then
 		Net.notify(player, "귀신이 숨는 것을 봤다! 이쪽으로 온다...", 4)
 	else
 		Net.notify(player, "숨었다. 숨을 죽여라.", 3)

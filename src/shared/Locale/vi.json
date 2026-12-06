@@ -89,12 +89,6 @@
   "서쪽 돌탑 쪽에서 흙냄새가 난다. 누가 땅을 팠다 덮은 것 같다...": "Có mùi đất gần tháp đá phía tây. Như thể ai đó đã đào rồi lấp lại...",
   "서쪽 돌탑 둘레의 흙무더기를 파 보자": "Đào các ụ đất quanh tháp đá phía tây",
   "아이의 옷은 돌탑 밑에 묻었다고 했다. 서쪽 돌탑 둘레를 파 보자.": "Nghe nói áo của đứa trẻ được chôn dưới tháp đá. Hãy đào quanh tháp đá phía tây.",
-  "아이의 것을 돌려주어야 한다...": "Phải trả lại thứ thuộc về đứa trẻ...",
-  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도 쫓아온다!": "{1} đã đào được chiếc áo sơ sinh... Con ma nổi điên! Tắt đèn nó vẫn đuổi theo!",
-  "호수 한가운데에서 무언가 부르는 것 같다...": "Dường như có gì đó đang gọi từ giữa hồ...",
-  "품에 안은 옷이 호수 한가운데 쪽으로 끌리는 것 같다...": "Chiếc áo trong tay dường như bị kéo về phía giữa hồ...",
-  "배냇저고리를 호수 가운데 버드나무 뿌리에 묶자": "Buộc chiếc áo vào rễ liễu giữa hồ",
-  "아이의 것을 돌려주자. 호수를 헤엄쳐 가운데 버드나무 뿌리에 묶어라!": "Hãy trả lại thứ thuộc về đứa trẻ. Bơi ra và buộc nó vào rễ liễu giữa hồ!",
   "%s님이 %s을(를) 채웠습니다. (%d / %d)": "{1} đã đổ đầy chum ở {2}. ({3} / {4})",
   "탈출했습니다! 남은 팀원을 기다리는 중...": "Bạn đã thoát! Đang chờ các đồng đội còn lại...",
   "%s님이 탈출했습니다!": "{1} đã thoát!",
@@ -265,7 +259,11 @@
   "그 여자에게 붙들려 있던 원령들이 풀려났다! 붙잡히기 전에 문으로 달려라!": "Những oan hồn bị ả giam giữ đã thoát ra! Chạy tới cổng trước khi bị bắt!",
   "원령이 달라붙었다! 연타해서 떼어내라. 다섯이 붙으면 끌려간다!": "Oan hồn đang bám lấy bạn! Bấm liên tục để hất ra. Đủ năm con là bị lôi đi!",
   "가라앉은 나룻배": "Con thuyền chìm",
-  "쓰러진 고목": "Cây cổ thụ đổ"
+  "쓰러진 고목": "Cây cổ thụ đổ",
+  "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "Con ma nổi điên! Hãy buộc chiếc áo sơ sinh vào cây liễu giữa hồ để phong ấn nó!",
+  "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} đã đào được chiếc áo sơ sinh... Con ma nổi điên! Tắt đèn hay trốn trong thùng nó vẫn đuổi theo!",
+  "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "Con ma đang nổi điên! Trốn cũng vô ích. Phải buộc chiếc áo sơ sinh vào cây liễu giữa hồ mới phong ấn được!",
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Trốn cũng vô ích với con ma nổi điên! Hãy buộc chiếc áo sơ sinh vào cây liễu giữa hồ!"
  },
  "Notes": [
   {
