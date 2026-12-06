@@ -771,14 +771,7 @@ function RoundManager.init(mapInfo: any, water: any, ghost: any, notes: any, rel
 		if not require(script.Parent.AdminSystem).isAdmin(player) then
 			return
 		end
-		-- 탈출 단계의 원령을 꺼 둔 동안에는 U 가 랜턴 깜짝 장면(LanternScare)을 바로 보여 줌
 		if not Config.Spirits.Enabled then
-			-- 누를 때마다 원령을 45도씩 더 돌려 오래 보여 줌: 정면을 볼 때 화면에 뜬 숫자가 맞는 MeshYaw
-			local extra = (player:GetAttribute("SpiritYawTest") :: number?) or -45
-			extra = (extra + 45) % 360
-			player:SetAttribute("SpiritYawTest", extra)
-			Net.send(player, "SpiritFlash", { Yaw = extra, Hold = 6 })
-			Net.notify(player, `MeshYaw = {(Config.Spirits.MeshYaw + extra) % 360}`, 6)
 			return
 		end
 		if phase ~= "Playing" then

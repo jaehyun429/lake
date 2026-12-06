@@ -107,6 +107,7 @@ Config.Player = {
 
 -- 랜턴 (F 로 켜고 끄기)
 Config.Lantern = {
+	Size = 0.6, -- 손에 든 랜턴의 크기 (1 = 원래 크기). 1인칭 화면을 너무 가려서 줄임
 	-- 앞쪽 원뿔 빛 (공포게임 손전등 구도: 화면 가운데 동그라미만 밝음). 카메라 방향을 따라감
 	Range = 48, -- 앞으로 뻗는 거리 (덫이 보이는 거리)
 	Angle = 66, -- 원뿔 각도(도). 작을수록 동그라미가 좁음
@@ -670,7 +671,7 @@ Config.Ending = {
 Config.Spirits = {
 	MeshFlat = true, -- 메시 원령의 텍스처를 떼고 한 가지 어두운 색으로 칠함 (텍스처의 자잘한 무늬가 지저분해 보여서). false 면 가져온 텍스처 그대로
 	MeshColor = Color3.fromRGB(16, 16, 19),
-	Enabled = false, -- 꺼 둠: 다듬는 중이라 게시판에서는 뺌. true 로 바꾸면 탈출 단계에 원령이 나오고 U 테스트 키도 켜짐
+	Enabled = true, -- false 면 탈출 단계에 원령이 나오지 않음 (U 테스트 키도 꺼짐)
 	Delay = 2, -- 문이 열린 뒤 첫 원령들이 솟기까지 (초)
 	StartPerPlayer = 3, -- 처음에 한 사람 둘레에 한꺼번에 솟는 수
 	MaxPerPlayer = 7, -- 한 사람을 동시에 쫓는(붙은 것 포함) 수의 한도
@@ -741,7 +742,7 @@ Config.Prank = {
 
 -- 랜턴을 켜는 순간, 낮은 확률로 원령이 코앞에 나타나 덮쳐 오는 깜짝 장면 (그 사람 화면에서만 보이고 피해는 없음)
 Config.LanternScare = {
-	Enabled = true,
+	Enabled = false, -- 꺼 둠: 화면을 가리는 것이 너무 많아 빼기로 함 (원령은 봉인 뒤 탈출 단계에만 나옴)
 	TestAlways = false, -- true 면 랜턴을 켤 때마다 무조건 나옴 (확인용. 게시 전에 false 로)
 	Chance = 0.08, -- 랜턴을 한 번 켤 때 나올 확률 (0~1)
 	Cooldown = 150, -- 한 번 나온 뒤 같은 사람에게 다시 나올 수 있기까지 (초)
