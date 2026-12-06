@@ -25,6 +25,7 @@ local Locale = require(ReplicatedStorage.DeadLake.Shared.Locale)
 local BloodMoon = require(script.Parent.BloodMoon)
 local SpiritAnimator = require(script.Parent.SpiritAnimator)
 local SpiritFlash = require(script.Parent.SpiritFlash)
+local HideView = require(script.Parent.HideView)
 
 local player = Players.LocalPlayer
 local grabbed = false
@@ -45,6 +46,7 @@ WraithAnimator.init()
 Weather.init()
 BloodMoon.init()
 SpiritAnimator.init()
+HideView.init()
 
 local function send(kind: string, data: any?)
 	toServer:FireServer(kind, data)

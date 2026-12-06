@@ -39,7 +39,8 @@ export type Hut = {
 
 -- 뚜껑과 앞판을 놓음. shake = 덜컹거림 세기, visible = false 면 뜯겨 나간 것, lift = 뚜껑이 들린 정도 (0 닫힘 ~ 1 안에 사람이 있어 들림)
 function HutBuilder.setLattice(hut: Hut, shake: number, visible: boolean, lift: number)
-	local lid = hut.LidHinge * CFrame.Angles(math.rad(H.LidTilt) * lift, 0, 0)
+	-- 밖에서 보이는 각도 (LidTiltOutside). 숨은 사람 자신의 화면에서는 클라이언트(HideView)가 LidTilt 만큼 더 들어 올림
+	local lid = hut.LidHinge * CFrame.Angles(math.rad(H.LidTiltOutside) * lift, 0, 0)
 	for _, piece in hut.Lattice do
 		local jitter = CFrame.identity
 		if shake > 0 then
@@ -151,10 +152,12 @@ function HutBuilder.build(parent: Instance, index: number, position: Vector3, fa
 	-- 닫혔을 때 앞판 위를 가림. 들리면 앞판과 턱 사이가 틈
 	local tilt = math.rad(H.LidTilt)
 	local hinge = frame * CFrame.new(0, top, hd) * CFrame.Angles(0, math.rad(1.5), 0)
+	model:SetAttribute("LidHinge", hinge)
 	local lidLen = H.Depth + 0.4
 	local lipH = top - fh
 	local function lidPiece(name: string, size: Vector3, offset: CFrame, color: Color3)
 		local part = p({ Name = name, Size = size, CFrame = hinge * offset, Color = color })
+		part:SetAttribute("LidOffset", offset) -- 숨은 사람의 화면에서 뚜껑을 더 들어 올릴 때 씀 (HideView)
 		table.insert(lattice, { Part = part, Offset = offset, OnLid = true })
 	end
 	lidPiece("Lid", Vector3.new(H.Width + 0.4, t, lidLen), CFrame.new(0, t / 2, -lidLen / 2), PLANK_DARK)
