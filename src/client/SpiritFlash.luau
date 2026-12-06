@@ -55,10 +55,14 @@ function SpiritFlash.play()
 	-- 랜턴 불빛이 닿기 전에도 윤곽이 보이게 얼굴 앞에서 비추는 빛
 	local light = Instance.new("PointLight")
 	light.Color = C.LightColor
-	light.Range = 12
+	light.Range = 14
 	light.Brightness = C.Light
 	light.Shadows = false
-	light.Parent = root
+	-- 발밑이 아니라 가슴 앞(내 쪽)에서 비춤
+	local at = Instance.new("Attachment")
+	at.Position = Vector3.new(0, C.Height * 0.75, -3)
+	at.Parent = root
+	light.Parent = at
 	model.Parent = workspace
 
 	sound(Config.Sounds.Grab, C.GrowlVolume, 1.2)
@@ -87,10 +91,11 @@ function SpiritFlash.play()
 		-- 머리가 내 눈높이쯤에 오게 (덮쳐 오며 조금 솟음)
 		local y = cf.Position.Y + C.HeadAbove - C.Height * (1 - 0.04 * a)
 		local pos = Vector3.new(cf.Position.X, y, cf.Position.Z) + look * dist
+		local j = C.Jitter
 		local jitter = CFrame.Angles(
-			math.rad(math.noise(t * 22, seed) * 7 - C.Lean * a),
-			math.rad(math.noise(t * 19, seed + 3) * 8),
-			math.rad(math.noise(t * 25, seed + 7) * 9)
+			math.rad(math.noise(t * 14, seed) * j - C.Lean * a),
+			math.rad(math.noise(t * 12, seed + 3) * j),
+			math.rad(math.noise(t * 15, seed + 7) * j)
 		)
 		root.CFrame = CFrame.lookAt(pos, pos - look) * jitter
 	end)

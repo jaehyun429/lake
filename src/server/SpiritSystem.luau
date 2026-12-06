@@ -161,6 +161,18 @@ local function build(pos: Vector3, into: Instance?): Spirit?
 			if d:IsA("BasePart") then
 				d.CastShadow = false
 				d.CanTouch = false
+				if S.MeshFlat then
+					d.Color = S.MeshColor
+					d.Material = Enum.Material.SmoothPlastic
+					if d:IsA("MeshPart") then
+						d.TextureID = ""
+					end
+					for _, c in d:GetChildren() do
+						if c:IsA("SurfaceAppearance") or c:IsA("Decal") then
+							c:Destroy()
+						end
+					end
+				end
 			end
 		end
 	else
