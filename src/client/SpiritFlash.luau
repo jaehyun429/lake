@@ -27,7 +27,11 @@ local function sound(id: string, volume: number, pitch: number)
 	end)
 end
 
-function SpiritFlash.play()
+-- test = 방향 확인용 (U 키): Yaw 만큼 더 돌리고, Hold 초 동안 떨림 없이 세워 둠
+function SpiritFlash.play(test: { Yaw: number?, Hold: number? }?)
+	local extraYaw = math.rad((test and test.Yaw) or 0)
+	local hold = (test and test.Hold) or C.Hold
+	local still = test ~= nil and test.Hold ~= nil
 	local template = ReplicatedStorage.DeadLake:FindFirstChild("SpiritFlash")
 	local char = Players.LocalPlayer.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
@@ -70,7 +74,7 @@ function SpiritFlash.play()
 
 	sound(Config.Sounds.Grab, C.GrowlVolume, 1.2)
 	sound(Config.Sounds.Stinger, C.CryVolume, 1.35)
-	Effects.shake(C.Time + C.Hold, C.Shake)
+	Effects.shake(C.Time + C.Hold, if still then 0 else C.Shake)
 	Effects.flash(0.6, C.Time + C.Hold)
 
 	local start = os.clock()
@@ -78,7 +82,7 @@ function SpiritFlash.play()
 	local conn: RBXScriptConnection
 	conn = RunService.RenderStepped:Connect(function()
 		local t = os.clock() - start
-		if t > C.Time + C.Hold or not hrp.Parent then
+		if t > C.Time + hold or not hrp.Parent then
 			conn:Disconnect()
 			model:Destroy()
 			busy = false
@@ -94,13 +98,13 @@ function SpiritFlash.play()
 		-- 머리가 내 눈높이쯤에 오게 (덮쳐 오며 조금 솟음)
 		local y = cf.Position.Y + C.HeadAbove - C.Height * (1 - 0.04 * a)
 		local pos = Vector3.new(cf.Position.X, y, cf.Position.Z) + look * dist
-		local j = C.Jitter
+		local j = if still then 0 else C.Jitter
 		local jitter = CFrame.Angles(
 			math.rad(math.noise(t * 14, seed) * j - C.Lean * a),
 			math.rad(math.noise(t * 12, seed + 3) * j),
 			math.rad(math.noise(t * 15, seed + 7) * j)
 		)
-		root.CFrame = CFrame.lookAt(pos, pos - look) * jitter
+		root.CFrame = CFrame.lookAt(pos, pos - look) * CFrame.Angles(0, extraYaw, 0) * jitter
 	end)
 end
 

@@ -704,7 +704,7 @@ toClient.OnClientEvent:Connect(function(kind: string, data: any)
 			Effects.setWarning(false)
 		end
 	elseif kind == "SpiritFlash" then
-		SpiritFlash.play()
+		SpiritFlash.play(data)
 	elseif kind == "Sfx" then
 		if data == "Fill" then
 			playUi(Config.Sounds.Fill, 0.6, 1)
