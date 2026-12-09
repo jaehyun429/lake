@@ -263,7 +263,16 @@
   "귀신이 폭주한다! 호수 가운데 버드나무에 배냇저고리를 묶어 봉인하라!": "Duch wpadł w szał! Przywiąż kaftanik niemowlęcia do wierzby na środku jeziora, aby go zapieczętować!",
   "%s님이 배냇저고리를 파냈다... 귀신이 폭주한다! 랜턴을 꺼도, 상자에 숨어도 쫓아온다!": "{1} wykopuje kaftanik niemowlęcia... Duch wpada w szał! Ściga cię nawet przy zgaszonej latarni i nawet w skrzyni!",
   "귀신이 폭주하고 있다! 숨어도 소용없다. 호수 가운데 버드나무에 배냇저고리를 묶어야 봉인된다!": "Duch szaleje! Ukrywanie się nic nie da. Trzeba przywiązać kaftanik niemowlęcia do wierzby na środku jeziora, aby go zapieczętować!",
-  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Przed oszalałym duchem nie da się ukryć! Przywiąż kaftanik niemowlęcia do wierzby na środku jeziora!"
+  "폭주한 귀신에게는 숨어도 소용없다! 호수 가운데 버드나무에 배냇저고리를 묶어야 한다!": "Przed oszalałym duchem nie da się ukryć! Przywiąż kaftanik niemowlęcia do wierzby na środku jeziora!",
+  "부활권 구매": "Buy revive token",
+  "부활권 사용 (%d장)": "Use revive token ({1})",
+  "광고 보고 부활": "Watch ad to revive",
+  "광고 확인 중...": "Checking ads...",
+  "광고 이용 불가": "Ad unavailable",
+  "처리 중입니다. 잠시 기다려 주세요.": "Processing. Please wait.",
+  "남은 시간 %d초 · 광고를 끝까지 보면 부활권 1장": "{1}s left · Finish the ad for 1 revive token",
+  "구매 창을 열지 못했습니다. 다시 시도해 주세요.": "Could not open purchase. Please try again.",
+  "광고가 완료되지 않았습니다. 부활권 구매 또는 로비 이동을 이용해 주세요.": "Ad not completed. You can buy a revive token or return to the lobby."
  },
  "Notes": [
   {

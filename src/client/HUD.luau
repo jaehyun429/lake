@@ -139,6 +139,9 @@ local roomHint: TextLabel
 local roomCountdown: TextLabel
 local touchMode = false
 local reviveLabel: TextLabel
+local revivePanel: Frame
+local reviveBuy: TextButton
+local reviveAd: TextButton
 local diffButtons: { [string]: TextButton } = {}
 local roomConfirm: TextButton
 local roomHandlers: { Size: (number) -> (), Difficulty: (string) -> (), Confirm: () -> () }? = nil
@@ -692,16 +695,41 @@ function HUD.init()
 		Visible = false,
 	})
 
-	-- 부활 안내 (쓰러진 뒤 잠깐, 관전 문구 위)
-	reviveLabel = label(gui, {
-		Size = UDim2.new(1, 0, 0, 40),
-		Position = UDim2.new(0, 0, 1, -128),
-		Text = "",
-		TextSize = 26,
-		Font = FONT_BOLD,
-		TextColor3 = Color3.fromRGB(255, 214, 120),
-		TextStrokeTransparency = 0.3,
+	-- 사망 화면: PC·터치에서 같은 버튼 사용.
+	revivePanel = frame(gui, {
+		Name = "ReviveActions",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -94),
+		Size = UDim2.new(0.8, 0, 0, 102),
+		BackgroundTransparency = 1,
 		Visible = false,
+	})
+	local reviveSizeLimit = Instance.new("UISizeConstraint", revivePanel)
+	reviveSizeLimit.MaxSize = Vector2.new(440, 102)
+	local function reviveButton(name: string, x: number, color: Color3): TextButton
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Position = UDim2.new(x, 0, 0, 0)
+		button.Size = UDim2.new(0.5, -4, 0, 48)
+		button.BackgroundColor3 = color
+		button.TextColor3 = Color3.fromRGB(245, 240, 225)
+		button.Font = FONT_BOLD
+		button.TextSize = 18
+		button.TextWrapped = true
+		button.Modal = true
+		button.Parent = revivePanel
+		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+		return button
+	end
+	reviveBuy = reviveButton("BuyRevive", 0, Color3.fromRGB(98, 73, 34))
+	reviveAd = reviveButton("AdRevive", 0.5, Color3.fromRGB(40, 68, 61))
+	reviveLabel = label(revivePanel, {
+		Size = UDim2.new(1, 0, 0, 48),
+		Position = UDim2.fromOffset(0, 52),
+		Text = "",
+		TextSize = 14,
+		TextWrapped = true,
+		TextColor3 = Color3.fromRGB(230, 220, 195),
 	})
 
 	-- 관전 / 도움말
@@ -1145,10 +1173,22 @@ function HUD.setCarrying(on: boolean)
 	carryLabel.Text = if on then "양동이 들고 있음 (느려짐 · G 버리기)" else ""
 end
 
--- 부활 안내 문구. 빈 문자열이면 숨김
-function HUD.setRevive(text: string)
-	reviveLabel.Text = text
-	reviveLabel.Visible = text ~= ""
+function HUD.onRevive(buy: () -> (), ad: () -> ())
+	reviveBuy.Activated:Connect(buy)
+	reviveAd.Activated:Connect(ad)
+end
+
+function HUD.setReviveActions(visible: boolean, buyText: string, adText: string, hint: string, busy: boolean, adAvailable: boolean)
+	revivePanel.Visible = visible
+	reviveBuy.Text = buyText
+	reviveAd.Text = adText
+	reviveLabel.Text = hint
+	reviveBuy.Active = not busy
+	reviveBuy.AutoButtonColor = not busy
+	reviveAd.Active = not busy and adAvailable
+	reviveAd.AutoButtonColor = not busy and adAvailable
+	reviveAd.TextTransparency = if adAvailable and not busy then 0 else 0.5
+	lobbyButton.Position = UDim2.new(0.5, 0, 1, if visible then -208 else -136)
 end
 
 -- 관전 중일 때만 보이는 "로비로 이동" 단추. onClick = 확인 창에서 확인을 눌렀을 때

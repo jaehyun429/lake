@@ -170,6 +170,7 @@ S.update({
 "되살아났다... 다시는 잡히지 마라.": "You are back... Do not get caught again.",
 "부활권을 받았습니다. (%d장) 다음에 쓰러졌을 때 쓸 수 있습니다.": "Revive token received. (You have {1}) You can use it the next time you fall.",
 })
+S.update({'부활권 구매': 'Buy revive token', '부활권 사용 (%d장)': 'Use revive token ({1})', '광고 보고 부활': 'Watch ad to revive', '광고 확인 중...': 'Checking ads...', '광고 이용 불가': 'Ad unavailable', '처리 중입니다. 잠시 기다려 주세요.': 'Processing. Please wait.', '남은 시간 %d초 · 광고를 끝까지 보면 부활권 1장': '{1}s left · Finish the ad for 1 revive token', '구매 창을 열지 못했습니다. 다시 시도해 주세요.': 'Could not open purchase. Please try again.', '광고가 완료되지 않았습니다. 부활권 구매 또는 로비 이동을 이용해 주세요.': 'Ad not completed. You can buy a revive token or return to the lobby.'})
 out = {"Intro": "DEAD LAKE", "Strings": S, "Notes": NOTES}
 p = pathlib.Path(__file__).resolve().parents[2] / "src/shared/Locale/en.json"
 p.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
