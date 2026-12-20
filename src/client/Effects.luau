@@ -142,6 +142,8 @@ function Effects.init()
 	gui.Name = "DeadLakeFX"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ClipToDeviceSafeArea = false
 	gui.DisplayOrder = 5
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -159,6 +161,28 @@ function Effects.init()
 		edge(gui, UDim2.fromScale(0, 0), UDim2.fromScale(0.25, 1), 0, blood),
 		edge(gui, UDim2.fromScale(0.75, 0), UDim2.fromScale(0.25, 1), 180, blood),
 	}
+
+	-- 기기 화면 전체를 덮고, 네 변의 두께는 화면의 짧은 변을 기준으로 맞춤.
+	local function fitEdges()
+		local size = gui.AbsoluteSize
+		local short = math.min(size.X, size.Y)
+		local function layout(edges: { Frame }, ratio: number)
+			local depth = math.max(1, math.floor(short * ratio))
+			edges[1].Position = UDim2.fromScale(0, 0)
+			edges[1].Size = UDim2.new(1, 0, 0, depth)
+			edges[2].Position = UDim2.new(0, 0, 1, -depth)
+			edges[2].Size = UDim2.new(1, 0, 0, depth)
+			edges[3].Position = UDim2.fromScale(0, 0)
+			edges[3].Size = UDim2.new(0, depth, 1, 0)
+			edges[4].Position = UDim2.new(1, -depth, 0, 0)
+			edges[4].Size = UDim2.new(0, depth, 1, 0)
+		end
+		layout(vignette, 0.32)
+		layout(redEdges, 0.24)
+	end
+	fitEdges()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitEdges)
+
 	chaseCC = Instance.new("ColorCorrectionEffect")
 	chaseCC.Name = "ChaseColor"
 	chaseCC.Enabled = false

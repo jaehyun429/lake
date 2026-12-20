@@ -594,22 +594,14 @@ local function startRun(players: { Player }, difficulty: string)
 	Notes.startRun(players)
 	setTime(0)
 	setPhase("Playing")
-	setObjective(string.format("호수에서 물을 길어 항아리 %d개를 채우자", target()))
-	Net.notifyAll(
-		string.format(
-			"[%s] 물가에서 푸르게 빛나는 자리를 찾아 물을 긷고, 사당의 항아리 %d개를 채우세요. 랜턴(F)을 켜면 그 여자가 곧바로 찾아옵니다.",
-			Config.Difficulty.Levels[gs:GetAttribute("Difficulty") :: string].Name,
-			target()
-		),
-		10
-	)
+	setObjective("")
 	-- 처음 안내: 차례로 한 줄씩
 	runId += 1
 	local id = runId
 	for _, tip in Config.Tutorial do
 		task.delay(tip.Time, function()
 			if id == runId and phase == "Playing" and filledCount == 0 then
-				Net.notifyAll(tip.Text, 7)
+				Net.broadcast("Tutorial", { Text = tip.Text, Time = 5 })
 			end
 		end)
 	end

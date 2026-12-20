@@ -272,7 +272,19 @@
   "처리 중입니다. 잠시 기다려 주세요.": "Processing. Please wait.",
   "남은 시간 %d초 · 광고를 끝까지 보면 부활권 1장": "{1}s left · Finish the ad for 1 revive token",
   "구매 창을 열지 못했습니다. 다시 시도해 주세요.": "Could not open purchase. Please try again.",
-  "광고가 완료되지 않았습니다. 부활권 구매 또는 로비 이동을 이용해 주세요.": "Ad not completed. You can buy a revive token or return to the lobby."
+  "광고가 완료되지 않았습니다. 부활권 구매 또는 로비 이동을 이용해 주세요.": "Ad not completed. You can buy a revive token or return to the lobby.",
+  "푸르게 빛나는 물가를 찾으세요.": "Find a blue glow by the lake.",
+  "물가에서 물 긷기를 길게 누르세요.": "Hold Draw Water at the shore.",
+  "물을 긷는 동안 가만히 서 있으세요.": "Stand still while drawing water.",
+  "찬 양동이를 사당으로 가져가세요.": "Take the full bucket to a shrine.",
+  "항아리 앞에서 물 붓기를 길게 누르세요.": "Hold Pour Water beside a jar.",
+  "여러 번 오가며 항아리를 채우세요.": "Make several trips to fill the jars.",
+  "랜턴을 켜면 귀신이 찾아옵니다.": "The lantern attracts the ghost.",
+  "쫓기면 불을 끄고 멀리 달아나세요.": "Turn off the light and run far away.",
+  "발목을 잡히면 뿌리치기를 연타하세요.": "Tap Break Free if she grabs you.",
+  "뿌리칠 수 있는 횟수는 한정돼 있습니다.": "You have limited chances to break free.",
+  "랜턴을 켜고 낡은 쪽지를 찾아보세요.": "Use the lantern to find old notes.",
+  "귀신을 따돌린 뒤 나무 상자에 숨으세요.": "Lose the ghost before hiding in a crate."
  },
  "Notes": [
   {

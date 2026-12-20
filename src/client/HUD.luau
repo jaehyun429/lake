@@ -1,5 +1,6 @@
 -- 화면 UI: 타이머/양동이, 알림 배너, 물뜨기 게이지, 발목 탈출 연타, 결과, 관전 표시
 local Players = game:GetService("Players")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -131,6 +132,7 @@ local hintLabel: TextLabel
 local thoughtLabel: TextLabel
 local thoughtShown = ""
 local hintShown = false
+local mashVisible = false
 local notesLabel: TextLabel
 local objectiveLabel: TextLabel
 local roomFrame: Frame
@@ -392,15 +394,29 @@ function HUD.init()
 
 	-- 알림 배너
 	banner = label(gui, {
-		Size = UDim2.new(0.7, 0, 0, 60),
-		Position = UDim2.new(0.15, 0, 0.16, 30),
+		Name = "NoticeBanner",
+		Size = UDim2.new(0.78, 0, 0, 30),
+		Position = UDim2.new(0.11, 0, 0, 118),
 		Text = "",
-		TextSize = 22,
-		TextWrapped = true,
+		TextSize = 17,
+		TextWrapped = false,
 		TextTransparency = 1,
 		TextStrokeTransparency = 1,
 		Font = FONT_BOLD,
 	})
+
+	local bannerLimit = Instance.new("UITextSizeConstraint")
+	bannerLimit.Name = "LocaleFit" -- 번역기도 자동 줄바꿈을 켜지 않게 함
+	bannerLimit.MinTextSize = 10
+	bannerLimit.MaxTextSize = 17
+	bannerLimit.Parent = banner
+	local function fitBanner()
+		local width = TextService:GetTextSize(banner.Text, 17, banner.Font, Vector2.new(100000, 30)).X
+		banner.TextSize = math.clamp(math.floor(17 * math.min(1, math.max(1, banner.AbsoluteSize.X - 8) / math.max(1, width))), 10, 17)
+		banner.TextWrapped = false
+	end
+	banner:GetPropertyChangedSignal("Text"):Connect(fitBanner)
+	banner:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBanner)
 
 	-- 물뜨기 게이지
 	-- 스태미나 바 (핫바 위). 가운데 기준으로 양쪽이 줄어듦
@@ -485,7 +501,7 @@ function HUD.init()
 		Size = UDim2.new(1, 0, 0, 44),
 		Position = UDim2.fromOffset(0, 0),
 		Text = "발목을 잡혔다!",
-		TextSize = 38,
+		TextSize = 26,
 		Font = FONT_BOLD,
 		TextColor3 = BLOOD,
 		TextStrokeTransparency = 0.35,
@@ -517,7 +533,7 @@ function HUD.init()
 		Size = UDim2.new(1, 0, 0, 62),
 		Position = UDim2.fromOffset(0, 58),
 		Text = "",
-		TextSize = 28,
+		TextSize = 19,
 		Font = FONT_BOLD,
 		TextColor3 = Color3.fromRGB(238, 234, 226),
 		Visible = false,
@@ -938,6 +954,10 @@ function HUD.setTouch(on: boolean)
 end
 
 function HUD.showMash(visible: boolean, canMash: boolean?)
+	mashVisible = visible
+	hintLabel.Visible = not visible
+	thoughtLabel.Visible = not visible
+	banner.Visible = not visible
 	mashFrame.Visible = visible
 	if visible then
 		local can = canMash ~= false
@@ -1143,7 +1163,7 @@ function HUD.setAwareness(value: number)
 	awareText.Text = if value >= 0.99 then "발각됐다!" elseif value > 0.6 then "발각 - 눈치채고 있다" else "발각"
 	awareText.TextColor3 = if value > 0.6 then Color3.fromRGB(240, 110, 100) else Color3.fromRGB(190, 170, 170)
 	-- 게이지가 일정 이상 차면 자막으로만 알림 (조금 내려가도 깜빡이지 않게 여유를 둠)
-	local show = if hintShown then value >= Config.Hud.AwarenessHint - 0.08 else value >= Config.Hud.AwarenessHint
+	local show = not mashVisible and (if hintShown then value >= Config.Hud.AwarenessHint - 0.08 else value >= Config.Hud.AwarenessHint)
 	if show ~= hintShown then
 		hintShown = show
 		TweenService:Create(hintLabel, TweenInfo.new(if show then 0.8 else 1.5), {

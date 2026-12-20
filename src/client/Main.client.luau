@@ -315,7 +315,7 @@ local function drainBanners()
 		while #heldBanners > 0 and os.clock() >= holdUntil do
 			local b = table.remove(heldBanners, 1) :: { Text: string, Time: number }
 			HUD.banner(b.Text, b.Time)
-			task.wait(math.min(b.Time, 6))
+			task.wait(b.Time + 0.75)
 		end
 		draining = false
 	end)
@@ -567,8 +567,39 @@ do
 	player:GetAttributeChangedSignal("Hiding"):Connect(refreshGrass)
 end
 
+-- 안내는 쪽지를 읽거나 붙잡힌 동안 기다렸다가 한 문장씩 보여 줌.
+local tutorialQueue: { { Text: string, Time: number } } = {}
+local tutorialNext = 0
+local noticeUntil = 0
+gs:GetAttributeChangedSignal("Phase"):Connect(function()
+	if gs:GetAttribute("Phase") ~= "Playing" then
+		table.clear(tutorialQueue)
+		tutorialNext = 0
+	end
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		if
+			#tutorialQueue > 0
+			and os.clock() >= math.max(tutorialNext, noticeUntil, holdUntil)
+			and not openNote
+			and not draining
+			and player:GetAttribute("Status") == "Alive"
+			and gs:GetAttribute("Phase") == "Playing"
+		then
+			local tip = table.remove(tutorialQueue, 1)
+			HUD.banner(tip.Text, tip.Time)
+			tutorialNext = os.clock() + tip.Time + 2
+		end
+	end
+end)
+
 toClient.OnClientEvent:Connect(function(kind: string, data: any)
-	if kind == "Notify" then
+	if kind == "Tutorial" then
+		table.insert(tutorialQueue, { Text = data.Text, Time = data.Time or 5 })
+	elseif kind == "Notify" then
+		noticeUntil = os.clock() + (data.Time or 3) + 2
 		showBanner(data.Text, data.Time or 3)
 	elseif kind == "NoteSoon" then
 		-- 곧 첫 쪽지가 펼쳐짐: 그때까지, 그리고 읽는 동안 안내 문구를 미룸
